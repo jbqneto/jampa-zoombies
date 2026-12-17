@@ -4,7 +4,7 @@ O José gerou referências no Nano Banana com base no Black Rain e no mapa real.
 
 ## Arquivos (veja TODOS, um por um, antes de codar)
 `references/nano-banana/`
-- `01-hero-fps.jpg` — **alvo principal**: Av. Cabo Branco à noite com tempestade. Prédios com varandas e letreiros FARMÁCIA / PADARIA / "HOTEL CABO BRANCO" em néon à esquerda; rua molhada com carros em chamas, sacos de areia, barreiras de concreto; palmeiras, quiosque de palha e mesa com guarda-sol à direita; mar, falésia e **farol** ao fundo; postes com luz quente; zumbis em grupo no meio da rua; fuzil com mira holográfica (VXR-30 AUTO) e luvas; HUD: WAVE 01, 14 INFECTED, bússola no topo, vida 100, munição 30/120.
+- `01-hero-fps.jpg` — **alvo principal**: Av. Cabo Branco à noite com tempestade. Prédios com varandas e letreiros FARMÁCIA / PADARIA / "HOTEL CABO BRANCO" em néon à esquerda; rua molhada com carros em chamas, sacos de areia, barreiras de concreto; palmeiras, quiosque com telhado de cerâmica e guarda-sol de palha com mesa e cadeiras à direita; mar, falésia e **farol** ao fundo; postes com luz quente; zumbis em grupo no meio da rua; fuzil com mira holográfica (VXR-30 AUTO) e luvas; HUD: WAVE 01, 14 INFECTED, bússola no topo, vida 100, munição 30/120.
 - `02-promenade-kiosks.jpg` — calçadão em **pedra portuguesa ondulada**, ciclovia vermelha, quiosques de palha destruídos, cadeiras de plástico, caixotes, carro em chamas, palmeiras vergando.
 - `03-zombies-sheet.jpg` — 3 tipos: comum (camiseta rasgada + bermuda + chinelo), corredor (regata, postura curvada), tanque (musculoso, bermuda vermelha rasgada, colete amarelo).
 - `04-weapons-fps.jpg`, `05-props-sheet.jpg`, `06-vista-cliff-beach.jpg`, `07-hud-ui.jpg`, `08-zombie-closeup.jpg`.
