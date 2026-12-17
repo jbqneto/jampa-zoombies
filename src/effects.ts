@@ -1,0 +1,87 @@
+import * as T from 'three'
+import {canvas,surfaces,texture} from './assets'
+import {clock} from './atmosphere'
+const TAU=Math.PI*2
+export function radial(){
+ const c=canvas(128,128),g=c.createRadialGradient(64,64,0,64,64,64)
+ for(const [x,a] of [[0,1],[.12,.65],[.38,.22],[.72,.05],[1,0]])g.addColorStop(x,`rgba(255,255,255,${a})`)
+ c.fillStyle=g;c.fillRect(0,0,128,128)
+ return texture(c)
+}
+export const soft=radial()
+export function glow(parent:T.Object3D,x:number,y:number,z:number,size:number,color:T.Color){
+ const s=new T.Sprite(new T.SpriteMaterial({map:soft,color,transparent:true,blending:T.AdditiveBlending,depthWrite:false}))
+ s.position.set(x,y,z);s.scale.setScalar(size);parent.add(s);return s
+}
+// Quads orientados para a câmera. As partículas usam uma chamada por material.
+function cloud(parent:T.Object3D,name:string,particles:number[][],color:string,additive:boolean){
+ const g=new T.InstancedBufferGeometry()
+ const plane=new T.PlaneGeometry()
+ g.index=plane.index;g.setAttribute('position',plane.attributes.position);g.setAttribute('uv',plane.attributes.uv)
+ g.setAttribute('origin',new T.InstancedBufferAttribute(new Float32Array(particles.flatMap(a=>a.slice(0,3))),3))
+ g.setAttribute('data',new T.InstancedBufferAttribute(new Float32Array(particles.flatMap(a=>a.slice(3))),4))
+ const m=new T.ShaderMaterial({uniforms:{time:clock,sheet:{value:surfaces[name]||soft}},transparent:true,depthWrite:false,
+ blending:additive?T.AdditiveBlending:T.NormalBlending,side:T.DoubleSide,
+ vertexShader:`
+ uniform float time;
+ attribute vec3 origin;
+ attribute vec4 data;
+ varying vec2 coord;
+ varying float phase;
+ varying float opacity;
+ void main(){
+ phase=fract(time*data.z+data.w);
+ vec3 w=origin;
+ vec2 size=data.xy;
+ opacity=1.;
+ coord=uv;
+ ${name.startsWith('flame')?`
+ float frame=floor(phase*64.);
+ coord=(vec2(mod(frame,16.),3.-floor(frame/16.))+uv)/vec2(16.,4.);
+ w.y+=size.y*.4;
+ `:name.startsWith('wispy')?`
+ float frame=floor(phase*63.);
+ coord=(vec2(mod(frame,8.),7.-floor(frame/8.))+uv)/8.;
+ w.y+=phase*12.;w.x+=phase*1.9;size*=.47+phase*1.8;
+ opacity=smoothstep(.0,.18,phase)*(1.-smoothstep(.42,1.,phase));
+ `:name==='splash'?`w.xz=cameraPosition.xz+mod(w.xz-cameraPosition.xz+vec2(16.),32.)-16.;w.y=phase*.1;opacity=1.-phase;`:name==='spark'?`
+ w.y+=phase*4.;w.x+=sin(data.w*100.+phase*6.)*.42;opacity=1.-phase;
+ `:name==='fog'?`
+ w.x+=sin(time*.25+data.w*30.)*2.;
+ opacity=.4+.2*sin(time*.45+data.w*35.);
+ `:`
+ w.xz=cameraPosition.xz+mod(w.xz-cameraPosition.xz+vec2(16.),32.)-16.;
+ w.y=(1.-phase)*12.;w.x+=phase*1.3;
+ size*=smoothstep(.8,2.,length(cameraPosition-w));
+ `}
+ vec4 pos=modelViewMatrix*vec4(w,1.);
+ pos.xy+=position.xy*size;
+ ${name==='rain'?'pos.x-=position.y*.035;':''}
+ gl_Position=projectionMatrix*pos;
+ }`,
+ fragmentShader:`uniform sampler2D sheet;varying vec2 coord;varying float phase,opacity;void main(){
+ vec4 texel=texture2D(sheet,coord);
+ gl_FragColor=${color};gl_FragColor.a*=opacity;
+ }`})
+ const mesh=new T.Mesh(g,m);mesh.frustumCulled=false;mesh.renderOrder=additive?5:3;parent.add(mesh)
+ return mesh
+}
+export function weather(scene:T.Scene){
+ const drops=Array.from({length:2900},()=>[Math.random()*32,0,Math.random()*32,.012+Math.random()*.013,.24+Math.random()*.45,1.1+Math.random()*.4,Math.random()])
+ const rain=cloud(scene,'rain',drops,'vec4(.54,.65,.82,texel.a*.33)',true)
+ const bursts=Array.from({length:280},()=>[Math.random()*32,0,Math.random()*32,.095,.15,2.1,Math.random()])
+ cloud(scene,'splash',bursts,'vec4(.45,.65,.88,texel.a*.35)',true)
+ return (q:number)=>{rain.geometry.instanceCount=[1100,1850,2900][q]}
+}
+export function mist(group:T.Group,z:number){
+ cloud(group,'fog',Array.from({length:15},()=>[Math.random()*28-14,1.4+Math.random()*2,z+Math.random()*24,19,4+Math.random()*4,.08,Math.random()]),'vec4(.26,.33,.41,texel.a*.58)',false)
+}
+export function fire(scene:T.Object3D,x:number,y:number,z:number){
+ const group=new T.Group();scene.add(group);group.position.set(x,y,z)
+ const particles=Array.from({length:12},(_,i)=>[(i%4-1.5)*.4,0,Math.random()*1.3-.67,1.25+Math.random()*.7,2.2+Math.random()*2.9,.38+Math.random()*.24,Math.random()])
+ cloud(group,'flame03_16x4',particles,'vec4(pow(texel.rgb,vec3(1.,2.,3.))*vec3(2.45,.69,.095),texel.a*.86)',true)
+ cloud(group,'wispysmoke02_8x8',Array.from({length:14},()=>[Math.random()-.5,.82,Math.random()-.5,5,6,.12,Math.random()]),'vec4(vec3(.016,.014,.021)+texel.r*.024,texel.a*.86)',false)
+ cloud(group,'spark',Array.from({length:65},()=>[Math.random()*2-1,.24,Math.random()*1.6-.8,.03,.096,.32+Math.random()*.76,Math.random()]),'vec4(6.,1.22,.08,texel.a)',true)
+ glow(group,0,1.34,0,7,new T.Color(1.75,.195,.015))
+ return group
+}

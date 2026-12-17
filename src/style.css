@@ -369,3 +369,30 @@ body [hidden],
 nav button[hidden] {
 	display: none;
 }
+:root{--gold:#e5362b}
+main{background:none}
+section{bottom:4.6vh;left:50%;transform:translateX(-50%)}
+.row button{font:700 clamp(15px,2.5vh,24px) 'Barlow Condensed';border-radius:2px;height:2.55em}
+#play{color:white;box-shadow:0 0 24px #a5312040;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%)}
+#play:hover{background:#ff4e3a}
+#loading{position:fixed;inset:0;background:#0a0c12;display:grid;place-content:center;text-align:center;z-index:10;font:900 64px 'Barlow Condensed';color:white}
+#loading>div{height:4px;background:#282c31}
+#bar{height:100%;background:#df392a}
+.brand,#wave,.vitals,.ammo,#compass{position:fixed;left:3.2vw;font:900 max(22px,4.9vh) 'Barlow Condensed';color:#efece3;text-shadow:0 2px 6px #000d;pointer-events:none}
+.brand{top:3.25vh;line-height:.9}
+.brand strong{font-size:1.75em;letter-spacing:-.04em;font-weight:900;display:block;transform:skew(-6deg);mask-image:repeating-linear-gradient(169deg,#000 0 5px,#000b 6px,#000 7px)}
+.brand em{color:var(--gold);font-style:normal}
+.brand small,#wave small{display:block;font:700 .34em 'Barlow Condensed';letter-spacing:.35em;text-align:center;margin-top:.5em}
+#wave{top:16.5vh;border-left:3px solid var(--gold);padding-left:.42em;font-size:max(17px,3.8vh);line-height:1}
+#wave small{font-size:.51em;letter-spacing:.1em}
+i{background:none;color:var(--gold);font-style:normal}
+.vitals,.ammo{bottom:4.7vh}
+#health{width:10vw;background:repeating-linear-gradient(to right,#f1eee8 0 18%,transparent 18% 20%);display:inline-block;height:.34em;transform:skew(-12deg);margin:0 0 .11em .38em}
+.ammo{left:auto;right:3.2vw;text-align:right;line-height:.98}
+.ammo small{font-size:.56em;color:#d4d6db}
+#weapon{font-size:.4em;letter-spacing:.17em;margin-top:.64em}
+#compass{left:50%;transform:translateX(-50%);top:4.1vh;font:600 max(10px,1.5vh) Barlow,sans-serif;letter-spacing:.14em;white-space:nowrap;opacity:.86;padding-bottom:1em;background:repeating-linear-gradient(to right,#fff6 0 1px,transparent 1px 9px) bottom/100% 5px no-repeat}
+#compass:after{content:"▲";color:#ec372d;position:absolute;top:100%;left:50%}
+#progress:empty{display:none}
+nav button{border-radius:3px;background:#12141788;border-color:#fff2}
+#loading[hidden]{display:none}

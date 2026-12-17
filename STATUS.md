@@ -23,3 +23,6 @@ Leitura da análise, incluindo correções, mosaico e inspeção individual dos 
 |382|Intervalo. Eixo de fuga luminoso, barreiras e veículos em camadas, contador zerado e tempo para próxima onda.|
 
 Câmera do apresentador, legenda e navegador são externos ao jogo. O cenário original usa néons locais e a orla no lugar da rua europeia.
+
+## Trecho A · comparação 334
+Primeiro render 3D capturado no Chrome. Ver docs/compare/pair-a-334.jpg localmente. Rejeitado. A perspectiva e a escala do carro estão próximas, mas o céu parece diurno, o fogo está rosado, faltam sombras nas bordas e o rifle precisa de mais detalhe na mira. O braço do infectado e a barreira precisam de revisão. Próximo passo — recalibrar luz, pose, mira e fundo antes da expansão.

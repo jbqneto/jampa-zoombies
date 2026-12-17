@@ -1,0 +1,42 @@
+import * as T from 'three'
+import {GLTFLoader,type GLTF} from 'three/addons/loaders/GLTFLoader.js'
+import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
+import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js'
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
+
+export const gltf=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+export const models:Record<string,GLTF>={}
+export const surfaces:Record<string,T.Texture>={}
+export function canvas(w:number,h:number){
+ const c=document.createElement('canvas')
+ c.width=w;c.height=h
+ const ctx=c.getContext('2d')
+ if(!ctx)throw Error('Canvas indisponível')
+ return ctx
+}
+export function texture(c:CanvasRenderingContext2D){
+ const t=new T.CanvasTexture(c.canvas)
+ t.colorSpace=T.SRGBColorSpace
+ return t
+}
+export async function load(renderer:T.WebGLRenderer,progress:(value:number)=>void){
+ const ktx=new KTX2Loader().setTranscoderPath('/basis/').setWorkerLimit(2).detectSupport(renderer)
+ const seq=['m4a1','city','concrete_road_barrier_02','barrel_03','old_tyre','trashbag','wooden_crate_01','street_lamp_01','old_military_crate']
+ const maps=['worn_asphalt_Diffuse','worn_asphalt_nor_gl','worn_asphalt_Rough','concrete_wall_004_Diffuse','rusty_metal_04_Diffuse','concrete_debris_Diffuse']
+ let current=0
+ const done=()=>progress(++current/(seq.length+maps.length+3))
+ const queue=[
+ ...seq.map(name=>async()=>{models[name]=await gltf.loadAsync('/art/'+name+'.glb');done()}),
+ ...maps.map(name=>async()=>{
+ const tex=await ktx.loadAsync('/art/'+name+'.ktx2')
+ tex.wrapS=tex.wrapT=T.RepeatWrapping
+ tex.anisotropy=4;surfaces[name]=tex;done()
+ }),
+ ...['flame03_16x4','wispysmoke02_8x8'].map(name=>async()=>{
+ surfaces[name]=await new T.TextureLoader().loadAsync('/art/'+name+'.webp');done()
+ })]
+ const hdr=new HDRLoader().loadAsync('/art/storm.hdr').then(t=>{t.mapping=T.EquirectangularReflectionMapping;done();return t})
+ await Promise.all(Array.from({length:5},async()=>{while(queue.length)await queue.shift()?.()}))
+ ktx.dispose()
+ return await hdr
+}
