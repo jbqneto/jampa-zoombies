@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orla de Cabo Branco · João Pessoa</title>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<canvas id="view"></canvas>
+<main id="menu">
+<section>
+<div class="place"><svg width="48" height="32" viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M1 21h46M9 26h30M16 31h16M11 20a13 13 0 0 1 26 0M24 0v4M10 5l3 4M38 5l-3 4M2 14l5 2M46 14l-5 2"/></svg> JOÃO PESSOA <i></i> PB</div>
+<h1>Cabo Branco</h1>
+<div class="row"><button id="play"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 3Q5 1 7 2L22 11Q23 12 22 13L7 22Q5 23 5 21Z"/></svg><span>Explorar</span></button>
+<button id="options"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Ajustes</button></div>
+</section>
+<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© colaboradores do OpenStreetMap</a>
+</main>
+<nav><button id="sound" aria-label="Som ambiente"><svg viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5Z"/><path id="on" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path id="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
+<button id="full" aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+<button id="pause" aria-label="Pausar" hidden><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></svg></button></nav>
+<div id="hud" hidden>
+<div id="progress"></div><div id="tip"></div><div id="dot"></div>
+<div id="touch"><div id="look"></div><div id="stick"><b></b></div>
+<button id="run" aria-label="Correr"><svg viewBox="0 0 24 24"><path d="m5 12 7-7 7 7m-14 7 7-7 7 7"/></svg></button>
+<button id="jump" aria-label="Pular"><svg viewBox="0 0 24 24"><path d="M12 19V4m-7 7 7-7 7 7M5 21h14"/></svg></button></div>
+</div>
+<dialog>
+<header><h2>Ajustes</h2><button id="close" aria-label="Fechar">×</button></header>
+<article>
+<div>
+<label>Qualidade<select id="quality"><option value="0">Baixa</option><option value="1">Média</option><option value="2">Alta</option></select></label>
+<label>Quadros por segundo<select id="fps"><option>30</option><option>60</option></select></label>
+<label>Sensibilidade<input id="sensitivity" type="range" min="20" max="240"></label>
+<label>Inverter eixo Y<input id="invert" type="checkbox"></label>
+<h3>Controles de toque</h3>
+<label>Tamanho<input type="range" id="size" min="65" max="135"></label>
+<label>Margem lateral<input type="range" id="side" min="2" max="19"></label>
+<label>Altura<input type="range" id="bottom" min="4" max="42"></label>
+<label>Opacidade<input type="range" id="opacity" min="20" max="100"></label>
+</div>
+<div><h3>Teclado e mouse</h3>
+<p>Selecione uma ação e pressione a nova tecla. Esc pausa o jogo.</p>
+<div id="bindings"></div>
+<button id="reset">Restaurar padrões</button></div>
+</article>
+</dialog>
+<aside id="rotate" hidden><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M18 10v4"/></svg>Gire o celular para jogar na horizontal</aside>
+<script type="module" src="/src/main.ts"></script>
+</body></html>
