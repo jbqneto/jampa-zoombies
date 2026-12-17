@@ -1,10 +1,11 @@
+import {listen,mute} from './audio'
 export function el<T extends HTMLElement = HTMLElement>(id: string) {
 	return document.getElementById(id) as T;
 }
-const touch =
+export const touch =
 	navigator.maxTouchPoints > 0 && matchMedia("(pointer:coarse)").matches;
 const defaults = {
-	fps: 30,
+	fps: 30,difficulty:1,
 	quality: touch ? 0 : 1,
 	sensitivity: 100,
 	invert: false,
@@ -13,23 +14,23 @@ const defaults = {
 	bottom: 9,
 	size: 100,
 	sound: true,
-	keys: ["KeyW", "KeyS", "KeyA", "KeyD", "ShiftLeft", "Space"],
+	keys: ["KeyW", "KeyS", "KeyA", "KeyD", "ShiftLeft", "Space","KeyR","KeyQ","KeyF","KeyE"],
 };
 const initial = () => structuredClone(defaults);
 export const settings = initial();
 try {
-	const saved = JSON.parse(localStorage.orlaV1 || "{}");
+	const saved = JSON.parse(localStorage.jampaZ || "{}");
 	if (
 		[30, 60].includes(saved.fps) &&
 		[0, 1, 2].includes(saved.quality) &&
 		Array.isArray(saved.keys) &&
-		saved.keys.length === 6 &&
+		saved.keys.length === defaults.keys.length &&
 		saved.keys.every((k: unknown) => typeof k === "string")
 	)
 		Object.assign(settings, saved);
 } catch {}
 const fields = [
-	"fps",
+	"fps","difficulty",
 	"quality",
 	"sensitivity",
 	"invert",
@@ -39,45 +40,9 @@ const fields = [
 	"size",
 ] as const;
 const dialog = document.querySelector("dialog") as HTMLDialogElement;
-let audio: AudioContext | undefined;
-function sound() {
-	if (!settings.sound) {
-		audio?.suspend();
-		return;
-	}
-	if (!window.AudioContext) return;
-	if (!audio) {
-		audio = new AudioContext();
-		const buffer = audio.createBuffer(
-			1,
-			audio.sampleRate * 6,
-			audio.sampleRate,
-		);
-		const data = buffer.getChannelData(0);
-		for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-		for (const f of [340, 1460]) {
-			const source = audio.createBufferSource(),
-				filter = audio.createBiquadFilter(),
-				gain = audio.createGain(),
-				lfo = audio.createOscillator(),
-				depth = audio.createGain();
-			source.buffer = buffer;
-			source.loop = true;
-			filter.frequency.value = f;
-			filter.Q.value = -4;
-			gain.gain.value = f === 340 ? 0.19 : 0.076;
-			depth.gain.value = gain.gain.value * 0.73;
-			lfo.frequency.value = f === 340 ? 0.137 : 0.164;
-			lfo.connect(depth).connect(gain.gain);
-			source.connect(filter).connect(gain).connect(audio.destination);
-			source.start();
-			lfo.start();
-		}
-	}
-	audio.resume();
-}
+function sound(){listen(settings.sound)}
 export function controls(resize: () => void) {
-	let playing = false,
+	let shooting=false,pressed=false,aim=false,reload=false,swap=false;let playing = false,
 		binding = -1,
 		drag = -1,
 		steer = -1,
@@ -98,7 +63,7 @@ export function controls(resize: () => void) {
 		"Esquerda",
 		"Direita",
 		"Correr",
-		"Pular",
+		"Pular","Recarregar","Trocar arma","Disparar","Mirar",
 	].map((title, i) => {
 		const row = document.createElement("label"),
 			btn = document.createElement("button");
@@ -113,7 +78,7 @@ export function controls(resize: () => void) {
 	});
 	function sync() {
 		try {
-			localStorage.orlaV1 = JSON.stringify(settings);
+			localStorage.jampaZ = JSON.stringify(settings);
 		} catch {}
 		for (const id of fields) {
 			const input = el<HTMLInputElement>(id);
@@ -148,7 +113,7 @@ export function controls(resize: () => void) {
 		binding = -1;
 		sync();
 		resize();
-		if (audio) sound();
+		sound();
 	};
 	el("options").onclick = () => dialog.showModal();
 	el("close").onclick = () => dialog.close();
@@ -184,7 +149,7 @@ export function controls(resize: () => void) {
 	};
 	el("full").hidden = !document.fullscreenEnabled;
 	function reset() {
-		held.clear();
+		held.clear();shooting=pressed=aim=reload=swap=false;
 		drag = steer = -1;
 		dx = dy = mx = my = 0;
 		jump = false;
@@ -197,6 +162,8 @@ export function controls(resize: () => void) {
 		el("hud").hidden = !active;
 		el("pause").hidden = !active;
 		el("touch").hidden = !touch;
+ document.body.classList.toggle("playing",active)
+ el('aim').classList.remove('active')
 		if (!active) {
 			document.exitPointerLock?.();
 			return;
@@ -204,11 +171,8 @@ export function controls(resize: () => void) {
 		sound();
 		if (touch) lock();
 		else view.requestPointerLock?.()?.catch(() => {});
-		const k = buttons.map((b) => b.textContent);
-		el("tip").textContent = touch
-			? "Arraste à direita para olhar · Arraste para mirar"
-			: `${k.slice(0, 4).join(" ")} para mover · Mouse para olhar · Esc para pausar`;
-		el("play").querySelector("span")?.replaceChildren("Retomar");
+		el("tip").textContent="";
+ el("play").querySelector("span")?.replaceChildren("Retomar");
 	}
 	el("play").onclick = () => {
 		el("play").blur();
@@ -223,9 +187,9 @@ export function controls(resize: () => void) {
 	};
 	document.onvisibilitychange = () => {
 		if (document.hidden) {
-			audio?.suspend();
+			mute();
 			if (playing) toggle(false);
-		} else if (audio) sound();
+		} else sound();
 	};
 	function rotate() {
 		const portrait = touch && innerHeight > innerWidth;
@@ -257,7 +221,10 @@ export function controls(resize: () => void) {
 		if (settings.keys.includes(e.code)) {
 			e.preventDefault();
 			held.add(e.code);
-			if (e.code === settings.keys[5] && !e.repeat) jump = true;
+			if(e.code===settings.keys[6]&&!e.repeat)reload=true
+ if(e.code===settings.keys[7]&&!e.repeat)swap=true
+ if(e.code===settings.keys[8]&&!e.repeat)pressed=true
+ if (e.code === settings.keys[5] && !e.repeat) jump = true;
 		}
 	};
 	window.onkeyup = (e) => held.delete(e.code);
@@ -284,7 +251,24 @@ export function controls(resize: () => void) {
 			lastY = e.clientY;
 			area.setPointerCapture(drag);
 		};
-	window.onmousemove = (e) => {
+	window.oncontextmenu=e=>{if(playing)e.preventDefault()}
+ window.onmousedown=e=>{
+ if(!playing||touch)return
+ if(e.button===0)pressed=shooting=true
+ if(e.button===2)aim=true
+ }
+ window.onmouseup=e=>{if(touch)return;if(e.button===0)shooting=false;if(e.button===2)aim=false}
+ window.onwheel=e=>{if(playing&&Math.abs(e.deltaY)>1)swap=true}
+ el('reload').onpointerdown=()=>{reload=true}
+ el('swap').onpointerdown=()=>{swap=true}
+ el('aim').onpointerdown=()=>{aim=!aim;el('aim').classList.toggle('active',aim)}
+ let trigger=-1
+ el('fire').onpointerdown=e=>{
+ trigger=drag=e.pointerId;lastX=e.clientX;lastY=e.clientY
+ el('fire').setPointerCapture(trigger)
+ shooting=pressed=true
+ }
+ window.onmousemove = (e) => {
 		if (playing && document.pointerLockElement) {
 			dx += e.movementX;
 			dy += e.movementY;
@@ -307,7 +291,8 @@ export function controls(resize: () => void) {
 		held.add(`run${e.pointerId}`);
 	};
 	window.onpointerup = window.onpointercancel = (e: PointerEvent) => {
-		held.delete(`run${e.pointerId}`);
+		if(e.pointerId===trigger){shooting=false;trigger=-1}
+ held.delete(`run${e.pointerId}`);
 		if (steer === e.pointerId) {
 			steer = -1;
 			mx = my = 0;
@@ -318,14 +303,16 @@ export function controls(resize: () => void) {
 	sync();
 	rotate();
 	return {
-		get active() {
+		toggle,
+ get active() {
 			return playing;
 		},
 		read() {
 			const [w, s, a, d, run] = settings.keys.map((k) => Number(held.has(k)));
-			const scale = 0.000025 * settings.sensitivity;
+			const ads=aim||held.has(settings.keys[9])
+ const scale=.000025*settings.sensitivity*(ads?.55:1)
 			const input = {
-				forward: w - s - my,
+				shoot:pressed||shooting||held.has(settings.keys[8]),pressed,aim:ads,reload,swap,forward: w - s - my,
 				right: d - a + mx,
 				run: run || Array.from(held).some((k) => k.startsWith("run")),
 				jump,
@@ -333,8 +320,7 @@ export function controls(resize: () => void) {
 				pitch: dy * scale * (settings.invert ? -1 : 1),
 			};
 			dx = dy = 0;
-			jump = false;
-			return input;
+			jump=pressed=reload=swap=false;return input;
 		},
 	};
 }

@@ -8,12 +8,12 @@
 <body>
 <canvas id="view"></canvas>
 <div id="loading">JAMPA Z<div><div id="bar"></div></div></div>
-<div class="brand"><strong>JAMPA<em>Z</em></strong><small>CABO BRANCO</small></div>
+<div id="blood"></div><div class="brand"><strong>JAMPA<em>Z</em></strong><small>CABO BRANCO</small></div>
 <div id="wave">WAVE <span id="round">01</span><small><i>☣</i> <span id="remaining">3</span> INFECTED</small></div>
 <div id="compass">285　 NW　 330　 <strong>N</strong>　 30　 NE　 75</div>
 <div class="vitals"><i>✚</i> <span id="hp">100</span> <div id="health"></div></div>
 <div class="ammo"><span id="bullets">30</span><small> / <span id="reserve">150</span></small><div id="weapon">M4A1　 AUTO</div></div>
-<main id="menu"><section>
+<main id="menu"><section><div id="result" hidden></div>
 <div class="row"><button id="play"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 3Q5 1 7 2L22 11Q23 12 22 13L7 22Q5 23 5 21Z"/></svg><span>Iniciar</span></button>
 <button id="options"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Ajustes</button></div>
 </section>
@@ -23,8 +23,12 @@
 <button id="full" aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
 <button id="pause" aria-label="Pausar" hidden><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></svg></button></nav>
 <div id="hud" hidden>
-<div id="progress"></div><div id="tip"></div><div id="dot"></div>
+<div id="score">0 PTS</div><div id="banner"></div><div id="notice"></div><div id="hit">×</div><div id="tip"></div><div id="dot"></div>
 <div id="touch"><div id="look"></div><div id="stick"><b></b></div>
+<button id="fire" aria-label="Atirar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 1v5M1 12h5m12 0h5M12 18v5"/></svg></button>
+<button id="aim" aria-label="Mirar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v8M1 12h8m6 0h8M12 15v8"/></svg></button>
+<button id="reload" aria-label="Recarregar"><svg viewBox="0 0 24 24"><path d="M20 6v6h-6m6 0a8 8 0 1 0-3 6"/></svg></button>
+<button id="swap" aria-label="Trocar arma"><svg viewBox="0 0 24 24"><path d="M3 8h17l-5-5m6 13H4l5 5"/></svg></button>
 <button id="run" aria-label="Correr"><svg viewBox="0 0 24 24"><path d="m5 12 7-7 7 7m-14 7 7-7 7 7"/></svg></button>
 <button id="jump" aria-label="Pular"><svg viewBox="0 0 24 24"><path d="M12 19V4m-7 7 7-7 7 7M5 21h14"/></svg></button></div>
 </div>
@@ -32,6 +36,7 @@
 <header><h2>Ajustes</h2><button id="close" aria-label="Fechar">×</button></header>
 <article>
 <div>
+<label>Dificuldade<select id="difficulty"><option value="0">Recruta</option><option value="1">Normal</option><option value="2">Pesadelo</option></select></label>
 <label>Qualidade<select id="quality"><option value="0">Baixa</option><option value="1">Média</option><option value="2">Alta</option></select></label>
 <label>Quadros por segundo<select id="fps"><option>30</option><option>60</option></select></label>
 <label>Sensibilidade<input id="sensitivity" type="range" min="20" max="240"></label>
@@ -43,7 +48,7 @@
 <label>Opacidade<input type="range" id="opacity" min="20" max="100"></label>
 </div>
 <div><h3>Teclado e mouse</h3>
-<p>Selecione uma ação e pressione a nova tecla. Esc pausa o jogo.</p>
+<p>Selecione uma ação e pressione a nova tecla. Esc pausa. Mouse esquerdo dispara, direito mira e roda troca de arma.</p>
 <div id="bindings"></div>
 <button id="reset">Restaurar padrões</button></div>
 </article>

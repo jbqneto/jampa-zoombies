@@ -23,3 +23,5 @@ Os arquivos são servidos localmente. WebP para atlas e texturas nos GLB, Meshop
 - [M4A1](https://sketchfab.com/3d-models/m4a1-40d8ef818c7549a896371cbb1f64fec6) de Firewarden, m4a1.glb.
 
 A animação do infectado usa o rig e os clipes CC0 do [Zombie Apocalypse Kit de Quaternius](https://quaternius.com/packs/zombieapocalypsekit.html) na adaptação citada acima. arms_basecolor.webp e arms_normal.webp pertencem aos braços já creditados. Veículos, arquitetura, coqueiros, mira, névoa, chuva e demais elementos gerados em código são originais deste projeto.
+- [SIG Sauer P226](https://sketchfab.com/3d-models/sig-sauer-p226-e3d4f1ab22f342f4a0891743353c114c) de Alexcanot com [FPS pistol animations](https://sketchfab.com/3d-models/fps-pistol-animations-0d7a343dcb6f401197a73c91aee93f6d) de ccransh, p226.glb, CC BY 4.0, mesma conversão de cktang88.
+- runner.webp e tank.webp, versões 2 e 4 do albedo de Male City Zombie acima, CC0, reduzidas a 768 px. Áudio gerado localmente com Web Audio.
