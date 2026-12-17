@@ -46,3 +46,7 @@ Thumbs.db
 # Local agent tooling
 .codex/
 .claude/
+
+.work/
+docs/compare/ref-*.jpg
+docs/compare/pair-*.jpg
