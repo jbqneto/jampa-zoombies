@@ -58,9 +58,31 @@ export function wreck(b:District,x:number,z:number,van=false){
  }
  }
  if(van){
+ for(const side of [-1,1]){
+ box(x+side*.79,roof+.18,z+.92,.056,.17,2.38,steel)
+ box(x+side*1.14,1.63,z-.97,.29,.45,.18,steel,0,0,0,'round')
+ box(x+side*.46,1.34,z-1.42,.64,.042,.038,steel,0,0,.19)
+ box(x+side*.51,.69,z-2.565,.065,.66,.067,steel,0,0,.11)
+ }
+ for(let i=0;i<6;i++)box(x,roof+.16,z-.16+i*.43,1.73,.049,.048,steel)
+ for(let i=-2;i<3;i++)box(x+.32*i,1.65,z-1.17,.028,1.58,.037,ink,0,.552)
+ for(let i=0;i<3;i++)box(x,.42+i*.18,z-2.596,1.14,.047,.056,steel)
+ for(let i=0;i<5;i++)box(x-.29+i*.13,1.015,z-1.85,.052,.04,.47,ink,0,.07)
  box(x,roof+.18,z-.27,1.38,.19,.41,ink)
  box(x-.46,roof+.19,z-.28,.38,.16,.45,new T.Color(1.3,.014,.017))
- glow(b,x-.73,.7,z-2.6,2.2,new T.Color(1.08,.74,.36))
+ glow(b,x-.73,.7,z-2.6,1.38,new T.Color(.75,.49,.21))
+ }
+ if(!van){
+ for(let i=0;i<18;i++){
+ const offset=Math.sin(i*31.1)*.86
+ box(x+offset,.997+.056*Math.sin(i),z-1.86+Math.cos(i)*.27,.12,.19,.29,0x5c514e,i,.46,i*.18,'rust')
+ }
+ for(const s of [-1,1]){
+ box(x+s*.68,1.105,z-1.91,.37,.11,.73,0x655a53,0,s*.14,s*.68,'rust')
+ b.wire([[x+s*.74,.97,z-2.22],[x+s*.72,1.26,z-2.02],[x+s*.3,1.1,z-1.76]],.042,steel)
+ }
+ b.rod(x,1.15,z-1.85,.45,.12,steel)
+ box(x,.34,z-2.61,2.15,.114,.137,0x4c4947,0,0,-.071,'round')
  }
  b.block(x,z,2.18,4.98,roof)
 }

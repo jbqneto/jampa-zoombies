@@ -206,9 +206,9 @@ export function controls(resize: () => void) {
 		else view.requestPointerLock?.()?.catch(() => {});
 		const k = buttons.map((b) => b.textContent);
 		el("tip").textContent = touch
-			? "Arraste à direita para olhar · Recolha as estrelas"
+			? "Arraste à direita para olhar · Arraste para mirar"
 			: `${k.slice(0, 4).join(" ")} para mover · Mouse para olhar · Esc para pausar`;
-		el("play").querySelector("span")?.replaceChildren("Continuar");
+		el("play").querySelector("span")?.replaceChildren("Retomar");
 	}
 	el("play").onclick = () => {
 		el("play").blur();

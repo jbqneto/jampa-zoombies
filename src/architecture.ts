@@ -36,7 +36,7 @@ export class District extends T.Group{
  this.batch(geo,mat,obj.matrix,color)
  }
  box(x:number,y:number,z:number,w:number,h:number,d:number,color:Paint,ry=0,rx=0,rz=0,style=''){
- this.place(style==='round'?round:cube,typeof color!=='number'?basic:style==='wall'?this.concrete:style==='rust'?this.rust:metal,x,y,z,w,h,d,color,ry,rx,rz)
+ this.place(style==='round'||style==='debris'?round:cube,typeof color!=='number'?basic:style==='wall'||style==='debris'?this.concrete:style==='rust'?this.rust:metal,x,y,z,w,h,d,color,ry,rx,rz)
  }
  rod(x:number,y:number,z:number,w:number,h:number,c:Paint,rz=0,rx=0){
  this.place(pipe,typeof c==='number'?metal:basic,x,y,z,w,h,w,c,0,rx,rz)
@@ -52,7 +52,7 @@ export class District extends T.Group{
  const bounds=new T.Box3().setFromObject(model,true)
  const v=bounds.getSize(new T.Vector3()),mid=bounds.getCenter(new T.Vector3())
  const scale=size/Math.max(v.x,v.y,v.z)
- obj.rotation.set(0,ry,rz,'YXZ');obj.scale.setScalar(scale);obj.position.set(x,y,z);obj.updateMatrix()
+ obj.rotation.set(0,ry,rz,'YXZ');obj.scale.set(scale,name.startsWith("concrete")?.43*scale:scale,scale);obj.position.set(x,y,z);obj.updateMatrix()
  obj.matrix.multiply(new T.Matrix4().makeTranslation(-mid.x,-bounds.min.y,-mid.z))
  model.traverse(o=>{if(o instanceof T.Mesh)this.batch(o.geometry,o.material,obj.matrix.clone().multiply(o.matrixWorld),0xffffff)})
  return v.multiplyScalar(scale)
@@ -172,4 +172,38 @@ export function lamp(b:District,x:number,z:number,broken=false){
  b.rod(top-1.59*s,5.73,z,.65,.083,amber)
  glow(b,top-1.59*s,5.63,z,3.9,new T.Color(2.1,1.36,.53))
  b.block(x,z,.25,.25)
+}
+
+function canopy(){
+ const c=canvas(256,512)
+ c.fillStyle='#fff'
+ c.fillRect(126,0,4,512)
+ for(const s of [-1,1])for(let i=0;i<55;i++){
+ const y=i*7.9,w=(58+Math.random()*65)*Math.sin((y+42)/490*pi)**.65
+ c.beginPath();c.moveTo(128,y);c.quadraticCurveTo(128+s*w*.85,y+19,128+s*w,y+58+Math.random()*54);c.lineTo(128,y+10);c.fill()
+ }
+ const g=new T.PlaneGeometry(1.42,1,2,9),p=g.attributes.position
+ for(let i=0;i<p.count;i++){
+ const t=.5-p.getY(i)
+ p.setXYZ(i,p.getX(i),Math.sin(t*pi)*.92-t*.93-Math.abs(p.getX(i))*.51,4.6*t)
+ }
+ g.computeVertexNormals()
+ return {g,m:new T.MeshStandardMaterial({map:texture(c),side:T.DoubleSide,alphaTest:.47,roughness:.7})}
+}
+const leaf=canopy()
+export function palm(b:District,x:number,z:number,h:number){
+ const bend=Math.sin(z)*1.17
+ const path=Array.from({length:6},(_,i)=>[x+bend*(i/5)**2,i*h/5,z+Math.sin(i*.65)*.34])
+ b.wire(path,.185,0x443832)
+ for(let i=0;i<7;i++)b.rod(x+bend*(1-i*.125/h)**2,h-i*.125,z,.51-i*.021,.1,0x33231e)
+ for(let i=0;i<18;i++)b.place(leaf.g,leaf.m,x+bend,h,z,.91,1,.91+i%4*.071,0x364437,i*2.39+z,-.95+i*.102,.22*Math.sin(i))
+ b.block(x,z,.44,.44)
+}
+export function debris(b:District,x:number,z:number){
+ for(let i=0;i<18;i++){
+ const a=i*1.93,u=x+Math.sin(a)*i*.078,v=z+Math.cos(a)*i*.11
+ b.box(u,.17+.67*(1-i/18),v,.55+(i%5)*.11,.29,.49,0xeae3da,i,Math.cos(i)*.78,Math.sin(i)*.75,'debris')
+ if(i%3===0)b.box(u,.51,v,.153,.104,2.38,0x786352,i,.35,.15,'rust')
+ }
+ b.block(x,z,2.2,2.6,.9)
 }

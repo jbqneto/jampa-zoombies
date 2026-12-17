@@ -16,12 +16,21 @@ async function start(){
  renderer.toneMapping=T.ACESFilmicToneMapping
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(61,1,.045,300)
  const env=await load(renderer,value=>el('bar').style.width=value*95+'%')
- scene.environment=env;scene.environmentIntensity=.29
- scene.background=env;scene.backgroundIntensity=.46
+ scene.environment=env;scene.environmentIntensity=.15
+ scene.background=env;scene.backgroundIntensity=.018
+ const sky=new T.Mesh(new T.SphereGeometry(195,40,28),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{clouds:{value:env}},vertexShader:`varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D clouds;varying vec3 dir;void main(){
+ vec3 d=normalize(dir);vec2 uv=vec2(atan(d.z,d.x)*.15915+.5,asin(d.y)*.31831+.5);
+ float l=texture2D(clouds,uv).r;
+ float light=exp(-length(d-vec3(.035,.19,.98))*6.);
+ vec3 sky=vec3(.071,.098,.147)*(min(1.7,l*.095)+.07+light*6.2);
+ gl_FragColor=vec4(sky,1.);
+ }`}))
+ sky.renderOrder=-2;scene.add(sky)
  await document.fonts.load('700 90px "Barlow Condensed"')
  const level=world(scene),draw=pipeline(renderer,scene)
  const gun=armory(env)
- const units=[infected(scene,1.22,332.7),infected(scene,-1.47,335.5),infected(scene,.12,342.5)]
+ const units=[infected(scene,1.14,331.87),infected(scene,-1.47,335.5),infected(scene,.12,342.5)]
  const input=controls(()=>{
  camera.aspect=innerWidth/innerHeight
  const scale=Math.min(devicePixelRatio,[940,1376,1920][settings.quality]/innerWidth)
@@ -30,6 +39,8 @@ async function start(){
  })
  let yaw=0,pitch=.033,t=0,last=0,next=0
  camera.position.set(0,1.59,327)
+ if(import.meta.env.DEV&&location.search.includes("compare"))Object.assign(window,{lookAt:(x:number,z:number,a:number,v:number)=>{camera.position.set(x,1.59,z);yaw=a;pitch=v}})
+ 
  function frame(now:number){
  requestAnimationFrame(frame)
  if(now<next-1||document.hidden)return
@@ -44,8 +55,8 @@ async function start(){
  camera.position.x+=(-move.forward*Math.sin(yaw)-move.right*Math.cos(yaw))*distance
  }
  camera.rotation.set(pitch,Math.PI-yaw,0,'YXZ')
- for(const u of units)u.mixer.update(dt)
- clock.value=t;level.update(t,settings.quality)
+ for(const u of units){u.mixer.update(dt);u.stagger(t)}
+ sky.position.copy(camera.position);clock.value=t;level.update(t,settings.quality)
  gun.update(t,camera.aspect);draw(camera,gun.arms,gun.eye,settings.quality)
  el('loading').hidden=true
  }

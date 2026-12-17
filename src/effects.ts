@@ -38,7 +38,7 @@ function cloud(parent:T.Object3D,name:string,particles:number[][],color:string,a
  ${name.startsWith('flame')?`
  float frame=floor(phase*64.);
  coord=(vec2(mod(frame,16.),3.-floor(frame/16.))+uv)/vec2(16.,4.);
- w.y+=size.y*.4;
+ w.y+=size.y*.35;
  `:name.startsWith('wispy')?`
  float frame=floor(phase*63.);
  coord=(vec2(mod(frame,8.),7.-floor(frame/8.))+uv)/8.;
@@ -68,20 +68,20 @@ function cloud(parent:T.Object3D,name:string,particles:number[][],color:string,a
 }
 export function weather(scene:T.Scene){
  const drops=Array.from({length:2900},()=>[Math.random()*32,0,Math.random()*32,.012+Math.random()*.013,.24+Math.random()*.45,1.1+Math.random()*.4,Math.random()])
- const rain=cloud(scene,'rain',drops,'vec4(.54,.65,.82,texel.a*.33)',true)
+ const rain=cloud(scene,'rain',drops,'vec4(.54,.65,.82,texel.a*.58)',true)
  const bursts=Array.from({length:280},()=>[Math.random()*32,0,Math.random()*32,.095,.15,2.1,Math.random()])
  cloud(scene,'splash',bursts,'vec4(.45,.65,.88,texel.a*.35)',true)
  return (q:number)=>{rain.geometry.instanceCount=[1100,1850,2900][q]}
 }
 export function mist(group:T.Group,z:number){
- cloud(group,'fog',Array.from({length:15},()=>[Math.random()*28-14,1.4+Math.random()*2,z+Math.random()*24,19,4+Math.random()*4,.08,Math.random()]),'vec4(.26,.33,.41,texel.a*.58)',false)
+ cloud(group,'fog',Array.from({length:15},()=>[Math.random()*28-14,1.4+Math.random()*2,z+Math.random()*24,19,4+Math.random()*4,.08,Math.random()]),'vec4(.26,.33,.41,texel.a*.28)',false)
 }
 export function fire(scene:T.Object3D,x:number,y:number,z:number){
  const group=new T.Group();scene.add(group);group.position.set(x,y,z)
- const particles=Array.from({length:12},(_,i)=>[(i%4-1.5)*.4,0,Math.random()*1.3-.67,1.25+Math.random()*.7,2.2+Math.random()*2.9,.38+Math.random()*.24,Math.random()])
- cloud(group,'flame03_16x4',particles,'vec4(pow(texel.rgb,vec3(1.,2.,3.))*vec3(2.45,.69,.095),texel.a*.86)',true)
+ const particles=Array.from({length:9},(_,i)=>[(i%4-1.5)*.4,0,Math.random()*1.3-.67,1.+Math.random()*.64,2.2+Math.random()*2.9,.38+Math.random()*.24,Math.random()])
+ cloud(group,'flame03_16x4',particles,'vec4(pow(texel.rgb,vec3(1.7,2.4,4.))*vec3(4.9,1.13,.236),texel.a*.86)',true)
  cloud(group,'wispysmoke02_8x8',Array.from({length:14},()=>[Math.random()-.5,.82,Math.random()-.5,5,6,.12,Math.random()]),'vec4(vec3(.016,.014,.021)+texel.r*.024,texel.a*.86)',false)
  cloud(group,'spark',Array.from({length:65},()=>[Math.random()*2-1,.24,Math.random()*1.6-.8,.03,.096,.32+Math.random()*.76,Math.random()]),'vec4(6.,1.22,.08,texel.a)',true)
- glow(group,0,1.34,0,7,new T.Color(1.75,.195,.015))
+ glow(group,0,1.34,0,7,new T.Color(1.25,.126,.008))
  return group
 }

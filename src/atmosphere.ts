@@ -37,14 +37,14 @@ export function pipeline(renderer:T.WebGLRenderer,scene:T.Scene){
  vec2 ripple=cell*(1.-phase)*(1.-smoothstep(.0,.053,ring));
  vec4 ref=projector*vec4(v,1.);
  vec2 sampleUV=ref.xy/ref.w*.5+.5;
- sampleUV+=((n.xy*.077+vec2(.004)*sin(v.z*3.1+v.x*2.))*(1.15-pool)+ripple*.085)*min(1.,9./dist);
+ sampleUV+=((n.xy*.032+vec2(.004)*sin(v.z*3.1+v.x*2.))*(1.15-pool)+ripple*.085)*min(1.,9./dist);
  vec3 image=texture2D(mirrorMap,clamp(sampleUV,.002,.998)).rgb;
  vec3 base=texture2D(grain,uv).rgb;
  float fresnel=pow(1.-clamp(cameraPosition.y/dist,0.,1.),3.);
  vec3 col=base*vec3(.11,.14,.18)*(.6+rough);
  col+=image*(.105+fresnel*.39+pool*.24)*(.54+rough*.5);
  col+=vec3(.15,.19,.24)*length(ripple);
- gl_FragColor=vec4(mix(col,vec3(.105,.142,.19),smoothstep(20.,100.,dist)),1.);
+ gl_FragColor=vec4(mix(col,vec3(.045,.065,.09),smoothstep(20.,100.,dist)),1.);
  }`
  }))
  road.position.z=560
@@ -61,6 +61,7 @@ export function pipeline(renderer:T.WebGLRenderer,scene:T.Scene){
  gl_FragColor=vec4(c*.04,1.);`)
  const compose=pass(`
  vec3 c=texture2D(base,p).rgb;
+ c=mix(c,(texture2D(base,p+px*.68).rgb+texture2D(base,p-px*.68).rgb+texture2D(base,p+vec2(px.x,-px.y)*.68).rgb+texture2D(base,p-vec2(px.x,-px.y)*.68).rgb)*.25,.44);
  float z=zAt(p);float ao=0.;
  vec3 b=texture2D(light,p).rgb;
  for(int i=0;i<8;i++){
@@ -70,13 +71,13 @@ export function pipeline(renderer:T.WebGLRenderer,scene:T.Scene){
  b+=texture2D(light,p+dir*px*(3.+float(i)*2.2)).rgb;
  }
  c*=1.-ao*.079;
- c+=b*.058;vec4 gun=texture2D(front,p);c=c*(1.-gun.a)+gun.rgb;
- c*=1.08-.86*dot(p-.5,p-.5);
- c=mix(c,vec3(dot(c,vec3(.25,.65,.1))),.11);
+ c+=b*.035;vec4 gun=texture2D(front,p);c=c*(1.-gun.a)+gun.rgb;
+ c*=1.02-1.23*dot(p-.5,p-.5);
+ c=mix(c,vec3(dot(c,vec3(.25,.65,.1))),.05);
  gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
- gl_FragColor.rgb+=.029*(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))+time))-.5);
+ gl_FragColor.b*=1.-.5*smoothstep(.31,.77,c.r-c.g*1.9)*(1.-smoothstep(.75,2.,c.b));gl_FragColor.rgb+=.029*(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))+time))-.5);
  `)
  let count=0
  renderer.autoClear=false

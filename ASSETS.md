@@ -21,3 +21,5 @@ Os arquivos são servidos localmente. WebP para atlas e texturas nos GLB, Meshop
 
 - [Fps arms](https://sketchfab.com/3d-models/fps-arms-9452ce4cddde4110a4fd73e555a8e412) de bumstrum (DJMaesen) e base de pose [FPS AK-74m animations](https://sketchfab.com/3d-models/fps-ak-74m-animations-94be8385c402474cacd39bc096c6ca14) de ccransh.
 - [M4A1](https://sketchfab.com/3d-models/m4a1-40d8ef818c7549a896371cbb1f64fec6) de Firewarden, m4a1.glb.
+
+A animação do infectado usa o rig e os clipes CC0 do [Zombie Apocalypse Kit de Quaternius](https://quaternius.com/packs/zombieapocalypsekit.html) na adaptação citada acima. arms_basecolor.webp e arms_normal.webp pertencem aos braços já creditados. Veículos, arquitetura, coqueiros, mira, névoa, chuva e demais elementos gerados em código são originais deste projeto.

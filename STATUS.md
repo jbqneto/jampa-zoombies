@@ -26,3 +26,10 @@ Câmera do apresentador, legenda e navegador são externos ao jogo. O cenário o
 
 ## Trecho A · comparação 334
 Primeiro render 3D capturado no Chrome. Ver docs/compare/pair-a-334.jpg localmente. Rejeitado. A perspectiva e a escala do carro estão próximas, mas o céu parece diurno, o fogo está rosado, faltam sombras nas bordas e o rifle precisa de mais detalhe na mira. O braço do infectado e a barreira precisam de revisão. Próximo passo — recalibrar luz, pose, mira e fundo antes da expansão.
+
+## Trecho B a F · decisão visual
+
+- B escureceu o HDR e corrigiu o espectro do fogo. Ainda havia pose rígida e perda de detalhe na arma.
+- C e D acrescentaram coqueiros, tampa de ferro, destroços, iluminação frontal e grade de proteção na ambulância. A primeira correção dos braços levantava indevidamente as mãos.
+- E e F ajustaram o esqueleto pelo vetor de cada antebraço, a silhueta do horizonte, os destroços e o motor exposto. Compare localmente pair-f-334.jpg, pair-f-358.jpg e pair-f-376.jpg em docs/compare/.
+- Aprovo a direção visual do trecho F para expansão. Em 334 a escala da arma, a profundidade das silhuetas contra a névoa, o agrupamento de destroços e o reflexo estão comparáveis. Em 358 a cena tem mais luz no asfalto, menos variação no lado dos prédios e falta luz verde. Em 376 a chama tem volume similar, mas o capô ainda é mais geométrico e a arma precisa reagir à luz local. Preservar leitura da praia e do horizonte ao variar a densidade. O HUD do trecho ainda é de apresentação. A V2 completa segue pendente.

@@ -18,5 +18,11 @@ try {
  await p.locator('#loading').waitFor({state:'hidden',timeout:16000})
  await p.waitForTimeout(700)
  await p.screenshot({path:'docs/compare/ours-334.jpg',quality:94})
+ await p.click('#play')
+ for(const [frame,x,z,yaw,pitch] of [[358,0,343,.02,.025],[376,.32,332,-.89,-.065]]){
+ await p.evaluate(args=>window.lookAt(...args),[x,z,yaw,pitch])
+ await p.waitForTimeout(360)
+ await p.screenshot({path:`docs/compare/ours-${frame}.jpg`,quality:94})
+ }
  assert.equal(await p.locator('#view').isVisible(),true)
 }finally{await browser.close()}
