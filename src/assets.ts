@@ -1,3 +1,4 @@
+import { MeshoptSimplifier } from "meshoptimizer/simplifier";
 import * as T from "three";
 import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
@@ -90,6 +91,7 @@ export async function load(
 		}),
 	);
 	ktx.dispose();
+	await MeshoptSimplifier.ready;
 	return await hdr;
 }
 

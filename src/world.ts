@@ -1,3 +1,4 @@
+import { detail } from "./lod";
 import { storm, ruins } from "./storm";
 import { street } from "./street";
 import { ocean } from "./ocean";
@@ -33,6 +34,7 @@ export function world(scene: T.Scene, env: T.Texture, night: boolean) {
 				.filter((m): m is T.Mesh => m instanceof T.Mesh && m.castShadow)
 				.map((m) => ({ m, bounds: new T.Box3().setFromObject(m) }))
 		: [];
+	const lod = detail([...facades, ...zones]);
 	const nav = navigation(obstacles([...facades, ...zones]));
 	return {
 		nav,
@@ -48,6 +50,7 @@ export function world(scene: T.Scene, env: T.Texture, night: boolean) {
 			for (const b of zones) b.visible = Math.abs(b.center - pos.z) < range;
 			for (const { b, bounds } of chunks)
 				b.visible = bounds.distanceToPoint(pos) < range + (night ? 0 : 42);
+			lod(pos, q);
 		},
 	};
 }

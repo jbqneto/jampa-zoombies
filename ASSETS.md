@@ -33,3 +33,5 @@ Referências de análise fornecidas por José, sem uso como textura. Nano Banana
 Ambiente diurno [Kloofendal 38d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky) HDR 1K e [Coast Sand 01](https://polyhaven.com/a/coast_sand_01) em KTX2, Poly Haven CC0.
 
 [Covered Car](https://polyhaven.com/a/covered_car), [Fern 02](https://polyhaven.com/a/fern_02) e [Planter Box 01](https://polyhaven.com/a/planter_box_01), Poly Haven CC0. Convertidos de glTF 1K para GLB com Meshopt e WebP 512 px. A direção angular da luz do farol e os créditos de pesquisa estão em [GEO-APPROXIMATIONS](docs/GEO-APPROXIMATIONS.md).
+
+[meshoptimizer](https://github.com/zeux/meshoptimizer), MIT, também usado na inicialização para recalcular índices dos modelos distantes. O material e os vértices vêm dos GLBs creditados acima.
