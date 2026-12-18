@@ -85,3 +85,37 @@ export function fire(scene:T.Object3D,x:number,y:number,z:number){
  glow(group,0,1.34,0,7,new T.Color(1.25,.126,.008))
  return group
 }
+
+// Partículas curtas reutilizadas para impactos no cenário e nos infectados.
+export function impacts(scene:T.Scene){
+ const points=new Float32Array(96*3),colors=new Float32Array(points.length)
+ const g=new T.BufferGeometry()
+ const positions=new T.BufferAttribute(points,3),tints=new T.BufferAttribute(colors,3)
+ g.setAttribute('position',positions);g.setAttribute('color',tints)
+ const particles=Array.from({length:96},()=>({v:new T.Vector3(),time:0}))
+ const cloud=new T.Points(g,new T.PointsMaterial({vertexColors:true,size:.059,map:soft,transparent:true,depthWrite:false,alphaTest:.17}))
+ cloud.frustumCulled=false;scene.add(cloud)
+ let i=0
+ return {
+ burst(p:T.Vector3,blood:boolean){
+ for(let j=0;j<21;j++){
+ i=(i+1)%particles.length
+ positions.setXYZ(i,p.x,p.y,p.z)
+ particles[i].time=.17+Math.random()*.29
+ particles[i].v.set(Math.random()-.5,Math.random()-.27,Math.random()-.5).multiplyScalar(3.9)
+ if(blood)tints.setXYZ(i,.24,.007,.012)
+ else if(j%3)tints.setXYZ(i,.46,.39,.33)
+ else tints.setXYZ(i,4,1.3,.12)
+ }
+ tints.needsUpdate=true
+ },
+ update(dt:number){
+ particles.forEach(({v,time},i)=>{
+ if(time<=0){positions.setY(i,-10);return}
+ v.y-=dt*7;particles[i].time-=dt
+ positions.setXYZ(i,positions.getX(i)+v.x*dt,positions.getY(i)+v.y*dt,positions.getZ(i)+v.z*dt)
+ })
+ positions.needsUpdate=true
+ }
+ }
+}

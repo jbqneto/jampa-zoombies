@@ -21,7 +21,7 @@ export function texture(c:CanvasRenderingContext2D){
 }
 export async function load(renderer:T.WebGLRenderer,progress:(value:number)=>void){
  const ktx=new KTX2Loader().setTranscoderPath('/basis/').setWorkerLimit(2).detectSupport(renderer)
- const seq=['m4a1','city','concrete_road_barrier_02','barrel_03','old_tyre','trashbag','wooden_crate_01','street_lamp_01','old_military_crate']
+ const seq=['m4a1','p226','city','concrete_road_barrier_02','barrel_03','old_tyre','trashbag','wooden_crate_01','street_lamp_01','old_military_crate']
  const maps=['worn_asphalt_Diffuse','worn_asphalt_nor_gl','worn_asphalt_Rough','concrete_wall_004_Diffuse','rusty_metal_04_Diffuse','concrete_debris_Diffuse']
  let current=0
  const done=()=>progress(++current/(seq.length+maps.length+3))
@@ -39,4 +39,12 @@ export async function load(renderer:T.WebGLRenderer,progress:(value:number)=>voi
  await Promise.all(Array.from({length:5},async()=>{while(queue.length)await queue.shift()?.()}))
  ktx.dispose()
  return await hdr
+}
+
+export async function reinforcements(){
+ const loader=new T.TextureLoader()
+ await Promise.all(['runner','tank'].map(async name=>{
+ const tex=await loader.loadAsync('/art/'+name+'.webp')
+ tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;surfaces[name]=tex
+ }))
 }

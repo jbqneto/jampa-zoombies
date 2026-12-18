@@ -55,9 +55,9 @@ async function start(){
  camera.position.x+=(-move.forward*Math.sin(yaw)-move.right*Math.cos(yaw))*distance
  }
  camera.rotation.set(pitch,Math.PI-yaw,0,'YXZ')
- for(const u of units){u.mixer.update(dt);u.stagger(t)}
+ for(const u of units){u.animate('walk',dt,t)}
  sky.position.copy(camera.position);clock.value=t;level.update(t,settings.quality)
- gun.update(t,camera.aspect);draw(camera,gun.arms,gun.eye,settings.quality)
+ gun.update(t,camera.aspect,dt,{index:0,aim:false,kick:0,reload:0,flash:0,sway:0,change:0},0);draw(camera,gun.arms,gun.eye,settings.quality)
  el('loading').hidden=true
  }
  requestAnimationFrame(frame)

@@ -1,22 +1,27 @@
 import * as T from 'three'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+import {glow} from './effects'
 import {models,surfaces} from './assets'
 
-export function infected(scene:T.Scene,x:number,z:number){
+export function infected(scene:T.Scene,x:number,z:number,kind=0){
  const model=models.city
  const body=clone(model.scene)
  const bounds=new T.Box3().setFromObject(body,true)
  const size=bounds.getSize(new T.Vector3())
- body.scale.multiplyScalar(1.86/size.y)
- body.position.set(x,-bounds.min.y*1.86/size.y,z)
+ const height=[1.86,1.73,2.38][kind]
+ body.scale.multiplyScalar(height/size.y)
+ if(kind===1)body.scale.x*=.88
+ if(kind===2){body.scale.x*=1.43;body.scale.z*=1.29}
+ body.position.set(x,-bounds.min.y*height/size.y,z)
  body.rotation.y=Math.PI
  body.traverse(m=>{if(m instanceof T.Mesh){m.castShadow=true;m.frustumCulled=false}})
  scene.add(body)
  const mixer=new T.AnimationMixer(body)
- const action=mixer.clipAction(model.animations.find(a=>a.name==='walk') as T.AnimationClip)
+ let action=mixer.clipAction(model.animations.find(a=>a.name==='walk') as T.AnimationClip)
  action.play();action.time=Math.abs(x)
- body.traverse(o=>{if(o instanceof T.SkinnedMesh){o.material=o.material.clone();o.material.color.multiplyScalar(1.43)}})
+ body.traverse(o=>{if(o instanceof T.SkinnedMesh){o.material=o.material.clone();o.material.color.multiplyScalar(1.43)
+ if(kind>0)o.material.map=surfaces[kind===1?'runner':'tank']}})
  const upper=['UpperArmL','UpperArmR'].map(name=>body.getObjectByName(name))
  const q=new T.Quaternion(),axis=new T.Vector3(),hand=new T.Vector3()
  function stagger(t:number){
@@ -31,7 +36,25 @@ export function infected(scene:T.Scene,x:number,z:number){
  arm.quaternion.premultiply(q.setFromUnitVectors(axis,hand))
  })
  }
- return {body,mixer,stagger}
+ const head=body.getObjectByName('Head')||body
+ const forearmBone=body.getObjectByName('LowerArmL')
+ if(kind===2&&forearmBone){
+ const plate=new T.Mesh(new RoundedBoxGeometry(.21,.26,.23,1,.04),new T.MeshStandardMaterial({color:0x682b14,metalness:.61,roughness:.7}))
+ plate.scale.setScalar(1/body.scale.y);forearmBone.add(plate)
+ }
+ let state='walk'
+ function animate(name:string,dt:number,t:number,rate=1){
+ if(name!==state){
+ const previous=action
+ state=name;action=mixer.clipAction(model.animations.find(a=>a.name===name) as T.AnimationClip)
+ action.reset().setLoop(name==='death'?T.LoopOnce:T.LoopRepeat,Infinity);action.clampWhenFinished=true
+ action.fadeIn(.1).play();previous.fadeOut(.1)
+ }
+ action.timeScale=rate;mixer.update(dt)
+ if(name==='walk')stagger(t)
+ }
+ return {body,animate,kind,height,head,health:[68,48,236][kind],dead:0,cooldown:0,hurt:0,attack:0,stuck:0}
+
 }
 export function armory(env:T.Texture){
  const arms=new T.Scene(),eye=new T.PerspectiveCamera(54,1,.012,8)
@@ -40,6 +63,10 @@ export function armory(env:T.Texture){
  key.position.set(.9,1,.25);rim.position.set(-1,.11,-.62)
  arms.add(key,rim,new T.HemisphereLight(0xcfdfff,0x646476,.47))
  const rifle=models.m4a1.scene
+ const pistol=models.p226.scene;pistol.scale.setScalar(.5);arms.add(pistol)
+ const flashLight=new T.PointLight(0xffc767,0,1.6);arms.add(flashLight)
+ const flash=glow(arms,0,0,0,.32,new T.Color(9,4,1.1))
+ let ads=0
  rifle.scale.setScalar(.5)
  arms.add(rifle)
  const optic=new T.Group()
@@ -85,9 +112,30 @@ export function armory(env:T.Texture){
  glass.position.z=.044;optic.add(glass)
  const dot=new T.Mesh(new T.CircleGeometry(.0025),new T.MeshBasicMaterial({color:new T.Color(4,.01,.004)}))
  dot.position.z=.084;optic.add(dot)
- return {arms,eye,update(t:number,aspect:number){
+ const weapons=[rifle,pistol].map(gun=>{
+ const clip=gun.getObjectByName('Magazine')
+ const slide=gun.getObjectByName('ChargingHandle')
+ const arm=gun.getObjectByName('Forearm_L')
+ return {gun,clip,slide,arm,rest:clip?.position.clone(),base:arm?.quaternion.clone(),bolt:slide?.position.clone(),tip:gun.getObjectByName('MuzzleSocket')}
+ })
+ return {arms,eye,update(t:number,aspect:number,dt:number,game:{index:number,aim:boolean,kick:number,reload:number,flash:number,sway:number,change:number},warm:number){
  eye.aspect=aspect;eye.updateProjectionMatrix()
- rifle.position.set(.095,-.182+Math.sin(t*1.77)*.0019,-.368)
- rifle.rotation.set(.032,.146,-.032)
+ ads=T.MathUtils.lerp(ads,game.aim?1:0,1-Math.exp(-dt*17))
+ rim.color.set(0x6bb2e4).lerp(new T.Color(0xff7f23),warm);rim.intensity=1.35+warm*5
+ const {index,kick,reload,sway,change}=game
+ const {gun,clip,arm,slide,base,rest,bolt,tip}=weapons[index]
+ rifle.visible=index===0;pistol.visible=!rifle.visible
+ const dip=Math.sin(reload*Math.PI)
+ const shift=(1-ads)*(.002*Math.sin(t*1.77)+.007*Math.sin(sway))
+ gun.position.set((index?.076:.095)*(1-ads)+shift+dip*.03,T.MathUtils.lerp(index?-.14:-.182,index?-.069:-.1275,ads)+shift-dip*.085-change*.28,(index?-.44:-.368)+kick*.036+ads*.032)
+ gun.rotation.set((1-ads)*.032+kick*.086+dip*.27-change*.66,(1-ads)*(index?.108:.146)-dip*.29,-.032*(1-ads)+dip*.54)
+ if(clip&&rest)clip.position.copy(rest).y-=dip*.45
+ if(arm&&base){arm.quaternion.copy(base);arm.rotateX(dip*.74);arm.rotateY(dip*.64)}
+ if(slide&&bolt)slide.position.copy(bolt).z+=kick*.047
+ flash.visible=game.flash>0
+ flashLight.intensity=flash.visible?.68:0
+ if(flash.visible){
+ tip?.getWorldPosition(flash.position);flashLight.position.copy(flash.position);flash.material.rotation=t*37
+ }
  }}
 }
