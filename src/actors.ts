@@ -1,3 +1,4 @@
+import { hair } from "./hair";
 import * as T from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -34,14 +35,21 @@ export function infected(scene: T.Scene, x: number, z: number, kind = 0) {
 	body.traverse((o) => {
 		if (o instanceof T.SkinnedMesh) {
 			o.material = o.material.clone();
-			o.material.color.multiplyScalar(1.43);
+			o.material.color.multiplyScalar(1.15);
 			const mat = o.material as T.MeshStandardMaterial;
 			mat.customProgramCacheKey = () => `beach${kind}`;
 			mat.onBeforeCompile = (shader) => {
 				shader.vertexShader = `varying vec3 restPose;\n${shader.vertexShader.replace(
 					"#include <begin_vertex>",
 					`#include <begin_vertex>
- restPose=position;`,
+ restPose=position;
+ ${
+		kind === 2
+			? `float mass=smoothstep(-.19,.25,position.y)*(1.-smoothstep(.59,.72,position.y));
+ transformed.z+=mass*(position.z+.021)*.53;
+ transformed.x+=mass*.19*position.x*(1.-smoothstep(.18,.4,abs(position.x)));`
+			: ""
+ }`,
 				)}`;
 				shader.fragmentShader = `varying vec3 restPose;\n${shader.fragmentShader.replace(
 					"#include <map_fragment>",
@@ -58,11 +66,15 @@ export function infected(scene: T.Scene, x: number, z: number, kind = 0) {
  }else if(h>.30&&h<.54){
  cloth=${kind === 2 ? "vec3(2.1,.14,.12)" : "vec3(.31,.41,.58)"};
  }else if(h<.30||h>.82||abs(v.x)>.3){
- cloth=vec3(1.06,1.09,.92);
+ cloth=vec3(.92,.977,.87);
  }
- diffuseColor.rgb=mix(diffuseColor.rgb,cloth*value,.79);`,
+ diffuseColor.rgb=mix(diffuseColor.rgb,cloth*value,.84);
+ float hem=smoothstep(.531,.55,h+.007*sin(v.x*127.))*(1.-smoothstep(.811,.83,h));
+ diffuseColor.rgb*=1.-.24*hem*(.49+.51*sin(v.x*103.+v.y*7.+sin(v.y*34.)));
+ diffuseColor.rgb*=.79+.19*smoothstep(.03,.54,h);`,
 				)}`;
 			};
+			mat.roughness = 0.64;
 			if (kind > 0) o.material.map = surfaces[kind === 1 ? "runner" : "tank"];
 		}
 	});
@@ -89,6 +101,7 @@ export function infected(scene: T.Scene, x: number, z: number, kind = 0) {
 		});
 	}
 	const head = body.getObjectByName("Head") || body;
+	if (kind !== 2) hair(head, kind === 1 || Math.cos(x) > 0.85);
 	const torso = body.getObjectByName("Torso");
 	const neck = body.getObjectByName("Neck");
 	const forearmBone = body.getObjectByName("LowerArmL");
