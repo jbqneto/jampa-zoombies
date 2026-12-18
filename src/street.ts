@@ -2,7 +2,7 @@ import * as T from "three";
 import { District, amber, steel, ink } from "./architecture";
 import { east, heading, nearCrossing, streets, points } from "./map";
 import { wreck } from "./wreck";
-import { glow } from "./effects";
+import { glow, lightCone } from "./effects";
 
 export function street(scene: T.Scene, night: boolean) {
 	const zones: District[] = [];
@@ -91,12 +91,13 @@ export function street(scene: T.Scene, night: boolean) {
 		b.rod(8.58, 4.52, 0, 0.144, 9, steel);
 		b.block(8.58, 0, 0.19, 0.19);
 		for (const s of [-1, 1]) {
-			const on = night && z % 90 !== 0;
+			const on = night && (z === 0 || z % 90 !== 0);
+			if (on && s === 1) lightCone(b, 9.78, 0);
 			b.box(8.58 + s * 0.86, 8.91, 0, 2.05, 0.11, 0.14, steel, 0, 0, s * 0.47);
 			b.box(8.58 + s * 1.98, 9.34, 0, 0.93, 0.125, 0.44, ink);
 			b.box(8.58 + s * 1.98, 9.257, 0, 0.84, 0.05, 0.4, on ? amber : white);
 			if (on)
-				glow(b, 8.58 + s * 1.98, 9.17, 0, 3.6, new T.Color(2.4, 1.3, 0.59));
+				glow(b, 8.58 + s * 1.98, 9.17, 0, 4.1, new T.Color(2.4, 1.3, 0.59));
 		}
 		if (z % 60 === 0) {
 			b.rod(15, 0.48, 0, 0.56, 0.85, 0x186354);

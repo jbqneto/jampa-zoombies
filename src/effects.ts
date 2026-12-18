@@ -98,7 +98,7 @@ function cloud(
 				? `
  float frame=floor(phase*63.);
  coord=(vec2(mod(frame,8.),7.-floor(frame/8.))+uv)/8.;
- w.y+=phase*12.;w.x+=phase*1.9;size*=.47+phase*1.8;
+ w.y+=phase*10.8;w.x+=phase*3.1+sin(phase*7.+data.w*81.)*phase;size*=.47+phase*2.15;
  opacity=smoothstep(.0,.18,phase)*(1.-smoothstep(.42,1.,phase));
  `
 				: name === "splash"
@@ -214,7 +214,7 @@ export function fire(scene: T.Object3D, x: number, y: number, z: number) {
 			0.12,
 			Math.random(),
 		]),
-		"vec4(vec3(.016,.014,.021)+texel.r*.024,texel.a*.86)",
+		"vec4(vec3(.023,.026,.032)+texel.r*.035,texel.a*.67)",
 		false,
 	);
 	cloud(
@@ -296,4 +296,39 @@ export function impacts(scene: T.Scene) {
 			positions.needsUpdate = true;
 		},
 	};
+}
+
+// A névoa iluminada pelo poste perde intensidade até as bordas e o piso.
+// Apenas a face posterior é desenhada para evitar brilho duplicado.
+const shaft = new T.CylinderGeometry(0.28, 4.7, 9, 24, 1, true);
+const suspended = new T.ShaderMaterial({
+	side: T.BackSide,
+	transparent: true,
+	blending: T.AdditiveBlending,
+	depthWrite: false,
+	vertexShader: `
+ varying vec3 eye,axis;
+ varying vec2 coord;
+ void main(){
+ vec4 point=modelViewMatrix*vec4(position,1.);
+ eye=-point.xyz;
+ axis=normalMatrix*normal;
+ coord=uv;
+ gl_Position=projectionMatrix*point;
+ }`,
+	fragmentShader: `
+ varying vec3 eye,axis;
+ varying vec2 coord;
+ uniform float time;
+ void main(){
+ float facing=abs(dot(normalize(axis),normalize(eye)));
+ float beam=.019+.19*pow(coord.y,3.);
+ float distanceFade=smoothstep(0.,2.,length(eye))*(1.-smoothstep(27.,70.,length(eye)));
+ gl_FragColor=vec4(1.,.72,.41,distanceFade*beam*pow(facing,2.)*smoothstep(.0,.32,coord.y));
+ }`,
+});
+export function lightCone(parent: T.Object3D, x: number, z: number) {
+	const mist = new T.Mesh(shaft, suspended);
+	mist.position.set(x, 4.6, z);
+	parent.add(mist);
 }

@@ -40,12 +40,12 @@ export function pipeline(renderer: T.WebGLRenderer, scene: T.Scene) {
 				normalTex: { value: surfaces.worn_asphalt_nor_gl },
 				rgh: { value: surfaces.worn_asphalt_Rough },
 			},
-			vertexShader: `varying vec3 v;void main(){v=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(v,1.);}`,
+			vertexShader: `varying vec3 v;varying float lateral;void main(){lateral=uv.x*4.;v=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(v,1.);}`,
 			fragmentShader: `
  uniform sampler2D mirrorMap,grain,normalTex,rgh;
  uniform mat4 projector;
  uniform float time;
- varying vec3 v;
+ varying vec3 v; varying float lateral;
  float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*4375.5);}
  void main(){
  float dist=length(v-cameraPosition);
@@ -65,8 +65,13 @@ export function pipeline(renderer: T.WebGLRenderer, scene: T.Scene) {
  vec3 base=texture2D(grain,uv).rgb;
  float fresnel=pow(1.-clamp(cameraPosition.y/dist,0.,1.),3.);
  vec3 col=base*vec3(.15,.19,.23)*(.6+rough);
- float light=exp(-abs(mod(v.z+15.,30.)-15.)*.32);
- col+=vec3(.19,.132,.066)*light*(.32+pool)*(.44+n.g*1.6);
+ float side=lateral+(v.y>.05?5.:-5.);
+ float lampX=v.y>.05?10.3:6.14;
+ vec2 beam=vec2(side-lampX,mod(v.z+15.+lampX*.16,30.)-15.);
+ float light=exp(-dot(beam,beam)*.044);
+ float streak=exp(-abs(beam.x)*1.41)*exp(-abs(beam.y)*.126);
+ col+=vec3(.36,.237,.13)*streak*pool;
+ col+=vec3(.164,.123,.062)*light*(.21+pool)*(.46+n.g*2.7);
  col+=image*(.13+fresnel*.39+pool*.24)*(.54+rough*.5);
  col+=vec3(.06,.08,.105)*length(ripple);
  gl_FragColor=vec4(mix(col,vec3(.045,.065,.09),smoothstep(20.,100.,dist)),1.);
