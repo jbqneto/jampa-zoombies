@@ -1,4 +1,5 @@
-import {armory,infected} from './actors'
+import {combat} from './combat'
+import {armory} from './actors'
 import {clock,pipeline} from './atmosphere'
 import '@fontsource/barlow/latin-600.css'
 import '@fontsource/barlow-condensed/latin-700.css'
@@ -29,7 +30,6 @@ async function start(){
  if(night)await reinforcements()
  const level=world(scene,env,night)
  const gun=night?armory(env):null,draw=night?pipeline(renderer,scene):null
- const enemies=night?[infected(scene,-12,19),infected(scene,-14.5,16,1),infected(scene,-12,10,2)]:[]
  const input=controls(()=>{
  camera.aspect=innerWidth/innerHeight
  const scale=Math.min(devicePixelRatio,[940,1376,1920][settings.quality]/innerWidth)
@@ -38,7 +38,8 @@ async function start(){
  })
  let last=0,next=0,frames=0
  const hero=player(camera,level.nav)
- if(import.meta.env.DEV)Object.assign(window,{snapshot:()=>({frames,pos:camera.position.toArray(),free:level.nav.free(camera.position.x,camera.position.z),yaw:hero.yaw,active:input.active,calls:renderer.info.render.calls})})
+ const game=night?combat(scene,camera,level.nav,()=>input.toggle(false)):null
+ if(import.meta.env.DEV)Object.assign(window,{snapshot:()=>({...game?.state(),frames,pos:camera.position.toArray(),free:level.nav.free(camera.position.x,camera.position.z),pitch:camera.rotation.x,yaw:hero.yaw,active:input.active,calls:renderer.info.render.calls})})
  const plan=new T.OrthographicCamera(-155,155,345,-345,1,1600)
  plan.position.set(-74,500,72);plan.rotation.x=-Math.PI/2
  let flat=false
@@ -56,13 +57,15 @@ async function start(){
  next=Math.max(next+interval,now+interval*.5)
  const dt=Math.min(.09,(now-last)/1000);last=now
  clock.value+=dt
- frames++;if(input.active)hero.update(input.read(),dt)
+ frames++;const move=input.active?input.read():null
+ if(move&&game?.ended){hero.reset();game.reset()}
+ if(move)hero.update(move,dt)
+ game?.update(move,dt,hero.yaw)
  const degrees=(Math.round(hero.yaw*180/Math.PI)%360+360)%360
  el('compass').textContent=[-60,-30,0,30,60].map(d=>{const angle=(degrees+d+360)%360;return ['N','NE','L','SE','S','SO','O','NO'][angle/45]||angle+'°'}).join('　　 ')
  level.update(camera.position,settings.quality,flat)
- if(draw&&gun){
- for(const e of enemies){e.body.rotation.y=.17;e.animate('walk',dt,clock.value)}
- gun.update(clock.value,camera.aspect,dt,{index:0,aim:false,kick:0,reload:0,flash:0,sway:0,change:0},.52)
+ if(draw&&gun&&game){
+ gun.update(clock.value,camera.aspect,dt,game.gun,.52)
  draw(camera,gun.arms,gun.eye,settings.quality)
  }else renderer.render(scene,flat?plan:camera)
  el('loading').hidden=true

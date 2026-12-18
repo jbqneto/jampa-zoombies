@@ -40,7 +40,7 @@ export function infected(scene:T.Scene,x:number,z:number,kind=0){
  const forearmBone=body.getObjectByName('LowerArmL')
  if(kind===2&&forearmBone){
  const plate=new T.Mesh(new RoundedBoxGeometry(.21,.26,.23,1,.04),new T.MeshStandardMaterial({color:0x682b14,metalness:.61,roughness:.7}))
- plate.scale.setScalar(1/body.scale.y);forearmBone.add(plate)
+ plate.name='plate';plate.scale.setScalar(1/body.scale.y);forearmBone.add(plate)
  }
  let state='walk'
  function animate(name:string,dt:number,t:number,rate=1){

@@ -18,7 +18,7 @@ body {
 	overflow: hidden;
 	touch-action: none;
 }
-canvas,
+#view,
 main,
 #hud,
 #rotate {
@@ -447,3 +447,6 @@ body:not(.day) main h1,body:not(.day) .location{display:none}
  .row button,#play{padding:0 1em}
  body:not(.day) section{bottom:11vh}
 }
+#radar{position:absolute;top:13vh;right:3.2vw;width:min(12vh,13vw);border:1px solid #fff5;border-radius:50%;background:repeating-radial-gradient(circle,#131b2290 0 31%,#ffffff45 32% 33%)}
+.day #radar{display:none}
+@media(max-height:500px){#radar{top:17vh}#score{top:16vh}}

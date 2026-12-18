@@ -14,5 +14,5 @@ Estudados BRIEFING-V2, V3, V4, REAL-REFERENCES, OSM-SUMMARY, o mapa, as duas fot
 4. pair-promenade e pair-seafront mostram a faixa de coqueiros, pavimento, areia e espuma. Troquei os arbustos esféricos por tufos com folhas. Largura da areia segue a linha OSM, sem simular maré. Falta contraste de céu e água.
 5. Sol, HDRI, sombras, fiação, travessias e estacionamento comparados em pair-block, pair-avenue e pair-promenade. A segunda passagem melhorou a cor do céu e a vegetação. Faltam o skyline distante e a variedade de superfícies da foto.
 6. tests/walk.mjs em Chrome passou. D esbarrou na fileira estacionada, W deslizou ao longo dela. pair-walk mostra o enquadramento a 1,65 m. Grade de 0,5 m sobre plantas e obstáculos, volumes simplificados, sem interiores.
-7. Pendente — variante noturna e combate.
+7. A mesma base recebe tempestade, reflexos, incêndios e combate. tests/play.mjs passou no desktop e em 844×390 com troca, tiro, recarga, mira, cinco eliminações, avanço, morte e reinício. pair-hud e pair-touch revelaram radar esticado por CSS. Restringi o estilo ao canvas da cena. Revalidar na fase 8.
 8. Pendente — comparações finais, desempenho e validação.

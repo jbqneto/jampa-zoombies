@@ -1,0 +1,243 @@
+import * as T from 'three'
+import {infected} from './actors'
+import {clock} from './atmosphere'
+import {cue} from './audio'
+import {el,settings,touch} from './controls'
+import {impacts,glow} from './effects'
+import {east} from './map'
+import type {navigation} from './navigation'
+import {floor,type Input} from './player'
+
+type Unit=ReturnType<typeof infected>
+const sizes=[30,15],reloadTime=[1.62,1.1]
+const supplies=new T.BoxGeometry(.52,.28,.36)
+const paint=[0xe9a323,0xdd3021].map(color=>new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.3}))
+const stripe=new T.MeshBasicMaterial({color:0xffffff})
+export function combat(scene:T.Scene,camera:T.PerspectiveCamera,nav:ReturnType<typeof navigation>,stop:()=>void){
+ const pos=camera.position,fx=impacts(scene),scratch=new T.Vector3(),ray=new T.Ray()
+ const flash=new T.PointLight(0xffbb64,0,9);scene.add(flash)
+ const units:Unit[]=[],drops:{box:T.Group,med:boolean}[]=[]
+ const ammo=[30,15],reserve=[120,45]
+ const gun={index:0,aim:false,kick:0,reload:0,flash:0,sway:0,change:0}
+ const radar=el<HTMLCanvasElement>('radar').getContext('2d')!
+ let hp=100,wave=1,kills=0,score=0,delay=0,ended=false,hit=0,hurt=0,cool=0,growl=2,message=0,started=false
+ function drop(x:number,z:number,med:boolean){
+ const box=new T.Group()
+ box.add(new T.Mesh(supplies,paint[Number(med)]))
+ for(let i=0;i<2;i++){
+ const bar=new T.Mesh(supplies,stripe)
+ bar.scale.set(i&&med?.41:.1,.11,i&&med?.14:.54)
+ bar.position.set(med?0:i*.17-.085,.15,0);box.add(bar)
+ }
+ glow(box,0,.3,0,1.6,new T.Color(med?0xff4433:0xffbb22))
+ box.position.set(x,floor(x,z)+.23,z);scene.add(box)
+ drops.push({box,med})
+ }
+ function clear(u:Unit){
+ scene.remove(u.body)
+ u.body.traverse(o=>{
+ if(o instanceof T.SkinnedMesh){o.material.dispose();o.skeleton.dispose()}
+ else if(o instanceof T.Mesh&&o.name==='plate'){o.geometry.dispose();o.material.dispose()}
+ })
+ }
+ function spawn(x:number,z:number,kind:number){
+ const u=infected(scene,x,z,kind)
+ u.body.position.y=floor(x,z);units.push(u)
+ }
+ function around(){
+ const start=Math.random()*Math.PI*2
+ for(let i=0;i<150;i++){
+ const a=start+i*2.4,r=14+i%17
+ const x=pos.x+Math.cos(a)*r,z=pos.z+Math.sin(a)*r
+ if(nav.reachable(x,z)&&!units.some(u=>Math.hypot(u.body.position.x-x,u.body.position.z-z)<1.3))return [x,z]
+ }
+ return [pos.x,pos.z]
+ }
+ function next(){
+ nav.refresh(pos)
+ if(wave===1){
+ for(const [offset,z] of [[-1,18],[.69,14],[-2.22,10],[-.65,5],[1,1]])spawn(east(z)+offset,z,0)
+ }else{
+ for(let i=0;i<wave*3+2;i++){
+ const [x,z]=around()
+ spawn(x,z,i%5===0?2:i%2?1:0)
+ }
+ }
+ }
+ function reset(){
+ for(const u of units)clear(u)
+ for(const d of drops)scene.remove(d.box)
+ drops.length=units.length=0
+ wave=1;hp=100;started=ended=false
+ score=kills=delay=hit=hurt=cool=message=0
+ ammo.splice(0,2,...sizes);reserve.splice(0,2,120,45)
+ Object.assign(gun,{index:0,aim:false,kick:0,reload:0,change:0,flash:0})
+ el('result').hidden=true
+ next()
+ }
+ reset()
+ function finish(win:boolean){
+ ended=true;stop()
+ el('result').hidden=false
+ el('result').textContent=(win?'ORLA SEGURA':'FIM DE JOGO')+'　'+score+' PTS'
+ el('play').querySelector('span')?.replaceChildren('Reiniciar')
+ }
+ function shoot(){
+ const i=gun.index
+ ammo[i]--;cool=i?.23:.102;gun.flash=.055
+ cue(i?'pistol':'rifle')
+ const spread=(gun.aim?.002:.009)+gun.kick*.013
+ ray.origin.copy(pos)
+ camera.getWorldDirection(ray.direction)
+ ray.direction.x+=(Math.random()-.5)*spread
+ ray.direction.y+=(Math.random()-.5)*spread+gun.kick*.009
+ ray.direction.normalize()
+ gun.kick=1
+ let range=nav.obstruction(ray,75),victim:Unit|undefined,critical=false
+ const sphere=new T.Sphere()
+ for(const u of units){
+ if(u.dead)continue
+ const p=u.body.position,d=p.distanceTo(pos)
+ const assist=touch?Math.min(.34,d*.026):.023
+ for(const h of [.91,.7,.5,.28,.12]){
+ sphere.center.copy(p);sphere.center.y+=h*u.height
+ if(h>.9)u.head.getWorldPosition(sphere.center)
+ sphere.radius=(h>.9?.18:.245)*(u.kind===2?1.52:1)+assist
+ if(!ray.intersectSphere(sphere,scratch))continue
+ const dist=scratch.distanceTo(pos)
+ if(dist<range){range=dist;victim=u;critical=h>.9}
+ }
+ }
+ if(range<75)fx.burst(ray.at(range,scratch),!!victim)
+ if(!victim)return
+ victim.health-=(i?36:34)*(critical?2.45:1)
+ hit=.16;cue('hit');victim.hurt=.16
+ if(victim.health<=0){
+ score+=100+50*victim.kind+(critical?50:0)
+ victim.dead=.001;kills++
+ const p=victim.body.position
+ if(kills%2===0)drop(p.x,p.z,kills%4===0)
+ }
+ }
+ function weapons(move:Input,dt:number){
+ gun.flash=Math.max(0,gun.flash-dt);gun.kick*=Math.exp(-dt*17)
+ gun.change=Math.max(0,gun.change-dt*3)
+ gun.aim=move.aim&&!gun.reload
+ gun.sway+=dt*Math.hypot(move.right,move.forward)*9
+ cool-=dt
+ if(move.swap&&!gun.change){
+ gun.index=1-gun.index;gun.change=1;gun.reload=0
+ }
+ const i=gun.index
+ if(gun.reload){
+ gun.reload=Math.max(0,gun.reload-dt/reloadTime[i])
+ if(!gun.reload){
+ const count=Math.min(sizes[i]-ammo[i],reserve[i])
+ ammo[i]+=count;reserve[i]-=count
+ }
+ }else if(!gun.change){
+ if((move.reload||(!ammo[i]&&move.shoot))&&reserve[i]&&ammo[i]<sizes[i]){
+ gun.reload=1;cue('reload')
+ }else if((i?move.pressed:move.shoot)&&ammo[i]&&cool<=0)shoot()
+ }
+ flash.position.copy(pos);flash.intensity=gun.flash?35:0
+ }
+ function chase(u:Unit,dt:number){
+ const p=u.body.position,k=u.kind,t=clock.value
+ if(u.dead){u.dead+=dt;u.animate('death',dt,t);return}
+ const factor=[.78,1,1.29][settings.difficulty]
+ const dx=pos.x-p.x,dz=pos.z-p.z,dist=Math.hypot(dx,dz)
+ u.cooldown-=dt;u.hurt-=dt
+ const reach=k===2?1.71:1.26
+ if(dist<reach&&pos.y-p.y<2.32){
+ u.body.rotation.y=Math.atan2(dx,dz)
+ u.animate('attack',dt,t)
+ if(u.cooldown<=0){
+ hp=Math.max(0,hp-Math.round([12,9,24][k]*factor))
+ hurt=.57;u.cooldown=1.22;cue('hurt')
+ }
+ return
+ }
+ const path=nav.path(p,pos)
+ const x=dist<2?dx:path.x-p.x,z=dist<2?dz:path.z-p.z
+ const speed=[1.34,3.55,1.63][k]*factor*(1+wave*.06)
+ const step=dt*speed*(u.hurt>0?.16:1)/Math.max(.05,Math.hypot(x,z))
+ const oldX=p.x,oldZ=p.z
+ let vx=x*step,vz=z*step
+ for(const other of units){
+ if(other===u||other.dead)continue
+ const a=p.x-other.body.position.x,b=p.z-other.body.position.z
+ const d=Math.hypot(a,b)
+ if(d<.71&&d>.001){vx+=dt*a*(.71-d)*3/d;vz+=dt*b*(.71-d)*3/d}
+ }
+ nav.move(p,vx,vz)
+ p.y=floor(p.x,p.z)
+ u.body.rotation.y+=Math.atan2(Math.sin(Math.atan2(x,z)-u.body.rotation.y),Math.cos(Math.atan2(x,z)-u.body.rotation.y))*Math.min(1,dt*11)
+ u.animate(u.hurt>0?'hit':k===1?'run':'walk',dt,t,k===1?1:speed*.79)
+ u.stuck=Math.hypot(oldX-p.x,oldZ-p.z)<dt*.1?u.stuck+dt:0
+ if(dist>62||u.stuck>3){
+ const [x,z]=around()
+ p.set(x,floor(x,z),z);u.stuck=0
+ }
+ }
+ function collect(){
+ for(let j=drops.length-1;j>=0;j--){
+ const {box,med}=drops[j]
+ if(Math.hypot(box.position.x-pos.x,box.position.z-pos.z)>1.49||med&&hp===100)continue
+ if(med)hp=Math.min(100,hp+36)
+ else{reserve[0]+=30;reserve[1]+=15}
+ cue('pickup');scene.remove(box);drops.splice(j,1)
+ message=1.1;el('tip').textContent=med?'VIDA +36':'MUNIÇÃO +30 / +15'
+ }
+ }
+ function hud(yaw:number){
+ const i=gun.index
+ el('round').textContent=String(wave).padStart(2,'0')
+ el('remaining').textContent=String(units.filter(u=>!u.dead).length)
+ el('hp').textContent=String(hp);el('health').style.clipPath='inset(0 '+(100-hp)+'% 0 0)'
+ el('score').textContent=score+' PTS'
+ el('bullets').textContent=String(ammo[i]);el('reserve').textContent=String(reserve[i])
+ el('weapon').textContent=i?'P226　 SEMI':'VXR-30　 AUTO'
+ el('hit').style.opacity=String(hit*7);el('blood').style.opacity=String(hurt)
+ el('banner').textContent=delay>0?'NEXT WAVE IN '+Math.ceil(delay):''
+ el('notice').textContent=gun.reload?'RECARREGANDO　'+Math.ceil((1-gun.reload)*100)+'%':ammo[i]<7?reserve[i]?(touch?'RELOAD':'['+settings.keys[6].replace('Key','')+'] RELOAD'):'TROQUE DE ARMA':''
+ if(message<=0)el('tip').textContent=''
+ radar.clearRect(0,0,160,160)
+ radar.fillStyle='#ff4940'
+ for(const u of units){
+ if(u.dead)continue
+ const dx=u.body.position.x-pos.x,dz=u.body.position.z-pos.z
+ const scale=Math.min(3.2,72/Math.hypot(dx,dz))
+ radar.beginPath()
+ radar.arc(80+(dx*Math.cos(yaw)+dz*Math.sin(yaw))*scale,80+(dz*Math.cos(yaw)-dx*Math.sin(yaw))*scale,4,0,Math.PI*2);radar.fill()
+ }
+ radar.fillStyle='white';radar.fillRect(77,77,6,6)
+ }
+ return {gun,reset,get ended(){return ended},
+ state:()=>({hp,score,wave,kills,delay,ammo:[...ammo],reserve:[...reserve],...gun,ended,enemies:units.filter(u=>!u.dead).map(u=>u.body.position.toArray())}),
+ update(move:Input|null,dt:number,yaw:number){
+ if(move){
+ started=true
+ weapons(move,dt);nav.refresh(pos)
+ hurt=Math.max(0,hurt-dt);hit=Math.max(0,hit-dt);message-=dt
+ for(const u of units)chase(u,dt)
+ for(let j=units.length-1;j>=0;j--)if(units[j].dead>3)clear(units.splice(j,1)[0])
+ if(hp>0)collect()
+ growl-=dt
+ if(growl<=0){cue('growl',.56);growl=3+Math.random()*4}
+ if(hp<=0)finish(false)
+ else if(delay>0){
+ delay=Math.max(0,delay-dt)
+ if(!delay){wave++;next()}
+ }else if(units.every(u=>u.dead)){
+ if(wave===3)finish(true)
+ else delay=5
+ }
+ fx.update(dt)
+ }else if(!started){
+ for(const u of units){u.body.rotation.y=.17;u.animate('walk',dt,clock.value)}
+ }
+ camera.fov=T.MathUtils.lerp(camera.fov,gun.aim?41:61,1-Math.exp(-dt*15))
+ camera.updateProjectionMatrix();hud(yaw)
+ }}
+}
