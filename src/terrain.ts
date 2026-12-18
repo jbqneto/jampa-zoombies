@@ -1,0 +1,86 @@
+import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {roads,east,coast,elevation,buildings,levels,isKiosk,center,type Point,type Shape} from './map'
+import {surfaces} from './assets'
+
+function ribbon(pairs:number[][],repeat:number){
+ const pos:number[]=[],uv:number[]=[],tri:number[]=[]
+ let length=0
+ pairs.forEach(([x,y,z,u,v,w],i)=>{
+ pos.push(x,y,z,u,v,w)
+ if(i){
+ const p=pairs[i-1]
+ length+=Math.hypot(p[0]-x,p[2]-z)
+ const a=i*2
+ tri.push(a-2,a,a-1,a-1,a,a+1)
+ }
+ uv.push(0,length/repeat,Math.hypot(u-x,w-z)/repeat,length/repeat)
+ })
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ g.setIndex(tri);g.computeVertexNormals()
+ return g
+}
+export function footprints(scene:T.Scene){
+ const groups=new Map<string,T.BufferGeometry[]>()
+ for(const a of buildings){
+ const [x,z]=center(a)
+ const shape=new T.Shape(a.points.slice(0,-1).map(([x,z])=>new T.Vector2(x,-z)))
+ const h=Number(a.tags.height)||levels(a)*3.15+.46
+ const g=new T.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false})
+ g.rotateX(-Math.PI/2)
+ const uv=g.attributes.uv
+ for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/6,uv.getY(i)/6)
+ const key=Math.floor(z/55)+'/'+Math.floor(x/65)
+ const list=groups.get(key)||[]
+ list.push(g);groups.set(key,list)
+ }
+ const mat=new T.MeshStandardMaterial({color:0xe1dbce,map:surfaces.concrete_wall_004_Diffuse,roughness:.83})
+ for(const list of groups.values()){
+ const mesh=new T.Mesh(mergeGeometries(list),mat)
+ mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh)
+ }
+}
+export function route(a:Shape,width:number,y:number){
+ return ribbon(a.points.map(([x,z],i)=>{
+ const [x0,z0]=a.points[Math.max(0,i-1)], [x1,z1]=a.points[Math.min(i+1,a.points.length-1)]
+ const k=width*.5/Math.max(.001,Math.hypot(x1-x0,z1-z0))
+ const u=(z1-z0)*k,v=(x0-x1)*k
+ return [x-u,y,z-v,x+u,y,z+v]
+ }),4)
+}
+export function terrain(scene:T.Scene){
+ const cement=new T.MeshStandardMaterial({color:0xc9beb4,map:surfaces.concrete_wall_004_Diffuse})
+ const asphalt=new T.MeshStandardMaterial({map:surfaces.worn_asphalt_Diffuse,roughnessMap:surfaces.worn_asphalt_Rough,normalMap:surfaces.worn_asphalt_nor_gl,normalScale:new T.Vector2(.45,.45),roughness:.94})
+ const sand=new T.MeshStandardMaterial({map:surfaces.coast_sand_01_Diffuse,normalMap:surfaces.coast_sand_01_nor_gl,roughness:1})
+ const bike=new T.MeshStandardMaterial({map:surfaces.concrete_wall_004_Diffuse,color:0xbb4436})
+ const lines=new T.MeshStandardMaterial({color:0xf2e5cf})
+ function put(g:T.BufferGeometry,m:T.Material){
+ const mesh=new T.Mesh(g,m);mesh.receiveShadow=true;scene.add(mesh)
+ }
+ const segments:T.BufferGeometry[]=[]
+ for(const a of roads){
+ if(!['primary','secondary','residential','tertiary','service','unclassified','primary_link'].includes(a.tags.highway))continue
+ if(a.tags.name==='Avenida Cabo Branco')continue
+ segments.push(route(a,Number.parseFloat(a.tags.width)|| (a.tags.highway==='primary'?10:a.tags.highway==='service'?4:7.5),-.006-a.id%9*.0005))
+ }
+ put(mergeGeometries(segments),asphalt)
+ for(let start=-460;start<530;start+=90){
+ function strip(a:number,b:number,y:number,m:T.Material,size=4){
+ const pairs=Array.from({length:91},(_,i)=>{const z=start+i,x=east(z);return [x+a,y,z,x+b,y,z]})
+ put(ribbon(pairs,size),m)
+ }
+ strip(-650,5,-.02,cement,12)
+ strip(-5,5,0,asphalt)
+ strip(5,16,.059,cement)
+ strip(5.31,8.2,.069,bike)
+ for(const x of [5.4,8.02,-4.88,2.38])strip(x,x+.089,x>5?.074:.009,lines)
+ for(const [a,b] of [[0,.1],[.1,.3],[.3,.55],[.55,.8],[.8,1.04]]){
+ put(ribbon(Array.from({length:91},(_,i)=>{
+ const z=start+i,x=east(z)+15.98,w=coast(z)-x
+ return [x+w*a,elevation(x+w*a,z),z,x+w*b,elevation(x+w*b,z),z]
+ }),6),sand)
+ }
+ }
+}

@@ -29,3 +29,5 @@ A animação do infectado usa o rig e os clipes CC0 do [Zombie Apocalypse Kit de
 ## V4
 O recorte anterior foi substituído por [OpenStreetMap, API map.json](https://api.openstreetmap.org/api/0.6/map.json?bbox=-34.829,-7.130,-34.820,-7.120), © colaboradores do OpenStreetMap. Bruto e banco derivado distribuídos sob [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 Referências de análise fornecidas por José, sem uso como textura. Nano Banana 01–08 geradas por IA para direção visual. [Orla de Tambaú e Cabo Branco](https://commons.wikimedia.org/wiki/File:Orla_de_Tambaú-Cabo_Branco,_João_Pessoa_(PB).jpg) de Rosanetur sob [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) e [Orla de João Pessoa](https://commons.wikimedia.org/wiki/File:Orla_de_joao_pessoa.JPG) de Ziq em domínio público. Comparações redimensionadas e justapostas. Mapa fornecido e capturas do vídeo apenas para comparação local.
+
+Ambiente diurno [Kloofendal 38d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky) HDR 1K e [Coast Sand 01](https://polyhaven.com/a/coast_sand_01) em KTX2, Poly Haven CC0.

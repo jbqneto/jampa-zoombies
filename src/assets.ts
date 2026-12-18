@@ -19,12 +19,12 @@ export function texture(c:CanvasRenderingContext2D){
  t.colorSpace=T.SRGBColorSpace
  return t
 }
-export async function load(renderer:T.WebGLRenderer,progress:(value:number)=>void){
+export async function load(renderer:T.WebGLRenderer,progress:(value:number)=>void,night:boolean){
  const ktx=new KTX2Loader().setTranscoderPath('/basis/').setWorkerLimit(2).detectSupport(renderer)
- const seq=['m4a1','p226','city','concrete_road_barrier_02','barrel_03','old_tyre','trashbag','wooden_crate_01','street_lamp_01','old_military_crate']
- const maps=['worn_asphalt_Diffuse','worn_asphalt_nor_gl','worn_asphalt_Rough','concrete_wall_004_Diffuse','rusty_metal_04_Diffuse','concrete_debris_Diffuse']
+ const seq=night?['m4a1','p226','city','concrete_road_barrier_02','barrel_03','old_tyre','trashbag','wooden_crate_01','street_lamp_01','old_military_crate']:['street_lamp_01','wooden_crate_01']
+ const maps=['coast_sand_01_Diffuse','coast_sand_01_nor_gl','worn_asphalt_Diffuse','worn_asphalt_nor_gl','worn_asphalt_Rough','concrete_wall_004_Diffuse','rusty_metal_04_Diffuse','concrete_debris_Diffuse']
  let current=0
- const done=()=>progress(++current/(seq.length+maps.length+3))
+ const done=()=>progress(++current/(seq.length+maps.length+(night?3:1)))
  const queue=[
  ...seq.map(name=>async()=>{models[name]=await gltf.loadAsync('/art/'+name+'.glb');done()}),
  ...maps.map(name=>async()=>{
@@ -32,10 +32,10 @@ export async function load(renderer:T.WebGLRenderer,progress:(value:number)=>voi
  tex.wrapS=tex.wrapT=T.RepeatWrapping
  tex.anisotropy=4;surfaces[name]=tex;done()
  }),
- ...['flame03_16x4','wispysmoke02_8x8'].map(name=>async()=>{
+ ...(night?['flame03_16x4','wispysmoke02_8x8']:[]).map(name=>async()=>{
  surfaces[name]=await new T.TextureLoader().loadAsync('/art/'+name+'.webp');done()
  })]
- const hdr=new HDRLoader().loadAsync('/art/storm.hdr').then(t=>{t.mapping=T.EquirectangularReflectionMapping;done();return t})
+ const hdr=new HDRLoader().loadAsync(night?'/art/storm.hdr':'/art/day.hdr').then(t=>{t.mapping=T.EquirectangularReflectionMapping;done();return t})
  await Promise.all(Array.from({length:5},async()=>{while(queue.length)await queue.shift()?.()}))
  ktx.dispose()
  return await hdr

@@ -429,3 +429,4 @@ nav button{border-radius:3px;background:#12141788;border-color:#fff2}
  #wave small{font-size:11px}
  #compass{letter-spacing:0;font-size:9px}
 }
+.day .brand,.day #wave,.day .ammo,.day .vitals,.day #score,.review main,.review nav,.review #compass{display:none}

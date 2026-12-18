@@ -9,7 +9,7 @@ Estudados BRIEFING-V2, V3, V4, REAL-REFERENCES, OSM-SUMMARY, o mapa, as duas fot
 
 ## Fases
 1. Dados e limites verificados. O bruto fornecido gerou 497 footprints, 138 vias e 479 nós com tags. docs/compare/pair-plan.jpg confirma ordem das ruas, curva, alinhamento de Buarque e grupos de quiosques. A imagem do celular tem perspectiva e rótulos deslocados. Usar nós compartilhados, não centroides das vias.
-2. Em andamento — terreno e footprints.
+2. Planta 3D verificada com tests/geo.mjs grid block. Os 497 polígonos foram extrudados da base projetada. pair-grid.jpg confirma a sequência dos cruzamentos. volumes em pair-block.jpg são preliminares. A iluminação está escura e as fachadas ainda são lisas.
 3. Pendente — arquitetura e marcos.
 4. Pendente — materiais, praia, vegetação e água.
 5. Pendente — iluminação normal.
