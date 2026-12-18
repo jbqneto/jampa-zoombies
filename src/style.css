@@ -430,3 +430,12 @@ nav button{border-radius:3px;background:#12141788;border-color:#fff2}
  #compass{letter-spacing:0;font-size:9px}
 }
 .day .brand,.day #wave,.day .ammo,.day .vitals,.day #score,.review main,.review nav,.review #compass{display:none}
+.day #fire,.day #aim,.day #reload,.day #swap,.day #dot{display:none}
+.location{font:600 clamp(12px,1.7vh,24px) Barlow;letter-spacing:.3em}
+.day main{background:linear-gradient(30deg,#001424d9,transparent 58%)}
+.day h1{font-size:min(10vw,17vh)}
+.day section{left:6vw;bottom:10vh;transform:none}
+.day{--gold:#087975}
+.day #play:hover{background:#1b948a}
+.day #compass{display:none}
+.day.playing #compass{display:block}

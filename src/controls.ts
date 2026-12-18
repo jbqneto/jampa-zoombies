@@ -5,7 +5,7 @@ export function el<T extends HTMLElement = HTMLElement>(id: string) {
 export const touch =
 	navigator.maxTouchPoints > 0 && matchMedia("(pointer:coarse)").matches;
 const defaults = {
-	fps: 30,difficulty:1,
+	fps: touch ? 30 : 60,difficulty:1,
 	quality: touch ? 0 : 1,
 	sensitivity: 100,
 	invert: false,

@@ -1,31 +1,51 @@
 import * as T from 'three'
-import {east,streets} from './map'
-import type {Cover} from './architecture'
+import {coast,contains,buildings,isKiosk,levels} from './map'
+import type {Cover,District} from './architecture'
 
-export const startZ=292,endZ=865
-export function inside(x:number,z:number){
- const u=x-east(z)
- return z>startZ&&z<endZ&&u<35&&(u> -8.12||u> -40&&streets.some(([k])=>Math.abs(k-z)<4.2))
+export function obstacles(zones:District[]){
+ return zones.flatMap(b=>b.covers.map(c=>{
+ const a=Math.cos(b.rotation.y),s=Math.sin(b.rotation.y)
+ return {...c,x:b.position.x+a*c.x+s*c.z,z:b.position.z-s*c.x+a*c.z,
+ w:Math.abs(a)*c.w+Math.abs(s)*c.d,d:Math.abs(s)*c.w+Math.abs(a)*c.d}
+ }))
 }
-
+const left=-212,top=-288
 // Campo de distância compartilhado por todos os infectados. Só é recalculado
 // quando o jogador troca de célula, com vizinhos diagonais sem cortar quinas.
 export function navigation(covers:Cover[]){
- const width=329,height=1152,n=width*height
+ const width=824,height=1144,n=width*height
  const solid=new Uint8Array(n),distance=new Int32Array(n),queue=new Int32Array(n)
- const cell=(x:number,z:number)=>Math.round((z-291)*2)*width+Math.round((x+44)*2)
- const xOf=(i:number)=>i%width*.5-44,zOf=(i:number)=>Math.floor(i/width)*.5+291
- const rows=Array.from({length:height},()=>[] as Cover[])
- const row=(z:number)=>rows[Math.round((z-291)*2)]||[]
+ const cell=(x:number,z:number)=>Math.round((z-top)*2)*width+Math.round((x-left)*2)
+ const xOf=(i:number)=>i%width*.5+left,zOf=(i:number)=>Math.floor(i/width)*.5+top
+ const walls=new Float32Array(n)
+ for(let row=0;row<height;row++){
+ const z=top+row*.5,edge=coast(z)+1
+ for(let col=0;col<width;col++){
+ if(z<=-285||z>=278||col<4||col>804||left+col*.5>edge)solid[row*width+col]=1
+ }
+ }
+ for(const a of buildings){
+ if(isKiosk(a))continue
+ const xs=a.points.map(p=>p[0]),zs=a.points.map(p=>p[1])
+ const right=Math.min(190,Math.ceil(Math.max(...xs))),bottom=Math.min(278,Math.ceil(Math.max(...zs)))
+ const start=Math.max(-210,Math.floor(Math.min(...xs)))
+ for(let z=Math.max(-285,Math.floor(Math.min(...zs)));z<=bottom;z+=.5){
+ for(let x=start;x<=right;x+=.5){
+ if(!contains(a.points,x,z))continue
+ const i=cell(x,z);walls[i]=levels(a)*3.15
+ for(const d of [0,-1,1,-width,width])solid[i+d]=1
+ }
+ }
+ }
  for(const c of covers){
- for(let k=Math.floor((c.z-c.d/2-292)*2);k<=Math.ceil((c.z+c.d/2-290)*2);k++)rows[k]?.push(c)
+ const w=c.w*.5+.43,d=c.d*.5+.43
+ for(let z=Math.ceil((c.z-d)*2)*.5;z<=c.z+d;z+=.5)
+ for(let x=Math.ceil((c.x-w)*2)*.5;x<=c.x+w;x+=.5)
+ if(z>=-285&&z<=278&&x>=-210&&x<=190)solid[cell(x,z)]=1
  }
- function free(x:number,z:number,r=.285){
- if(!inside(x,z))return false
- for(const c of row(z))if(Math.abs(c.x-x)<c.w*.5+r&&Math.abs(c.z-z)<c.d*.5+r)return false
- return true
+ function free(x:number,z:number){
+ return x>=-210&&x<=190&&z>=-285&&z<=278&&!solid[cell(x,z)]
  }
- for(let i=0;i<n;i++)if(!free(xOf(i),zOf(i),.38))solid[i]=1
  let last=-1
  const neighbors=[-1,1,-width,width]
  function refresh(pos:T.Vector3){
@@ -35,6 +55,7 @@ export function navigation(covers:Cover[]){
  let head=0,tail=1;queue[0]=root
  while(head<tail){
  const cur=queue[head++]
+ if(distance[cur]>=156)continue
  for(const d of neighbors){
  const i=cur+d
  if(!solid[i]&&distance[i]===-1){
@@ -62,11 +83,16 @@ export function navigation(covers:Cover[]){
  if(free(p.x,p.z+dz/steps))p.z+=dz/steps
  }
  }
- const boxes=covers.map(c=>new T.Box3(new T.Vector3(c.x-c.w/2,-1,c.z-c.d/2),new T.Vector3(c.x+c.w/2,c.h,c.z+c.d/2)))
+ const boxes=covers.map(c=>new T.Box3(new T.Vector3(c.x-c.w/2,-4,c.z-c.d/2),new T.Vector3(c.x+c.w/2,c.h,c.z+c.d/2)))
  function obstruction(ray:T.Ray,limit:number){
  for(const box of boxes){
  if(box.min.z>ray.origin.z+limit||box.max.z<ray.origin.z-limit)continue
  if(ray.intersectBox(box,scratch))limit=Math.min(limit,scratch.distanceTo(ray.origin))
+ }
+ for(let d=.15;d<limit;d+=.22){
+ ray.at(d,scratch)
+ const h=walls[cell(scratch.x,scratch.z)]
+ if(h&&scratch.y<h)return d
  }
  return limit
  }

@@ -3,15 +3,23 @@ import {ocean} from './ocean'
 import {vegetation} from './vegetation'
 import {kiosks} from './kiosks'
 import {architecture} from './buildings'
-import * as T from 'three'
+import type * as T from 'three'
 import {footprints,terrain} from './terrain'
 import {daylight} from './lighting'
+import {navigation,obstacles} from './navigation'
+
 export function world(scene:T.Scene,env:T.Texture){
- terrain(scene);footprints(scene)
- architecture(scene,false)
- kiosks(scene,false)
- ocean(scene,false);vegetation(scene,false)
- street(scene,false)
+ const night=false
+ terrain(scene,night);footprints(scene)
+ const facades=architecture(scene,night)
+ const zones=[...kiosks(scene,night),...vegetation(scene,night),...street(scene,night)]
+ ocean(scene,night)
  const sun=daylight(scene,env)
- return {update:(pos:T.Vector3,q:number)=>sun(pos,q)}
+ const nav=navigation(obstacles(zones))
+ return {nav,update:(pos:T.Vector3,q:number,flat=false)=>{
+ sun(pos,q)
+ const range=flat?Infinity:[90,145,225][q]
+ for(const b of zones)b.visible=Math.abs(b.center-pos.z)<range
+ for(const b of facades)b.visible=Math.abs(b.center-pos.z)<range+32
+ }}
 }
