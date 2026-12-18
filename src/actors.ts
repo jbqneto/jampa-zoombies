@@ -1,3 +1,4 @@
+import { anatomy } from "./anatomy";
 import { hair } from "./hair";
 import * as T from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
@@ -7,6 +8,7 @@ import { models, surfaces, canvas, texture } from "./assets";
 
 export function infected(scene: T.Scene, x: number, z: number, kind = 0) {
 	const model = models.city;
+	const variant = Math.abs(Math.floor(x * 735 + z * 214)) % 4;
 	const body = clone(model.scene);
 	const bounds = new T.Box3().setFromObject(body, true);
 	const size = bounds.getSize(new T.Vector3());
@@ -39,10 +41,16 @@ export function infected(scene: T.Scene, x: number, z: number, kind = 0) {
 			const mat = o.material as T.MeshStandardMaterial;
 			mat.customProgramCacheKey = () => `beach${kind}`;
 			mat.onBeforeCompile = (shader) => {
-				shader.vertexShader = `varying vec3 restPose;\n${shader.vertexShader.replace(
+				shader.uniforms.variant = { value: variant };
+				shader.vertexShader = `varying vec3 restPose; uniform float variant;\n${shader.vertexShader.replace(
 					"#include <begin_vertex>",
 					`#include <begin_vertex>
  restPose=position;
+ float jaw=smoothstep(.689,.735,position.y)*(1.-smoothstep(.76,.815,position.y));
+ transformed.x*=1.+jaw*(variant-.95)*.13;
+ transformed.z+=jaw*.013*(variant-1.6);
+ transformed.x+=.009*(variant-1.5)*smoothstep(.764,.90,position.y);
+ 
  ${
 		kind === 2
 			? `float mass=smoothstep(-.19,.25,position.y)*(1.-smoothstep(.59,.72,position.y));
@@ -51,7 +59,7 @@ export function infected(scene: T.Scene, x: number, z: number, kind = 0) {
 			: ""
  }`,
 				)}`;
-				shader.fragmentShader = `varying vec3 restPose;\n${shader.fragmentShader.replace(
+				shader.fragmentShader = `varying vec3 restPose; uniform float variant;\n${shader.fragmentShader.replace(
 					"#include <map_fragment>",
 					`#include <map_fragment>
  vec3 v=restPose;
@@ -59,14 +67,14 @@ export function infected(scene: T.Scene, x: number, z: number, kind = 0) {
  float value=dot(diffuseColor.rgb,vec3(.29,.57,.14));
  vec3 cloth=vec3(1.);
  if(h>.54&&h<.82&&abs(v.x)<${kind === 1 ? ".17" : ".299"}){
- vec2 cell=fract(v.xy*10.+sin(v.yx*18.)*.2)-.5;
+ vec2 cell=fract(v.xy*(8.+variant*1.9)+sin(v.yx*18.)*.2)-.5;
  float petal=cos(atan(cell.y,cell.x)*5.)*.099;
  float flower=1.-smoothstep(.17,.21,length(cell)+petal);
- cloth=${kind === 0 ? "mix(vec3(.29,.77,.79),vec3(2.4,1.91,1.36),flower)" : kind === 1 ? "vec3(1.7,.54,.27)" : "mix(vec3(2.8,1.51,.089),vec3(3.2),step(.84,fract(h*10.)))"};
+ cloth=${kind === 0 ? "mix(mix(vec3(.12,.49,.59),vec3(1.2,.22,.11),variant*.33),vec3(2.4,1.91,1.36),flower)" : kind === 1 ? "mix(vec3(.076,.119,.133),vec3(2.45,.32,.11),step(.7,fract(h*14.)))" : "mix(vec3(2.8,1.51,.089),vec3(3.2),step(.84,fract(h*10.)))"};
  }else if(h>.30&&h<.54){
  cloth=${kind === 2 ? "vec3(2.1,.14,.12)" : "vec3(.31,.41,.58)"};
  }else if(h<.30||h>.82||abs(v.x)>.3){
- cloth=vec3(.92,.977,.87);
+ cloth=mix(vec3(1.1,1.13,1.01),vec3(.64,.52,.39),variant*.29);
  }
  diffuseColor.rgb=mix(diffuseColor.rgb,cloth*value,.84);
  float hem=smoothstep(.531,.55,h+.007*sin(v.x*127.))*(1.-smoothstep(.811,.83,h));
@@ -74,14 +82,15 @@ export function infected(scene: T.Scene, x: number, z: number, kind = 0) {
  diffuseColor.rgb*=.79+.19*smoothstep(.03,.54,h);`,
 				)}`;
 			};
-			mat.roughness = 0.64;
+			mat.roughness = kind === 1 ? 0.37 : 0.5;
 			if (kind > 0) o.material.map = surfaces[kind === 1 ? "runner" : "tank"];
 		}
 	});
 	const upper = ["UpperArmL", "UpperArmR"].map((name) =>
 		body.getObjectByName(name),
 	);
-	const q = new T.Quaternion(),
+	const inverse = new T.Matrix4(),
+		q = new T.Quaternion(),
 		axis = new T.Vector3(),
 		hand = new T.Vector3();
 	function stagger(t: number) {
@@ -91,17 +100,19 @@ export function infected(scene: T.Scene, x: number, z: number, kind = 0) {
 			const forearm = arm.children[0];
 			if (!forearm) return;
 			axis.copy(forearm.position).normalize().applyQuaternion(arm.quaternion);
-			arm.parent.getWorldQuaternion(q).invert();
+			inverse.copy(arm.parent.matrixWorld).invert();
 			hand
 				.set(j ? -0.23 : 0.28, -0.85, 0.29 + 0.32 * Math.sin(2 * t + j * 2 + x))
 				.normalize()
 				.applyQuaternion(body.quaternion)
-				.applyQuaternion(q);
-			arm.quaternion.premultiply(q.setFromUnitVectors(axis, hand));
+				.transformDirection(inverse);
+			arm.quaternion.premultiply(q.setFromUnitVectors(axis, hand)).normalize();
 		});
 	}
 	const head = body.getObjectByName("Head") || body;
-	if (kind !== 2) hair(head, kind === 1 || Math.cos(x) > 0.85);
+	if (kind === 1 || (kind === 0 && variant !== 3))
+		hair(head, kind === 1 || variant === 2);
+	const pose = anatomy(body, kind, variant);
 	const torso = body.getObjectByName("Torso");
 	const hips = body.getObjectByName("Hips");
 	const neck = body.getObjectByName("Neck");
@@ -136,6 +147,16 @@ export function infected(scene: T.Scene, x: number, z: number, kind = 0) {
 		}
 		action.timeScale = rate;
 		mixer.update(dt);
+		pose(t, name);
+		if (torso && name === "hit")
+			torso.rotateZ(
+				(variant % 2 ? 1 : -1) *
+					0.22 *
+					Math.sin(Math.min(1, action.time / 0.19) * Math.PI),
+			);
+		if (neck && name === "death")
+			neck.rotation.z =
+				(variant % 2 ? 1 : -1) * Math.min(0.48, action.time * 0.78);
 		if (name === "walk") stagger(t);
 		if (name === "walk" || name === "run") {
 			if (neck)

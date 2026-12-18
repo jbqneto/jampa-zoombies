@@ -33,6 +33,7 @@ export function combat(
 		ray = new T.Ray();
 	const flash = new T.PointLight(0xffbb64, 0, 9);
 	scene.add(flash);
+	let review = "";
 	const units: Unit[] = [],
 		drops: { box: T.Group; med: boolean }[] = [];
 	const ammo = [30, 15],
@@ -267,7 +268,7 @@ export function combat(
 			t = clock.value;
 		if (u.dead) {
 			u.dead += dt;
-			u.animate("death", dt, t);
+			u.animate("death", dt, t, k === 2 ? 0.74 : k === 1 ? 1.19 : 1);
 			return;
 		}
 		const factor = [0.78, 1, 1.29][settings.difficulty];
@@ -281,8 +282,13 @@ export function combat(
 		const direct = path.x === pos.x && path.z === pos.z;
 		if (dist < reach && pos.y - p.y < 2.32 && direct) {
 			u.body.rotation.y = Math.atan2(dx, dz);
-			u.animate("attack", dt, t);
-			if (u.cooldown <= 0) {
+			u.animate(
+				u.hurt > 0 ? "hit" : k === 1 ? "attack_run" : "attack",
+				dt,
+				t,
+				k === 2 ? 0.83 : 1,
+			);
+			if (u.cooldown <= 0 && u.hurt <= 0) {
 				hp = Math.max(0, hp - Math.round([12, 9, 24][k] * factor));
 				hurt = 0.57;
 				u.cooldown = 1.22;
@@ -416,12 +422,13 @@ export function combat(
 		reset,
 		showcase: import.meta.env.DEV
 			? (pose: string) => {
+					review = pose;
 					for (const u of units) clear(u);
 					units.length = 0;
 					if (pose === "trio") {
 						for (let i = 0; i < 3; i++)
-							spawn(pos.x + (i - 1) * 1.51, pos.z - 4.1, i);
-					} else if (pose === "face") spawn(pos.x, pos.z - 1.08, 0);
+							spawn(pos.x + (i - 1) * 1.43, pos.z - 3.49, i);
+					} else if (pose === "face") spawn(pos.x, pos.z - 0.95, 0);
 					else if (pose === "approach" || pose === "hero") next();
 				}
 			: undefined,
@@ -479,7 +486,7 @@ export function combat(
 			}
 			camera.fov = T.MathUtils.lerp(
 				camera.fov,
-				gun.aim ? 41 : 61,
+				review === "face" ? 32 : gun.aim ? 41 : 61,
 				1 - Math.exp(-dt * 15),
 			);
 			camera.updateProjectionMatrix();

@@ -25,6 +25,8 @@ Estudados BRIEFING-V2, V3, V4, REAL-REFERENCES, OSM-SUMMARY, o mapa, as duas fot
 
 3. **Luz e atmosfera · pior**. `docs/compare/pair-hero.jpg`, `pair-boardwalk.jpg`, `pair-shops.jpg`, `pair-hotel.jpg`, `pair-checkpoint.jpg` e `pair-avenueNight.jpg` mostram os reflexos coloridos, chuva em dois planos, iluminação no quiosque e néon no hotel. O mapa de luz difusa é uma aproximação que pode atravessar paredes. Faltam profundidade na névoa e variação nos materiais. As comparações 358 e 382 de partida precisam de nova captura após os ajustes de combate.
 
+4. **Infectados · pior**. As vistas de inspeção `docs/compare/pair-trio.jpg` e `pair-face.jpg` agora isolam o elenco sem a arma. Variei mandíbula, tons, estampas e proporções dos ossos. O corredor ganhou viseira e cabelo articulado, o tanque teve a escala do pescoço corrigida após inspeção. Ataque em corrida, impacto e velocidade de queda variam. Ainda compartilham a malha e o esqueleto base. A pele de perto e as expressões ficam abaixo de Nano 03 e 08.
+
 ## Revisão da orla
 
 - A planta original contém a ciclovia bidirecional 241937190. A faixa visível foi ajustada em média 0,79 m para evitar as vagas. Odilon recebeu três faixas de trânsito e a ciclofaixa à direita. O jogo usa o mesmo traçado, com destroços e reflexos adicionais na esquina da padaria.

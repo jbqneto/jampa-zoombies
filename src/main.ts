@@ -88,7 +88,10 @@ async function start() {
 	if (import.meta.env.DEV && params.has("compare")) {
 		document.body.classList.add("review");
 		Object.assign(window, {
-			showcase: game?.showcase,
+			showcase: (id: string) => {
+				game?.showcase?.(id);
+				if (gun) gun.arms.visible = !(id === "trio" || id === "face");
+			},
 			lookAt: (
 				x: number,
 				y: number,
