@@ -1,7 +1,9 @@
 import * as T from "three";
-import { District, amber, steel, ink } from "./architecture";
+import { roadWidth } from "./frontage";
+import { District, lamp, amber, steel, ink } from "./architecture";
 import {
 	bikeOffset,
+	roads,
 	east,
 	heading,
 	nearCrossing,
@@ -20,6 +22,72 @@ export function street(scene: T.Scene, night: boolean) {
 		b.rotation.y = heading(z);
 		zones.push(b);
 		return b;
+	}
+	// A mão segue a ordem dos nós. X local positivo aponta à direita.
+	for (const a of roads) {
+		if (
+			!streets.some(([, name]) => name === a.tags.name) ||
+			a.tags.lit !== "yes"
+		)
+			continue;
+		const bike = a.tags["cycleway:right"] === "lane";
+		const width = roadWidth(a);
+		let length = 0,
+			nextLamp = 16,
+			nextDash = 4;
+		for (let i = 1; i < a.points.length; i++) {
+			const [x, z] = a.points[i - 1],
+				[u, v] = a.points[i];
+			const d = Math.hypot(u - x, v - z);
+			if (d < 0.01) continue;
+			const angle = Math.atan2(x - u, z - v);
+			const span = (at: number) => {
+				const f = (at - length) / d;
+				const b = new District(z + f * (v - z), night);
+				b.position.set(x + f * (u - x), 0, z + f * (v - z));
+				b.rotation.y = angle;
+				zones.push(b);
+				return b;
+			};
+			if (bike && x > -300) {
+				const b = span(length + d / 2);
+				// A pintura termina antes da faixa principal.
+				const gap = i === a.points.length - 1 ? 5 : 0;
+				if (d > gap) {
+					b.box(
+						width / 2 - 0.82,
+						-0.003,
+						gap / 2,
+						1.52,
+						0.005,
+						d - gap,
+						0xa44332,
+					);
+					b.box(width / 2 - 1.6, 0.001, gap / 2, 0.12, 0.005, d - gap, white);
+					for (; nextDash < length + d - gap - 1.4; nextDash += 6) {
+						for (let j = 1; j <= 2; j++)
+							b.box(
+								-width / 2 + j * 3.0,
+								0.001,
+								length + d / 2 - nextDash,
+								0.109,
+								0.005,
+								2.4,
+								white,
+							);
+					}
+				}
+			}
+			for (; nextLamp < length + d; nextLamp += 30) {
+				const f = (nextLamp - length) / d;
+				const px = x + (u - x) * f,
+					pz = z + (v - z) * f;
+				if (px < -200 || px > east(pz) - 9) continue;
+				const b = span(nextLamp);
+				lamp(b, width / 2 + 0.54, 0, night && Math.sin(nextLamp) < -0.7);
+			}
+			length += d;
+		}
 	}
 	// O nó da SEMOB indica a parada, o abrigo fica recuado no passeio.
 	for (const {

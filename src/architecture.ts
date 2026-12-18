@@ -274,8 +274,9 @@ export function lamp(b: District, x: number, z: number, broken = false) {
 		steel,
 	);
 	b.rod(top - 1.59 * s, 5.83, z, 0.77, 0.15, ink);
-	b.rod(top - 1.59 * s, 5.73, z, 0.65, 0.083, amber);
-	glow(b, top - 1.59 * s, 5.63, z, 3.9, new T.Color(2.1, 1.36, 0.53));
+	b.rod(top - 1.59 * s, 5.73, z, 0.65, 0.083, b.night ? amber : 0xe4e1d6);
+	if (b.night)
+		glow(b, top - 1.59 * s, 5.63, z, 3.9, new T.Color(2.1, 1.36, 0.53));
 	b.block(x, z, 0.25, 0.25);
 }
 

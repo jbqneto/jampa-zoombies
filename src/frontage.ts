@@ -7,6 +7,7 @@ import { buildings, roads, isKiosk } from "./map";
 export function roadWidth(a: { tags: Record<string, string> }) {
 	return (
 		Number.parseFloat(a.tags.width) ||
+		(a.tags.lanes === "3" && a.tags["cycleway:right"] === "lane" ? 10.65 : 0) ||
 		(a.tags.highway === "primary" || a.tags.name === "Avenida Cabo Branco"
 			? 10
 			: a.tags.highway === "service"
