@@ -18,7 +18,7 @@ export function world(scene:T.Scene,env:T.Texture,night:boolean){
  if(damage)zones.push(...damage.zones)
  const sun=damage?storm(scene,env,damage.fires):daylight(scene,env)
  const chunks=facades.map(b=>({b,bounds:new T.Box3().setFromObject(b)}))
- const nav=navigation(obstacles(zones))
+ const nav=navigation(obstacles([...facades,...zones]))
  return {nav,update:(pos:T.Vector3,q:number,flat=false)=>{
  sun(pos,q)
  const range=flat?Infinity:night?[46,60,74][q]:[90,145,225][q]

@@ -99,17 +99,17 @@ function canopy(){
  const c=canvas(256,512)
  c.fillStyle='#fff'
  c.fillRect(126,0,4,512)
- for(const s of [-1,1])for(let i=0;i<55;i++){
- c.fillStyle=['#ccd690','#99aa63','#819148','#afc276'][i%4];const y=i*7.9,w=(54+Math.random()*67)*Math.sin((y+42)/490*pi)**.65
- c.beginPath();c.moveTo(128,y);c.quadraticCurveTo(128+s*w*.85,y+19,128+s*w,y+58+Math.random()*54);c.lineTo(128,y+14);c.fill()
+ for(const s of [-1,1])for(let i=0;i<64;i++){
+ c.fillStyle=['#ccd690','#99aa63','#819148','#afc276'][i%4];const y=i*7.28,w=(54+Math.random()*67)*Math.sin((y+42)/490*pi)**.65
+ c.beginPath();c.moveTo(128,y);c.quadraticCurveTo(128+s*w*.85,y+19,128+s*w,y+58+Math.random()*54);c.quadraticCurveTo(128+s*w*.61,y+37,128,y+6.6);c.fill()
  }
- const g=new T.PlaneGeometry(1.42,1,2,9),p=g.attributes.position
+ const g=new T.PlaneGeometry(1.48,1,4,10),p=g.attributes.position
  for(let i=0;i<p.count;i++){
  const t=.5-p.getY(i)
  p.setXYZ(i,p.getX(i),Math.sin(t*pi)*.92-t*.93-Math.abs(p.getX(i))*.51,4.6*t)
  }
  g.computeVertexNormals()
- return {g,m:new T.MeshStandardMaterial({map:texture(c),side:T.DoubleSide,alphaTest:.47,roughness:.7})}
+ return {g,m:new T.MeshStandardMaterial({map:texture(c),side:T.DoubleSide,alphaTest:.32,roughness:.7})}
 }
 const leaf=canopy()
 leaf.m.onBeforeCompile=shader=>{

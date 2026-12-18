@@ -107,10 +107,10 @@ aside svg {
 }
 nav button,
 header button {
-	border-radius: 50%;
 	width: clamp(44px, 5.6vmin, 64px);
 	aspect-ratio: 1;
 }
+nav button{border-radius:3px;background:#12141788;border-color:#fff2}
 select,
 article button,
 #reset {
@@ -131,19 +131,21 @@ select:hover {
 .row {
 	gap: 1vw;
 }
+.row button{font:700 clamp(15px,2.5vh,24px) 'Barlow Condensed',sans-serif;border-radius:2px;height:2.55em}
 .row button {
 	padding: 0 1.65em;
 	height: 3em;
 }
 #play {
 	background: var(--gold);
-	color: #251925;
+	color: white;
 	border: none;
 	font-weight: 700;
 	padding: 0 2.25em;
 }
+#play{color:white;box-shadow:0 0 24px #a5312040;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%)}
 #play:hover {
-	background: #ffda8b;
+	background: #ff4e3a;
 }
 #play svg {
 	width: 0.94em;
@@ -265,9 +267,7 @@ p {
 	transform: translateX(-50%);
 	text-align: center;
 }
-#tip:empty {
-	display: none;
-}
+
 #dot {
 	position: absolute;
 	top: 50%;
@@ -311,10 +311,10 @@ b {
 }
 #touch button {
 	font-size: inherit;
-	width: 1.08em;
-	height: 1.08em;
+	
 	right: max(var(--side), env(safe-area-inset-right));
 }
+#touch button{width:1em;height:1em;bottom:var(--b);min-height:40px}
 #touch button:active {
 	color: var(--gold);
 }
@@ -372,9 +372,9 @@ nav button[hidden] {
 :root{--gold:#e5362b}
 main{background:none}
 section{bottom:4.6vh;left:50%;transform:translateX(-50%)}
-.row button{font:700 clamp(15px,2.5vh,24px) 'Barlow Condensed',sans-serif;border-radius:2px;height:2.55em}
-#play{color:white;box-shadow:0 0 24px #a5312040;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%)}
-#play:hover{background:#ff4e3a}
+
+
+
 #loading{position:fixed;inset:0;background:#0a0c12;display:grid;place-content:center;text-align:center;z-index:10;font:900 64px 'Barlow Condensed',sans-serif;color:white}
 #loading>div{height:4px;background:#282c31}
 #bar{height:100%;background:#df392a}
@@ -382,6 +382,7 @@ section{bottom:4.6vh;left:50%;transform:translateX(-50%)}
 .brand{top:3.25vh;line-height:.9}
 .brand strong{font-size:1.75em;letter-spacing:-.04em;font-weight:900;display:block;transform:skew(-6deg);mask-image:repeating-linear-gradient(169deg,#000 0 5px,#000b 6px,#000 7px)}
 .brand em{color:var(--gold);font-style:normal}
+.ammo small{font-size:.56em;color:#d4d6db}
 .brand small,#wave small{display:block;font:700 .34em 'Barlow Condensed',sans-serif;letter-spacing:.35em;text-align:center;margin-top:.5em}
 #wave{top:16.5vh;border-left:3px solid var(--gold);padding-left:.42em;font-size:max(17px,3.8vh);line-height:1}
 #wave small{font-size:.51em;letter-spacing:.1em}
@@ -389,12 +390,12 @@ i{background:none;color:var(--gold);font-style:normal}
 .vitals,.ammo{bottom:4.7vh}
 #health{width:10vw;background:repeating-linear-gradient(to right,#f1eee8 0 18%,transparent 18% 20%);display:inline-block;height:.34em;transform:skew(-12deg);margin:0 0 .11em .38em}
 .ammo{left:auto;right:3.2vw;text-align:right;line-height:.98}
-.ammo small{font-size:.56em;color:#d4d6db}
+
 #weapon{font-size:.4em;letter-spacing:.17em;margin-top:.64em}
 #compass{left:50%;transform:translateX(-50%);top:4.1vh;font:600 max(10px,1.5vh) Barlow,sans-serif;letter-spacing:.14em;white-space:nowrap;opacity:.86;padding-bottom:1em;background:repeating-linear-gradient(to right,#fff6 0 1px,transparent 1px 9px) bottom/100% 5px no-repeat}
 #compass:after{content:"▲";color:#ec372d;position:absolute;top:100%;left:50%}
 #progress:empty{display:none}
-nav button{border-radius:3px;background:#12141788;border-color:#fff2}
+
 #loading[hidden]{display:none}
 .playing .brand{display:none}
 .playing #wave{top:4.7vh}
@@ -407,12 +408,15 @@ nav button{border-radius:3px;background:#12141788;border-color:#fff2}
 #tip{bottom:22%;background:#0005;border-radius:3px}
 #blood{position:fixed;inset:0;box-shadow:inset 0 0 21vmin #e92812;opacity:0;pointer-events:none}
 #result{font-size:clamp(26px,5vh,64px);padding:.5em 0;white-space:nowrap}
+#tip:empty {
+	display: none;
+}
 #dot{transform:translate(-50%,-50%);box-shadow:0 0 3px #000}
 #dot:after,#dot:before{content:"";position:absolute;background:linear-gradient(to right,#fff 25%,transparent 25% 75%,#fff 75%);width:22px;height:1px;left:-9px;top:1px}
 #dot:before{transform:rotate(90deg)}
 #touch{--r:max(var(--side),env(safe-area-inset-right));--b:clamp(15vh,var(--bottom),30vh);font-size:clamp(40px,calc(min(13.6vmin,7.3vw)*var(--size)),17vmin)}
 #touch #stick{bottom:var(--b)}
-#touch button{width:1em;height:1em;bottom:var(--b);min-height:40px}
+
 #touch #fire{width:1.39em;height:1.39em;bottom:calc(var(--b) + .89em);background:#86281ca6}
 #touch #fire svg{width:.82em;height:.82em}
 #touch #aim{bottom:calc(var(--b) + 1.53em);right:calc(var(--r) + 1.58em)}
@@ -430,7 +434,7 @@ nav button{border-radius:3px;background:#12141788;border-color:#fff2}
  #compass{letter-spacing:0;font-size:9px}
 }
 .day .brand,.day #wave,.day .ammo,.day .vitals,.day #score,.review main,.review nav,.review #compass{display:none}
-.day #fire,.day #aim,.day #reload,.day #swap,.day #dot{display:none}
+.day #touch #fire,.day #touch #aim,.day #touch #reload,.day #touch #swap,.day #dot{display:none}
 .location{font:600 clamp(12px,1.7vh,24px) Barlow,sans-serif;letter-spacing:.3em}
 .day main{background:linear-gradient(30deg,#001424d9,transparent 58%)}
 .day h1{font-size:min(10vw,17vh)}

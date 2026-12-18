@@ -1,5 +1,6 @@
+import {windowPane} from './frontage'
 import * as T from 'three'
-import {District,steel,} from './architecture'
+import {District,ink,wood,steel,} from './architecture'
 import {buildings,east,center,isKiosk,levels,type Point,type Shape} from './map'
 
 const glass=new T.MeshStandardMaterial({color:0x68828d,metalness:.81,roughness:.18})
@@ -68,7 +69,7 @@ function generic(b:District,a:Shape,custom?:Design){
  const span=w/modules
  function box(u:number,y:number,d:number,l:number,h:number,t:number,c:number,style=''){
  const [px,pz]=point(u,d)
- if(style==='glass')b.place(panel,glass,px,y,pz,l,h,t,c,angle)
+ if(style==='glass')b.place(panel,h>1?windowPane:glass,px,y,pz,l,h,t,c,angle)
  else b.box(px,y,pz,l,h,t,c,angle,0,0,style)
  }
  if(!full&&x< -220){
@@ -125,6 +126,19 @@ function generic(b:District,a:Shape,custom?:Design){
  }
  if(full)box(-w*.48,y+1.54,.21,.23,3.1,.5,color)
  }
+ if(full&&front&&w>5){
+ const [a,c]=point(-w*.5+.35,.53)
+ b.rod(a,height*.5,c,.105,height,steel)
+ for(let j=0;j<floors;j++)b.rod(a,j*3.15+.41,c,.143,.111,ink)
+ if(w>7){
+ for(const i of [-1,1]){
+ const [px,pz]=point(i*(w/2-1.42),1.08)
+ b.prop('planter_box_01',px,pz,1.63,angle)
+ b.prop('fern_02',px,pz,1.95,angle,.655)
+ b.block(px,pz,1.34,1.34,.88)
+ }
+ }
+ }
  if(front&&b.night&&custom?.hotel&&w>9){
  const [px,pz]=point(w*.39,.95)
  b.sign(px,height*.58,pz,1.3,Math.min(7,height*.7),'HOTEL','#ff5a47',angle+1.12,true)
@@ -134,8 +148,30 @@ function generic(b:District,a:Shape,custom?:Design){
  box(0,3.01,.71,w,.83,1.47,color)
  const [sx,sz]=point(0,1.46)
  b.sign(sx,3.01,sz,width,.79,custom.label,custom.sign||'#f1eee1',angle)
+ for(let j=0;j<modules;j++){
+ const u=(j+.5)*span-w/2
+ box(u,2.25,.148,span*.91,.06,.105,steel)
+ for(const i of [-1,1]){
+ box(u+i*.133,1.11,.24,.036,.55,.084,0xd3cdbf)
+ box(u+i*.44*span,1.36,.121,.043,2.39,.141,steel)
+ }
+ if(!custom.hotel){
+ for(let k=0;k<3;k++){
+ box(u,.76+k*.34,.138,span*.77,.037,.19,wood)
+ for(let n=0;n<6;n++){
+ const [px,pz]=point(u+(n-2.5)*.24,.148)
+ b.rod(px,.875+k*.34,pz,.114,.18,[0x777e37,0x96673b,0x9b4437,0xb6b8ab][(k+n)%4])
+ }
+ }
+ }
+ }
  if(custom.canopy){
- for(let i=0;i<modules*4;i++)box((i+.5)*span/4-w/2,2.55,1.3,span/4,.11,1.48,i%2?wall:color)
+ for(let i=0;i<modules*5;i++){
+ const u=(i+.5)*span/5-w/2
+ const [px,pz]=point(u,1.37)
+ b.box(px,2.51,pz,span/5,.085,2.32,i%2?wall:color,angle,.16)
+ box(u,2.23,2.49,span/5,.21,.057,i%2?wall:color)
+ }
  }
  if(custom.hotel){
  const [tx,tz]=point(-w*.32,1.68)

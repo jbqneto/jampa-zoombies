@@ -1,3 +1,4 @@
+import {lotShade} from './frontage'
 import {paving} from './pavement'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -55,6 +56,7 @@ export function route(a:Shape,width:number,y:number){
 export function terrain(scene:T.Scene,night=false){
  const walk=paving(night)
  const cement=new T.MeshStandardMaterial({color:0xe4e3e1,map:surfaces.concrete_wall_004_Diffuse})
+ lotShade(cement)
  const asphalt=new T.MeshStandardMaterial({color:0x98b1c8,map:surfaces.worn_asphalt_Diffuse,roughnessMap:surfaces.worn_asphalt_Rough,normalMap:surfaces.worn_asphalt_nor_gl,normalScale:new T.Vector2(.45,.45),roughness:.94})
  const sand=new T.MeshStandardMaterial({map:surfaces.coast_sand_01_Diffuse,normalMap:surfaces.coast_sand_01_nor_gl,roughness:1})
  const bike=new T.MeshStandardMaterial({map:surfaces.concrete_wall_004_Diffuse,color:0xbb4436})
@@ -74,8 +76,8 @@ export function terrain(scene:T.Scene,night=false){
  const pairs=Array.from({length:91},(_,i)=>{const z=start+i,x=east(z);return [x+a,y,z,x+b,y,z]})
  put(ribbon(pairs,size),m)
  }
- strip(-650,5,-.02,cement,4)
- strip(-5,5,0,asphalt)
+ strip(-650,night?-5:5,-.02,cement,4)
+ if(!night)strip(-5,5,0,asphalt)
  strip(5,16,.059,walk,6)
  strip(5.31,8.2,.069,bike)
  for(const x of [5.4,8.02,-4.88,2.38])strip(x,x+.089,x>5?.074:.009,lines)
