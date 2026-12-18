@@ -44,3 +44,5 @@ O sentido de circulação de Odilon segue a sequência de nós da via 247349100.
 As orientações de 60 Sabores para Buarque, Jardim para Maria Elizabeth e Hit para Belli são hipóteses baseadas no lado livre dos polígonos, sem validação do acesso comercial. As vistas individuais no comparador mostram o que foi modelado em cada local. O mapa não permite comparar as fachadas.
 
 Os terraços, toldos, equipamentos de cobertura, letreiros e acabamentos de cada fachada são procedurais e não alteram as plantas OSM. O nó 10776913240 é um restaurante. Não há evidência suficiente de supermercado nessa quadra para atribuir uma marca ou uso específico ao prédio de varejo 935884644. O letreiro genérico “Lojas” representa a tag retail. A farmácia do jogo ocupa a tenda fictícia de triagem, sem alterar o cadastro. A marquise na lateral sul da padaria é uma hipótese de atendimento voltado para Odilon.
+
+O néon HOTEL CABO BRANCO é um recurso fictício da tempestade sobre o local estimado de Hit. Não confirma nome real nem endereço. A luz colorida usa uma textura procedural de intensidade no plano, sem cálculo de oclusão entre edifícios.

@@ -23,6 +23,8 @@ Estudados BRIEFING-V2, V3, V4, REAL-REFERENCES, OSM-SUMMARY, o mapa, as duas fot
 
 2. **Horizonte · pior**. As torres OSM de 33 a 36 pavimentos aparecem atrás das quadras em `docs/compare/pair-skyline.jpg`. Nuvens amostradas em volume, relâmpago, mar mais escuro e fases de onda desencontradas em `pair-block.jpg`, `pair-seafront.jpg`, `pair-horizon.jpg` e `pair-coast.jpg`. Reduzi faixas visíveis na primeira versão do céu. A costa ainda parece regular e o farol mantém tamanho angular muito menor que na arte.
 
+3. **Luz e atmosfera · pior**. `docs/compare/pair-hero.jpg`, `pair-boardwalk.jpg`, `pair-shops.jpg`, `pair-hotel.jpg`, `pair-checkpoint.jpg` e `pair-avenueNight.jpg` mostram os reflexos coloridos, chuva em dois planos, iluminação no quiosque e néon no hotel. O mapa de luz difusa é uma aproximação que pode atravessar paredes. Faltam profundidade na névoa e variação nos materiais. As comparações 358 e 382 de partida precisam de nova captura após os ajustes de combate.
+
 ## Revisão da orla
 
 - A planta original contém a ciclovia bidirecional 241937190. A faixa visível foi ajustada em média 0,79 m para evitar as vagas. Odilon recebeu três faixas de trânsito e a ciclofaixa à direita. O jogo usa o mesmo traçado, com destroços e reflexos adicionais na esquina da padaria.

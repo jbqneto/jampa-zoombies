@@ -110,11 +110,15 @@ function cloud(
 						: name === "fog"
 							? `
  w.x+=sin(time*.25+data.w*30.)*2.;
- opacity=.4+.2*sin(time*.45+data.w*35.);
+ opacity=.54+.25*sin(time*.45+data.w*35.);
  `
 							: `
  w.xz=cameraPosition.xz+mod(w.xz-cameraPosition.xz+vec2(16.),32.)-16.;
- w.y=(1.-phase)*12.;w.x+=phase*1.3;
+ float farRain=step(.62,data.w);
+ w.xz+=farRain*(w.xz-cameraPosition.xz)*.95;
+ w.y=(1.-phase)*14.+min(0.,cameraPosition.y-1.6);w.x+=phase*(1.3+farRain*1.2);
+ size*=1.+farRain*.9;
+ opacity=.72+.22*sin(data.w*93.);
  size*=smoothstep(.8,2.,length(cameraPosition-w));
  `
  }

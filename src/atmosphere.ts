@@ -43,6 +43,7 @@ export function pipeline(renderer: T.WebGLRenderer, scene: T.Scene) {
 		new T.ShaderMaterial({
 			uniforms: {
 				mirrorMap: { value: reflection.texture },
+				spillLight: { value: scene.userData.spill },
 				projector: { value: matrix },
 				time: clock,
 				grain: { value: surfaces.worn_asphalt_Diffuse },
@@ -51,7 +52,7 @@ export function pipeline(renderer: T.WebGLRenderer, scene: T.Scene) {
 			},
 			vertexShader: `varying vec3 v;varying float lateral;void main(){lateral=uv.x*4.;v=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(v,1.);}`,
 			fragmentShader: `
- uniform sampler2D mirrorMap,grain,normalTex,rgh;
+ uniform sampler2D mirrorMap,grain,normalTex,rgh,spillLight;
  uniform mat4 projector;
  uniform float time;
  varying vec3 v; varying float lateral;
@@ -81,6 +82,8 @@ export function pipeline(renderer: T.WebGLRenderer, scene: T.Scene) {
  float streak=exp(-abs(beam.x)*1.41)*exp(-abs(beam.y)*.126);
  col+=vec3(.36,.237,.13)*streak*pool;
  col+=vec3(.164,.123,.062)*light*(.21+pool)*(.46+n.g*2.7);
+ vec3 bounceLight=texture2D(spillLight,(v.xz+vec2(215.,335.))*vec2(1.5/512.,1.5/1024.)).rgb;
+ col+=bounceLight*(.018+.056*pool+.089*abs(n.y));
  col+=image*(.13+fresnel*.39+pool*.24)*(.54+rough*.5);
  col+=vec3(.06,.08,.105)*length(ripple);
  gl_FragColor=vec4(mix(col,vec3(.045,.065,.09),smoothstep(20.,100.,dist)),1.);
@@ -153,7 +156,7 @@ export function pipeline(renderer: T.WebGLRenderer, scene: T.Scene) {
  b+=texture2D(light,p+dir*px*(3.+float(i)*2.2)).rgb;
  }
  c*=1.-ao*.121;
- c+=b*.052;vec4 gun=texture2D(front,p);c=c*(1.-gun.a)+gun.rgb;
+ c+=min(b*.045,vec3(.69));vec4 gun=texture2D(front,p);c=c*(1.-gun.a)+gun.rgb;
  c*=1.02-1.23*dot(p-.5,p-.5);
  c=mix(c,vec3(dot(c,vec3(.25,.65,.1))),.05);
  gl_FragColor=vec4(c,1.);

@@ -530,8 +530,8 @@ function generic(b: District, a: Shape, custom?: Design) {
 					tz,
 					Math.min(w, 10),
 					1.27,
-					custom.label,
-					"#ffc6b3",
+					b.night && a.id === 930717160 ? "HOTEL CABO BRANCO" : custom.label,
+					b.night ? "#ff6749" : "#ffc6b3",
 					angle,
 				);
 			}

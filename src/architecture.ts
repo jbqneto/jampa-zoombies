@@ -234,6 +234,12 @@ export class District extends T.Group {
 		);
 		m.position.set(x, y, z);
 		m.rotation.y = angle;
+		if (this.night)
+			m.userData.neon = text.includes("HOTEL")
+				? "rgb(197,41,20)"
+				: text === "FARMÁCIA"
+					? "rgb(6,89,61)"
+					: "rgb(124,86,52)";
 		this.add(m);
 	}
 	finish() {

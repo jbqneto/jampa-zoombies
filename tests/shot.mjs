@@ -34,6 +34,7 @@ run(
 		"approach",
 		"checkpoint",
 		"shops",
+		"hotel",
 		"avenueNight",
 		"fire",
 		"trio",

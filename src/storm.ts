@@ -1,3 +1,4 @@
+import { bounce } from "./bounce";
 import { cloudsGLSL, cloudVolume } from "./clouds";
 import { horizon } from "./horizon";
 import * as T from "three";
@@ -178,6 +179,7 @@ export function ruins(scene: T.Scene) {
 	return { zones, fires };
 }
 export function storm(scene: T.Scene, env: T.Texture, fires: T.Vector3[]) {
+	scene.userData.spill = bounce(scene, fires);
 	const rain = weather(scene);
 	scene.fog = new T.FogExp2(0x465b6b, 0.022);
 	scene.environment = env;
