@@ -1,13 +1,15 @@
 {
   "name": "orla-cabo-branco",
   "version": "1.0.0",
-  "description": "Passeio 3D pela orla de Cabo Branco, João Pessoa",
+  "description": "Cabo Branco em primeira pessoa e JAMPA Z",
   "scripts": {
     "test": "node tests/play.mjs",
     "dev": "vite --host 0.0.0.0 --port 5173 --strictPort",
     "build": "tsc --noEmit && vite build",
     "lint": "biome lint src tests",
-    "shot": "node tests/shot.mjs"
+    "shot": "node tests/shot.mjs",
+    "map:fetch": "node scripts/map.mjs --fetch",
+    "map:build": "node scripts/map.mjs"
   },
   "type": "module",
   "dependencies": {
