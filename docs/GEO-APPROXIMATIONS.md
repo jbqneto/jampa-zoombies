@@ -17,3 +17,11 @@ Recorte central de 400 × 300 m com X de -210 a 190 e Z de -120 a 180. Extensõe
 
 ## Evidência ausente
 Nenhuma foto em references/photos. Gilvan Cabeleireiros não aparece nos dados. A Rua Doutor Gilvan Muribeca não identifica o salão. O substituto deve ficar sem endereço, sem nome aplicado a qualquer prédio existente e disponível para troca. Oito das 497 plantas têm andares declarados. As demais alturas, detalhes construtivos e usos sem tags são aproximados. Não há levantamento fotográfico individual. As fotos Commons servem para materiais e contexto, sem projeção nas geometrias.
+
+## Edifícios
+
+O gerador em src/buildings.ts trabalha por aresta e reserva uma variante por ID para os marcos. gilvanPlaceholder(null) evita exibir um endereço falso. O substituto neutro recebe uma planta quando o local for conhecido. Não há evidência das fachadas do salão ou dos demais comércios. Cada configuração de vãos, venezianas, cores, brises, recuos, letreiros, acessibilidade e cobertura é uma interpretação procedural, não uma afirmação sobre aparência ou acessibilidade real.
+
+- Padaria 1158836180, Empadinha 696059898, Sal e Brasa 246031870 e Guadalupe 262547186 têm identificação por nome ou nó próximo. Lua Cheia, Costera, Manaçai, Farina, Kopenhagen, Ambassador e Nord usam o prédio mais próximo compatível, com incerteza de unidade.
+- 60 Sabores, Jardim e Hit usam associação aproximada aos polígonos 935941047, 930742114 e 930717160 pela posição relativa no mapa fornecido, sem importar texturas. A posição é indicativa.
+- Os três quiosques diante de Buarque estão nas plantas 788616069–071. O nó Tororó é a origem, na borda do grupo. Seu letreiro está no mais próximo, 788616071, e não numa quarta construção sobre a passagem. As ilhas de quiosques são plataformas pelo centro e orientação da primeira aresta. A disposição de cadeiras e mesas é ilustrativa.

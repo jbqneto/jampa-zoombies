@@ -5,8 +5,9 @@ const top='references/ref-map-cabo-branco.jpg'
 const photo='references/commons/commons-orla-tambau-cabo-branco.jpg'
 const cameras={
  grid:[top,-16,1.66,0,0,0,true],
- block:[photo,19,24,-33,-2.61,-.39],
+ block:[photo,-36,16,-32,2.71,-.32],
  bakery:[photo,-22,1.78,-91,-1.64,.084],
+ tororo:[photo,-6,1.73,2,2.03,.095], 
  avenue:[photo,-23,1.7,-48,2.86,.025],
  promenade:[photo,-3,1.72,-12,.14,.035],
  seafront:['references/commons/commons-orla-joao-pessoa.jpg',163,13,229,-.62,-.13],

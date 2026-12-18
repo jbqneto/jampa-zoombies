@@ -26,6 +26,7 @@ export function footprints(scene:T.Scene){
  const groups=new Map<string,T.BufferGeometry[]>()
  for(const a of buildings){
  const [x,z]=center(a)
+ if(isKiosk(a))continue
  const shape=new T.Shape(a.points.slice(0,-1).map(([x,z])=>new T.Vector2(x,-z)))
  const h=Number(a.tags.height)||levels(a)*3.15+.46
  const g=new T.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false})
