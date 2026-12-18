@@ -51,7 +51,9 @@ export function world(scene: T.Scene, env: T.Texture, night: boolean) {
 				m.visible = bounds.distanceToPoint(pos) < 126;
 			for (const b of zones) b.visible = Math.abs(b.center - pos.z) < range;
 			for (const { b, bounds } of chunks)
-				b.visible = bounds.distanceToPoint(pos) < range + (night ? 0 : 42);
+				b.visible =
+					(!night && bounds.max.y > 30) ||
+					bounds.distanceToPoint(pos) < range + (night ? 0 : 42);
 			lod(pos, q);
 		},
 	};

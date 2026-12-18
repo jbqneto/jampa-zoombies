@@ -1,3 +1,5 @@
+import { clock } from "./atmosphere";
+import { cloudsGLSL, cloudVolume } from "./clouds";
 import { horizon } from "./horizon";
 import * as T from "three";
 export function daylight(scene: T.Scene, env: T.Texture) {
@@ -7,9 +9,14 @@ export function daylight(scene: T.Scene, env: T.Texture) {
 		new T.ShaderMaterial({
 			side: T.BackSide,
 			depthWrite: false,
-			uniforms: { sky: { value: env } },
+			uniforms: {
+				time: clock,
+				vapor: { value: cloudVolume() },
+				sky: { value: env },
+			},
 			vertexShader: `varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}`,
-			fragmentShader: `varying vec3 dir; uniform sampler2D sky;
+			fragmentShader: `varying vec3 dir; uniform sampler2D sky; uniform float time;
+ ${cloudsGLSL}
  ${horizon}
  void main(){
  vec3 n=normalize(dir);
@@ -17,7 +24,8 @@ export function daylight(scene: T.Scene, env: T.Texture) {
  vec3 c=texture2D(sky,uv).rgb;
  float clouds=smoothstep(.33,1.25,c.r);
  c=mix(c*vec3(.49,.85,1.5),c*1.27,clouds);
- c=mix(vec3(.47,.67,.91),c,smoothstep(-.06,.22,n.y));
+ c=mix(vec3(.34,.55,.81),c*vec3(.78,.89,1.),smoothstep(-.02,.16,n.y));
+ c=cover(c,n,time,0.);
  gl_FragColor=vec4(landscape(c,n,0.,0.),1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -25,10 +33,11 @@ export function daylight(scene: T.Scene, env: T.Texture) {
 		}),
 	);
 	sky.frustumCulled = false;
+	sky.renderOrder = 10;
 	scene.add(sky);
 	scene.environmentIntensity = 0.69;
 	scene.add(new T.HemisphereLight(0xb5dbff, 0xd3c2a3, 0.78));
-	scene.fog = new T.FogExp2(0x91abc5, 0.0029);
+	scene.fog = new T.FogExp2(0x91abc5, 0.00176);
 	const sun = new T.DirectionalLight(0xffe6c6, 3.68);
 	sun.castShadow = true;
 	Object.assign(sun.shadow.camera, {

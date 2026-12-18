@@ -22,6 +22,8 @@ run("tests/geo.mjs", [
 	"promenade",
 	"stop",
 	"seafront",
+	"skyline",
+	"horizon",
 ]);
 run("tests/walk.mjs");
 run(

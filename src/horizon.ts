@@ -8,10 +8,13 @@ vec3 landscape(vec3 color,vec3 dir,float night,float pulse){
  vec2 delta=normalize(dir.xz)-normalize(target.xz);
  float along=dot(delta,vec2(target.z,-target.x)/d);
  float y=dir.y*d+cameraPosition.y;
- float edge=28.+sin(along*53.)*2.+cos(along*170.)*1.1;
+ float edge=28.+sin(along*53.)*2.+cos(along*170.)*1.1+.67*sin(along*750.);
  vec3 land=mix(vec3(.205,.277,.328),vec3(.031,.055,.064),night);
  if(abs(along)<.54&&dir.z>.14&&dir.x>0.){
- if(along<.024&&y<edge&&y> -980.)color=mix(color,land,.75*smoothstep(-.56,-.11,along));
+ if(along<.024&&y<edge&&y> -980.){
+ vec3 bluff=mix(vec3(.34,.266,.206),vec3(.13,.195,.162),smoothstep(edge-6.,edge-3.,y));
+ color=mix(color,mix(bluff,land,.57+.43*night),.86*smoothstep(-.56,-.11,along));
+ }
  float x=abs(along)*d;
  if(y>26.&&y<43.&&x<2.4+(y-26.)*.17)color=mix(color,vec3(.54),.38);
  float beacon=length(vec2(x,y-43.));

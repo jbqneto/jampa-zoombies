@@ -99,7 +99,7 @@ async function start() {
 			) => {
 				hero.pose(x, y, z, a, v);
 				flat = overhead;
-				if (!night) scene.fog = flat ? null : new T.FogExp2(0x91abc5, 0.0029);
+				if (!night) scene.fog = flat ? null : new T.FogExp2(0x91abc5, 0.00176);
 			},
 		});
 	}

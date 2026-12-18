@@ -7,12 +7,13 @@ import { surfaces } from "./assets";
 // diminui junto da praia. A crista íngreme se desfaz em espuma sobre a areia.
 const surf = `
 float phase(float d,float z,float t){
- return d*.84+6.*log(1.+max(0.,d)*.19)+t*1.53+
+ float modulate=1.+.066*sin(z*.036+t*.15)+.025*cos(z*.14+t*.38);
+ return d*modulate*.84+6.*log(1.+max(0.,d)*.19)+t*1.53+
  .67*sin(z*.49+.21*t)+.85*sin(z*.15+d*.18)+.21*cos(z*1.37);
 }
 float swell(float d,float z,float t){
  float w=phase(d,z,t);
- float set=.59+.29*cos(.24*d+t*.44+z*.061)+.12*sin(.41*z);
+ float set=.55+.23*cos(.24*d+t*.44+z*.061)+.12*sin(.41*z)+.21*cos(.031*z-.47*t+.081*d);
  return set*(sin(w)+.19*sin(w*2.-1.4))+.39*sin(d*.44+z*.21+t*.79)+.18*cos(z*.65-.32*d-t*.92);
 }
 `;
@@ -62,9 +63,9 @@ export function ocean(scene: T.Scene, night: boolean) {
  n=normalize(n+vec3((a.r+b.g)*1.67+wave*.042,0.,b.r+a.g));
  vec3 eye=normalize(cameraPosition-v);float f=pow(1.-clamp(dot(n,eye),0.,1.),5.);
  float depth=smoothstep(-1.,46.,dist);
- vec3 col=mix(vec3(.176,.235,.21),vec3(.027,.121,.133),depth);
+ vec3 col=mix(vec3(.176,.235,.21),vec3(.018,.094,.135),depth);
  col*=.89+.19*sin(dist*.128+a.x*5.+v.z*.033);
- col=mix(col,vec3(.17,.28,.39),f*.57);
+ col=mix(col,vec3(.12,.225,.31),f*.53);
  col*=mix(vec3(1.),vec3(.062,.134,.178),storm);
  float glint=pow(max(0.,dot(reflect(-eye,n),normalize(vec3(.8,.21,.6)))),55.);
  float froth=texture2D(normalTex,uv*4.+b.xy*1.8+time*.041).r-.5;
@@ -79,7 +80,7 @@ export function ocean(scene: T.Scene, night: boolean) {
  float shallow=smoothstep(-1.,8.,dist)*(1.-smoothstep(8.,85.,dist));
  col+=vec3(.006,.026,.023)*shallow*max(0.,wave+.45)*storm;
  col+=vec3(glint*(.43-.35*storm))+foam*(1.-storm*.64);
- col=mix(col,mix(vec3(.22,.31,.36),vec3(.033,.06,.085),storm),smoothstep(70.,870.,length(cameraPosition-v))*.73);
+ col=mix(col,mix(vec3(.125,.206,.244),vec3(.033,.06,.085),storm),smoothstep(70.,870.,length(cameraPosition-v))*.73);
  gl_FragColor=vec4(col,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>

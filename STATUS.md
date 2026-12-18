@@ -21,6 +21,8 @@ Estudados BRIEFING-V2, V3, V4, REAL-REFERENCES, OSM-SUMMARY, o mapa, as duas fot
 
 1. **Fachadas e quadra · pior**. As vistas locais `docs/compare/pair-block.jpg`, `pair-odilon.jpg`, `pair-bakery.jpg`, `pair-hero.jpg`, `pair-boardwalk.jpg` e `pair-shops.jpg` mostram os recuos com terraços, marquise da padaria, variação de esquadrias e guarda-corpos, venezianas, caixas d’água e equipamentos no topo. Na tempestade há fissuras, escorrimento, mofo e a tenda de socorro. A primeira cobertura ocultou a placa da padaria e foi deslocada. A malha das janelas ainda se repete, os recuos permanecem mais vazios e a sujeira tem pouca leitura de longe. As fotos de rua seguem ausentes.
 
+2. **Horizonte · pior**. As torres OSM de 33 a 36 pavimentos aparecem atrás das quadras em `docs/compare/pair-skyline.jpg`. Nuvens amostradas em volume, relâmpago, mar mais escuro e fases de onda desencontradas em `pair-block.jpg`, `pair-seafront.jpg`, `pair-horizon.jpg` e `pair-coast.jpg`. Reduzi faixas visíveis na primeira versão do céu. A costa ainda parece regular e o farol mantém tamanho angular muito menor que na arte.
+
 ## Revisão da orla
 
 - A planta original contém a ciclovia bidirecional 241937190. A faixa visível foi ajustada em média 0,79 m para evitar as vagas. Odilon recebeu três faixas de trânsito e a ciclofaixa à direita. O jogo usa o mesmo traçado, com destroços e reflexos adicionais na esquina da padaria.

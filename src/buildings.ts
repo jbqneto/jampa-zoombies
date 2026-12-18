@@ -143,7 +143,7 @@ function generic(b: District, a: Shape, custom?: Design) {
 	}
 	const main = sides.slice().sort((i, j) => score(j) - score(i))[0];
 	if (!main) return;
-	if (detail) roof(b, a, height, wall);
+	if (detail || floors >= 10) roof(b, a, height, wall);
 	const style = (a.id * 17) % 7;
 	for (const face of sides) {
 		const { length: w, point, angle } = face;
@@ -183,6 +183,32 @@ function generic(b: District, a: Shape, custom?: Design) {
 					angle,
 				);
 			else b.box(px, y, pz, l, h, t, c, angle, 0, 0, style);
+		}
+		if (floors >= 10 && x < -220) {
+			for (let f = 0; f < floors; f++) {
+				const y = f * 3.15;
+				box(0, y + 0.15, 0.29, w + 0.32, 0.37, 0.81, wall);
+				box(
+					0,
+					y + 1.6,
+					0.059,
+					w * 0.94,
+					1.94,
+					0.118,
+					f % 6 === 0 ? 0x486878 : 0x374855,
+				);
+			}
+			for (let k = 0; k <= modules; k++)
+				box(
+					w * (k / modules - 0.5),
+					height / 2,
+					0.27,
+					0.39,
+					height,
+					0.68,
+					k % 4 === 0 ? color : wall,
+				);
+			continue;
 		}
 		if (!full && x < -220) {
 			for (let f = 0; f < floors; f++)

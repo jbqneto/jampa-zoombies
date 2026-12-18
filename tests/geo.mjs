@@ -5,6 +5,15 @@ const top = "references/ref-map-cabo-branco.jpg";
 const photo = "references/commons/commons-orla-tambau-cabo-branco.jpg";
 const rain = "references/ref-black-rain-358.jpg";
 const cameras = {
+	skyline: [photo, 61, 11, 101, -2.085, 0.009],
+	horizon: [
+		"references/nano-banana/06-vista-cliff-beach.jpg",
+		105,
+		1.64,
+		41,
+		2.29,
+		-0.026,
+	],
 	sabores: [top, -114, 1.66, 10, -0.13, 0.21],
 	jardim: [top, -120, 1.66, 117, 3.03, 0.26],
 	hit: [top, -76, 1.66, 238, 2.95, 0.22],

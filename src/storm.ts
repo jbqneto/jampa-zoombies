@@ -1,3 +1,4 @@
+import { cloudsGLSL, cloudVolume } from "./clouds";
 import { horizon } from "./horizon";
 import * as T from "three";
 import { District, debris, steel, wood } from "./architecture";
@@ -187,16 +188,23 @@ export function storm(scene: T.Scene, env: T.Texture, fires: T.Vector3[]) {
 		new T.ShaderMaterial({
 			side: T.BackSide,
 			depthWrite: false,
-			uniforms: { clouds: { value: env }, time: clock },
+			uniforms: {
+				vapor: { value: cloudVolume() },
+				clouds: { value: env },
+				time: clock,
+			},
 			vertexShader: `varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
 			fragmentShader: `uniform sampler2D clouds;varying vec3 dir;uniform float time;
  ${horizon}
+ ${cloudsGLSL}
  void main(){
  vec3 d=normalize(dir);vec2 uv=vec2(atan(d.z,d.x)*.15915+.5,asin(d.y)*.31831+.5);
  float l=texture2D(clouds,uv).r;
  float light=exp(-length(d-vec3(-.17,.19,-.98))*6.);
  vec3 sky=vec3(.048,.078,.099)*(min(2.38,l*.16)+.12+light*2.7);
+ sky=cover(sky,d,time*3.,1.);
  float flash=max(0.,1.-mod(time+2.,11.)*3.);
+ sky+=flash*vec3(.13,.21,.31)*smoothstep(.0,.21,d.y);
  if(d.z>.3&&d.x>.1&&d.y>.0&&d.y<.53&&flash>.01){
  float channel=d.x-.58+.18*d.y+.017*sin(35.*d.y)+.007*cos(105.*d.y)+.003*sin(270.*d.y);
  sky+=vec3(.54,.77,1.)*flash*(exp(-abs(channel)*880.)+exp(-abs(channel)*14.)*.51)*(1.-smoothstep(.21,.5,d.y));
