@@ -14,6 +14,11 @@ const top = "references/ref-map-cabo-branco.jpg";
 const photo = "references/commons/commons-orla-tambau-cabo-branco.jpg";
 const rain = "references/ref-black-rain-358.jpg";
 const cameras = {
+	sabores: [top, -114, 1.66, 10, -0.13, 0.21],
+	jardim: [top, -120, 1.66, 117, 3.03, 0.26],
+	hit: [top, -76, 1.66, 238, 2.95, 0.22],
+	tropical: [photo, -26, 1.66, -230, 1.05, 0.084],
+	odilon: [top, -34, 1.65, -78, -1.41, 0.03],
 	approach: [rain, -11.72, 1.66, 18.64, -0.21, -0.062],
 	checkpoint: [rain, -14.21, 1.66, 14.18, -0.34, -0.068],
 	shops: [rain, -38, 1.68, -81, -1.15, 0.095],

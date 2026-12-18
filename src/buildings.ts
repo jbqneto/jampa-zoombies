@@ -23,6 +23,7 @@ const trim = [0xf1eddd, 0xd3c5a6, 0xcacccd, 0xe6d7c8, 0xf2e5cb];
 const accent = [0x287a7a, 0x775945, 0x598396, 0xb78050, 0x515459];
 type Design = {
 	label: string;
+	facing?: "north" | "south";
 	color: number;
 	sign?: string;
 	slats?: boolean;
@@ -53,7 +54,12 @@ export const landmarks: Record<number, Design> = {
 		slats: true,
 		ramp: true,
 	},
-	935941047: { label: "60 SABORES ARTESANAL", color: 0x128174, canopy: true },
+	935941047: {
+		label: "60 SABORES ARTESANAL",
+		facing: "south",
+		color: 0x128174,
+		canopy: true,
+	},
 	246031870: {
 		label: "SAL E BRASA",
 		color: 0x764338,
@@ -63,12 +69,14 @@ export const landmarks: Record<number, Design> = {
 	},
 	930742114: {
 		label: "JARDIM CABO BRANCO",
+		facing: "north",
 		color: 0x44693f,
 		slats: true,
 		ramp: true,
 	},
 	930717160: {
 		label: "HIT CABO BRANCO",
+		facing: "north",
 		color: 0x31464b,
 		hotel: true,
 		slats: true,
@@ -123,11 +131,15 @@ function generic(b: District, a: Shape, custom?: Design) {
 	const color = custom?.color ?? accent[a.id % accent.length],
 		wall = trim[(a.id >> 3) % trim.length];
 	const sides = edges(a).filter((s) => s.length > 2.5);
-	const main = sides
-		.slice()
-		.sort(
-			(i, j) => (j.east - i.east) * 12 + j.length * 0.11 - i.length * 0.11,
-		)[0];
+	// Acesso provável pela via transversal quando a lateral leste é geminada.
+	function score(side: (typeof sides)[number]) {
+		const facing = custom?.facing;
+		const alignment = facing
+			? side.south * (facing === "north" ? -1 : 1)
+			: side.east;
+		return alignment * 12 + side.length * 0.11;
+	}
+	const main = sides.slice().sort((i, j) => score(j) - score(i))[0];
 	if (!main) return;
 	if (detail) {
 		b.box(x, height + 0.8, z, 4.1, 1.56, 3.8, wall, 0, 0, 0, "wall");

@@ -10,6 +10,11 @@ run("scripts/plan.mjs");
 pair("plan", "references/ref-map-cabo-branco.jpg", undefined, 840);
 run("tests/geo.mjs", [
 	"grid",
+	"sabores",
+	"jardim",
+	"hit",
+	"tropical",
+	"odilon",
 	"block",
 	"avenue",
 	"bakery",
