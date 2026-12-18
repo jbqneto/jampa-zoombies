@@ -1,3 +1,4 @@
+import {horizon} from './horizon'
 import * as T from 'three'
 import {District,debris,steel,wood} from './architecture'
 import {fire,weather,mist} from './effects'
@@ -47,28 +48,30 @@ export function storm(scene:T.Scene,env:T.Texture,fires:T.Vector3[]){
  scene.fog=new T.FogExp2(0x465b6b,.022)
  scene.environment=env;scene.environmentIntensity=.15
  scene.background=env;scene.backgroundIntensity=.018
- const sky=new T.Mesh(new T.SphereGeometry(195,40,28),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{clouds:{value:env}},vertexShader:`varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
- fragmentShader:`uniform sampler2D clouds;varying vec3 dir;void main(){
+ const sky=new T.Mesh(new T.SphereGeometry(195,40,28),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{clouds:{value:env},time:clock},vertexShader:`varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D clouds;varying vec3 dir;uniform float time;
+ ${horizon}
+ void main(){
  vec3 d=normalize(dir);vec2 uv=vec2(atan(d.z,d.x)*.15915+.5,asin(d.y)*.31831+.5);
  float l=texture2D(clouds,uv).r;
  float light=exp(-length(d-vec3(-.17,.19,-.98))*6.);
  vec3 sky=vec3(.049,.088,.109)*(min(2.2,l*.16)+.07+light*3.1);
- gl_FragColor=vec4(sky,1.);
+ gl_FragColor=vec4(landscape(sky,d,1.,.23+1.68*pow(max(0.,cos(time*.6283)),29.)),1.);
  }`}))
  sky.renderOrder=-2;scene.add(sky)
  const hemi=new T.HemisphereLight(0xbde5ff,0x645768,.38)
  const moon=new T.DirectionalLight(0xbadfff,.76)
- moon.castShadow=true;moon.shadow.mapSize.setScalar(1024)
+ moon.castShadow=true;moon.shadow.autoUpdate=false;moon.shadow.mapSize.setScalar(1024)
  Object.assign(moon.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:90})
  moon.shadow.normalBias=.021;moon.shadow.bias=-.0002
  const fill=new T.PointLight(0xddf3ff,17,9)
  const flames=[new T.PointLight(0xff6319,66,12),new T.PointLight(0xff7926,53,11)]
  scene.add(hemi,moon,moon.target,fill,...flames)
- let next=9
+ let next=9,frames=0
  return (pos:T.Vector3,q:number)=>{
  const t=clock.value
  rain(q);sky.position.copy(pos)
- moon.castShadow=q>0
+ moon.castShadow=q>0;moon.shadow.needsUpdate=frames++%3===0
  moon.target.position.copy(pos)
  moon.position.copy(pos).add(new T.Vector3(11,28,-19))
  fill.position.copy(pos);fill.position.y+=.74

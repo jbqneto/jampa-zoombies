@@ -10,7 +10,7 @@ export function ocean(scene:T.Scene,night:boolean){
  for(let i=0;i<p.count;i++){
  const z=(.5-p.getY(i))*1500-650
  const u=p.getX(i)+.5
- const d=-3.1+u*52+Math.pow(u,8)*1250
+ const d=-3.1+u*52+u ** 8*1250
  edge.push(d);p.setXYZ(i,coast(z)+d,-3.12,z)
  }
  g.setAttribute('edge',new T.Float32BufferAttribute(edge,1))
@@ -40,8 +40,8 @@ export function ocean(scene:T.Scene,night:boolean){
  col=mix(col,vec3(.31,.53,.73),f*.64);
  col*=mix(vec3(1.),vec3(.067,.115,.15),storm);
  float glint=pow(max(0.,dot(reflect(-eye,n),normalize(vec3(.8,.21,.6)))),55.);
- float foam=smoothstep(.84,1.26,wave+(a.y+b.x)*3.1)*exp(-abs(dist)*.096);
- col+=vec3(glint*.75)+foam*(1.-storm*.83);
+ float foam=smoothstep(.72,1.18,wave+(a.y+b.x)*3.1)*exp(-abs(dist)*.069);
+ col+=vec3(glint*(.72-.65*storm))+foam*(1.-storm*.64);
  col=mix(col,mix(vec3(.36,.57,.67),vec3(.033,.06,.085),storm),smoothstep(70.,870.,length(cameraPosition-v))*.73);
  gl_FragColor=vec4(col,1.);
  #include <tonemapping_fragment>

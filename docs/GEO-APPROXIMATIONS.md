@@ -28,3 +28,7 @@ O gerador em src/buildings.ts trabalha por aresta e reserva uma variante por ID 
 
 ## Espaço público
 A largura da pista (10 m), as faixas de estacionamento, o bordo do passeio a 5 m do eixo e a ciclovia de 2,89 m são estimativas visuais. Nos ramais sem largura declarada usei 4 a 10 m conforme classe. Calçadas e acessos aos lotes ainda compartilham um plano. Carros, cabos, transformadores, grelhas, postes, bancos, travessias e tufos são amostras procedurais inspiradas no contexto da foto Commons. As árvores mapeadas são complementadas por coqueiros inferidos. A queda da praia de 3,1 m e a espuma são sintéticas. A foto da falésia olha de fora do recorte e serve de comparação ambiental, não de posição.
+
+## Horizonte e ficção
+Para o [farol](https://pt.wikipedia.org/wiki/Farol_do_Cabo_Branco), 7°08′55,43″ S e 34°47′48,03″ O dão X 2977,30 e Z 2578,67 no plano local. A luz a 46 m do nível do mar fica a cerca de 43 m do plano da avenida. A [Paraíba Criativa](https://paraibacriativa.com.br/artista/farol-do-cabo-branco/) cita 18 m de altura, outra ficha indica 19 m. O horizonte usa uma silhueta angular distante com lampejo, não uma torre visitável. O perfil da falésia e as torres distantes ao norte são ilustrativos.
+No jogo, danos, incêndios, iluminação, pavimento ondulado, carros largados, barreiras e posições de inimigos são ficção. Não há farmácia cadastrada no trecho central. Não foi atribuído esse uso a uma fachada sem evidência.

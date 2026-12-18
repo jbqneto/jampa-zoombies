@@ -1,3 +1,4 @@
+import {horizon} from './horizon'
 import * as T from 'three'
 export function daylight(scene:T.Scene,env:T.Texture){
  scene.environment=env
@@ -5,6 +6,7 @@ export function daylight(scene:T.Scene,env:T.Texture){
  side:T.BackSide,depthWrite:false,uniforms:{sky:{value:env}},
  vertexShader:`varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}`,
  fragmentShader:`varying vec3 dir; uniform sampler2D sky;
+ ${horizon}
  void main(){
  vec3 n=normalize(dir);
  vec2 uv=vec2(atan(n.z,n.x)*.159155+.5,asin(n.y)*.31831+.5);
@@ -12,7 +14,7 @@ export function daylight(scene:T.Scene,env:T.Texture){
  float clouds=smoothstep(.33,1.25,c.r);
  c=mix(c*vec3(.49,.85,1.5),c*1.27,clouds);
  c=mix(vec3(.47,.67,.91),c,smoothstep(-.06,.22,n.y));
- gl_FragColor=vec4(c,1.);
+ gl_FragColor=vec4(landscape(c,n,0.,0.),1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`

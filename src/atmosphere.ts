@@ -70,14 +70,14 @@ export function pipeline(renderer:T.WebGLRenderer,scene:T.Scene){
  c=mix(c,(texture2D(base,p+px*.68).rgb+texture2D(base,p-px*.68).rgb+texture2D(base,p+vec2(px.x,-px.y)*.68).rgb+texture2D(base,p-vec2(px.x,-px.y)*.68).rgb)*.25,.44);
  float z=zAt(p);float ao=0.;
  vec3 b=texture2D(light,p).rgb;
- for(int i=0;i<8;i++){
+ for(int i=0;i<5;i++){
  float a=float(i)*2.39996;vec2 dir=vec2(cos(a),sin(a));
  float dz=z-zAt(p+dir*px*min(12.,32./z)*(1.+float(i)*.2));
  ao+=smoothstep(.04,.19,dz)*(1.-smoothstep(.22,1.45,dz));
  b+=texture2D(light,p+dir*px*(3.+float(i)*2.2)).rgb;
  }
- c*=1.-ao*.079;
- c+=b*.035;vec4 gun=texture2D(front,p);c=c*(1.-gun.a)+gun.rgb;
+ c*=1.-ao*.121;
+ c+=b*.052;vec4 gun=texture2D(front,p);c=c*(1.-gun.a)+gun.rgb;
  c*=1.02-1.23*dot(p-.5,p-.5);
  c=mix(c,vec3(dot(c,vec3(.25,.65,.1))),.05);
  gl_FragColor=vec4(c,1.);
@@ -90,15 +90,15 @@ export function pipeline(renderer:T.WebGLRenderer,scene:T.Scene){
  return (camera:T.PerspectiveCamera,arms:T.Scene,eye:T.PerspectiveCamera,quality:number)=>{
  const {width:w,height:h}=renderer.domElement
  target.setSize(w,h);bright.setSize(Math.ceil(w/4),Math.ceil(h/4));px.set(1/w,1/h)
- const scale=[.35,.46,.58][quality]
+ const scale=[.32,.37,.38][quality]
  reflection.setSize(Math.round(w*scale),Math.round(h*scale))
- if(quality||count++%2===0){
+ if(count++%2===0||Math.abs(mirror.rotation.y-camera.rotation.y)>.05||Math.abs(mirror.rotation.x+camera.rotation.x)>.05){
  mirror.copy(camera);mirror.position.y*=-1;mirror.rotation.x*=-1
  mirror.updateMatrixWorld()
  matrix.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse)
  walk.visible=road.visible=false
- renderer.setRenderTarget(reflection);renderer.clear();renderer.render(scene,mirror)
- walk.visible=road.visible=true
+ renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(reflection);renderer.clear();renderer.render(scene,mirror)
+ renderer.shadowMap.autoUpdate=true;walk.visible=road.visible=true
  }
  renderer.setRenderTarget(target);renderer.clear();renderer.render(scene,camera)
  viewModel.setSize(w,h);renderer.setRenderTarget(viewModel);renderer.setClearColor(0,0);renderer.clear()
