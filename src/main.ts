@@ -1,3 +1,4 @@
+import {clock} from './atmosphere'
 import '@fontsource/barlow/latin-600.css'
 import '@fontsource/barlow-condensed/latin-700.css'
 import '@fontsource/barlow-condensed/latin-900.css'
@@ -44,6 +45,7 @@ async function start(){
  const interval=1000/settings.fps
  next=Math.max(next+interval,now+interval*.5)
  const dt=Math.min(.09,(now-last)/1000);last=now
+ clock.value+=dt
  if(input.active){
  const move=input.read()
  yaw+=move.yaw;pitch=T.MathUtils.clamp(pitch-move.pitch,-1.34,1.34)

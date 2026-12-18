@@ -1,3 +1,4 @@
+import {paving} from './pavement'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {roads,east,coast,elevation,buildings,levels,isKiosk,center,type Point,type Shape} from './map'
@@ -51,9 +52,10 @@ export function route(a:Shape,width:number,y:number){
  return [x-u,y,z-v,x+u,y,z+v]
  }),4)
 }
-export function terrain(scene:T.Scene){
+export function terrain(scene:T.Scene,night=false){
+ const walk=paving(night)
  const cement=new T.MeshStandardMaterial({color:0xc9beb4,map:surfaces.concrete_wall_004_Diffuse})
- const asphalt=new T.MeshStandardMaterial({map:surfaces.worn_asphalt_Diffuse,roughnessMap:surfaces.worn_asphalt_Rough,normalMap:surfaces.worn_asphalt_nor_gl,normalScale:new T.Vector2(.45,.45),roughness:.94})
+ const asphalt=new T.MeshStandardMaterial({color:0x98b1c8,map:surfaces.worn_asphalt_Diffuse,roughnessMap:surfaces.worn_asphalt_Rough,normalMap:surfaces.worn_asphalt_nor_gl,normalScale:new T.Vector2(.45,.45),roughness:.94})
  const sand=new T.MeshStandardMaterial({map:surfaces.coast_sand_01_Diffuse,normalMap:surfaces.coast_sand_01_nor_gl,roughness:1})
  const bike=new T.MeshStandardMaterial({map:surfaces.concrete_wall_004_Diffuse,color:0xbb4436})
  const lines=new T.MeshStandardMaterial({color:0xf2e5cf})
@@ -74,7 +76,7 @@ export function terrain(scene:T.Scene){
  }
  strip(-650,5,-.02,cement,12)
  strip(-5,5,0,asphalt)
- strip(5,16,.059,cement)
+ strip(5,16,.059,walk,6)
  strip(5.31,8.2,.069,bike)
  for(const x of [5.4,8.02,-4.88,2.38])strip(x,x+.089,x>5?.074:.009,lines)
  for(const [a,b] of [[0,.1],[.1,.3],[.3,.55],[.55,.8],[.8,1.04]]){

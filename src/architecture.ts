@@ -1,3 +1,4 @@
+import {clock} from './atmosphere'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {canvas,models,surfaces,texture} from './assets'
@@ -97,8 +98,8 @@ function canopy(){
  c.fillStyle='#fff'
  c.fillRect(126,0,4,512)
  for(const s of [-1,1])for(let i=0;i<55;i++){
- const y=i*7.9,w=(58+Math.random()*65)*Math.sin((y+42)/490*pi)**.65
- c.beginPath();c.moveTo(128,y);c.quadraticCurveTo(128+s*w*.85,y+19,128+s*w,y+58+Math.random()*54);c.lineTo(128,y+10);c.fill()
+ c.fillStyle=['#ccd690','#99aa63','#819148','#afc276'][i%4];const y=i*7.9,w=(54+Math.random()*67)*Math.sin((y+42)/490*pi)**.65
+ c.beginPath();c.moveTo(128,y);c.quadraticCurveTo(128+s*w*.85,y+19,128+s*w,y+58+Math.random()*54);c.lineTo(128,y+14);c.fill()
  }
  const g=new T.PlaneGeometry(1.42,1,2,9),p=g.attributes.position
  for(let i=0;i<p.count;i++){
@@ -109,12 +110,18 @@ function canopy(){
  return {g,m:new T.MeshStandardMaterial({map:texture(c),side:T.DoubleSide,alphaTest:.47,roughness:.7})}
 }
 const leaf=canopy()
-export function palm(b:District,x:number,z:number,h:number){
+leaf.m.onBeforeCompile=shader=>{
+ shader.uniforms.wind=clock
+ shader.vertexShader='uniform float wind;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ transformed.x+=.145*sin(wind*1.7+instanceMatrix[3].z+position.z*.49)*position.z;
+ transformed.y+=.037*cos(wind*2.1+instanceMatrix[3].x)*position.z;`)
+}
+export function palm(b:District,x:number,z:number,h:number,y=0){
  const bend=Math.sin(z)*1.17
- const path=Array.from({length:6},(_,i)=>[x+bend*(i/5)**2,i*h/5,z+Math.sin(i*.65)*.34])
+ const path=Array.from({length:6},(_,i)=>[x+bend*(i/5)**2,y+i*h/5,z+Math.sin(i*.65)*.34])
  b.wire(path,.185,0x443832)
- for(let i=0;i<7;i++)b.rod(x+bend*(1-i*.125/h)**2,h-i*.125,z,.51-i*.021,.1,0x33231e)
- for(let i=0;i<18;i++)b.place(leaf.g,leaf.m,x+bend,h,z,.91,1,.91+i%4*.071,0x364437,i*2.39+z,-.95+i*.102,.22*Math.sin(i))
+ for(let i=0;i<7;i++)b.rod(x+bend*(1-i*.125/h)**2,y+h-i*.125,z,.51-i*.021,.1,0x33231e)
+ for(let i=0;i<22;i++)b.place(leaf.g,leaf.m,x+bend,h+y,z,1.09,1,.88+i%4*.096,[0x507129,0x84a648,0x93aa43,0x94af54][i%4],i*2.39+z,-1.12+i*.092,.22*Math.sin(i))
  b.block(x,z,.44,.44)
 }
 export function debris(b:District,x:number,z:number){
