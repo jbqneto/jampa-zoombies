@@ -103,6 +103,7 @@ async function start() {
 			},
 		});
 	}
+	let bearing = -1;
 	function frame(now: number) {
 		requestAnimationFrame(frame);
 		if (now < next - 1 || document.hidden) return;
@@ -120,22 +121,25 @@ async function start() {
 		game?.update(move, dt, hero.yaw);
 		const degrees =
 			((Math.round((hero.yaw * 180) / Math.PI) % 360) + 360) % 360;
-		el("compass").textContent = [-60, -30, 0, 30, 60]
-			.map((d) => {
-				const angle = (degrees + d + 360) % 360;
-				return (
-					["N", "NE", "L", "SE", "S", "SO", "O", "NO"][angle / 45] ||
-					`${angle}°`
-				);
-			})
-			.join("　　 ");
+		if (bearing !== degrees) {
+			bearing = degrees;
+			el("compass").textContent = [-60, -30, 0, 30, 60]
+				.map((d) => {
+					const angle = (degrees + d + 360) % 360;
+					return (
+						["N", "NE", "L", "SE", "S", "SO", "O", "NO"][angle / 45] ||
+						`${angle}°`
+					);
+				})
+				.join("　　 ");
+		}
 		level.update(camera.position, settings.quality, flat);
 		if (draw && gun && game) {
 			gun.update(clock.value, camera.aspect, dt, game.gun, 0.52);
 			draw(camera, gun.arms, gun.eye, settings.quality);
 		} else renderer.render(scene, flat ? plan : camera);
 		meter.record(now);
-		el("loading").hidden = true;
+		if (!el("loading").hidden) el("loading").hidden = true;
 	}
 	requestAnimationFrame(frame);
 }

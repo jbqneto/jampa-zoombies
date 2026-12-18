@@ -203,7 +203,8 @@ export function storm(scene: T.Scene, env: T.Texture, fires: T.Vector3[]) {
 		rain(q);
 		sky.position.copy(pos);
 		moon.castShadow = q > 0;
-		moon.shadow.needsUpdate = frames++ % 3 === 0;
+		// Intercala o custo da sombra com o reflexo planar, que cai no quadro 0.
+		moon.shadow.needsUpdate = frames++ % 3 === 1 || !moon.shadow.map;
 		moon.target.position.copy(pos);
 		moon.position.copy(pos).add(new T.Vector3(11, 28, -19));
 		fill.position.copy(pos);
