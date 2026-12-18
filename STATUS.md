@@ -3,16 +3,40 @@
 A V4 substitui as direções anteriores. Código na main, sem push. O trecho fictício da V2 fica apenas como estudo de luz. Não há fotos em references/photos nem correspondência OSM para Gilvan Cabeleireiros.
 
 ## Preparação
-Corrigidos o nome duplicado do antebraço e as chamadas ao animador e à arma. Build aprovado em 6792770. O WIP continha áudio, rigs, entradas e navegação. O ciclo de ondas ainda precisa ser implementado.
+Corrigidos o nome duplicado do antebraço e as chamadas ao animador e à arma. Build aprovado em 6792770. O WIP continha áudio, rigs, entradas e navegação. O ciclo completo foi implementado na fase 7.
 
 Estudados BRIEFING-V2, V3, V4, REAL-REFERENCES, OSM-SUMMARY, o mapa, as duas fotos Commons, os quatro arquivos Black Rain e as oito imagens de direção. O mapa e as fotos reais têm prioridade sobre a posição artística do farol e a largura da praia.
 
 ## Fases
 1. Dados e limites verificados. O bruto fornecido gerou 497 footprints, 138 vias e 479 nós com tags. docs/compare/pair-plan.jpg confirma ordem das ruas, curva, alinhamento de Buarque e grupos de quiosques. A imagem do celular tem perspectiva e rótulos deslocados. Usar nós compartilhados, não centroides das vias.
-2. Planta 3D verificada com tests/geo.mjs grid block. Os 497 polígonos foram extrudados da base projetada. pair-grid.jpg confirma a sequência dos cruzamentos. volumes em pair-block.jpg são preliminares. A iluminação está escura e as fachadas ainda são lisas.
+2. Planta 3D verificada com tests/geo.mjs grid block. As 497 plantas vieram da base projetada. Os quiosques foram depois substituídos por plataformas orientadas. pair-grid.jpg confirma a sequência dos cruzamentos. volumes em pair-block.jpg são preliminares. A iluminação está escura e as fachadas ainda são lisas.
 3. Verificadas pair-tororo, pair-bakery, pair-block e pair-avenue. As lajes, caixilhos e telhados estão em escala, mas ainda faltam detalhes de rua. Referências Commons não permitem confirmar fachadas exatas. Gilvan está sem posição, com função substituta. 
 4. pair-promenade e pair-seafront mostram a faixa de coqueiros, pavimento, areia e espuma. Troquei os arbustos esféricos por tufos com folhas. Largura da areia segue a linha OSM, sem simular maré. Falta contraste de céu e água.
 5. Sol, HDRI, sombras, fiação, travessias e estacionamento comparados em pair-block, pair-avenue e pair-promenade. A segunda passagem melhorou a cor do céu e a vegetação. Faltam o skyline distante e a variedade de superfícies da foto.
 6. tests/walk.mjs em Chrome passou. D esbarrou na fileira estacionada, W deslizou ao longo dela. pair-walk mostra o enquadramento a 1,65 m. Grade de 0,5 m sobre plantas e obstáculos, volumes simplificados, sem interiores.
 7. A mesma base recebe tempestade, reflexos, incêndios e combate. tests/play.mjs passou no desktop e em 844×390 com troca, tiro, recarga, mira, cinco eliminações, avanço, morte e reinício. pair-hud e pair-touch revelaram radar esticado por CSS. Restringi o estilo ao canvas da cena. Revalidar na fase 8.
-8. Pendente — comparações finais, desempenho e validação.
+8. Testes e otimização em andamento. Galeria [lado a lado](docs/compare/index.html). Chrome passou por desktop, 844 × 390 e bloqueio em retrato. O radar ficou circular nas duas capturas. No ensaio de vitória, a primeira execução parou em 18 eliminações enquanto outro navegador estava ativo. Não há diagnóstico conclusivo desse ensaio. Uma repetição isolada com instrumentação confirmou 24 eliminações, vitória e 3.250 pontos no recruta. O pacote Vite abriu os dois modos e disparou sem acessar a rede externa. O build avisa sobre o tamanho do JavaScript.
+
+## Leitura das referências
+A classificação compara o quadro completo. Os pares JPEG ficam em docs/compare no ambiente local e podem ser regenerados com npm run shot. A galeria versionada combina os originais fornecidos e as capturas sem duplicar referências no pacote.
+
+| Referência | Comparação | Evidência |
+|---|---|---|
+| Mapa | Igual no traçado principal, pior nos pontos comerciais | plan e grid. Os cinco cruzamentos têm a mesma ordem. A geometria segue os nós OSM. POIs sem localização precisa permanecem incertos. |
+| Commons Tambaú / Cabo Branco | Pior | block, promenade, avenue, walk, stop, bakery e tororo. As cores da ciclovia e do calçadão, o estacionamento e os coqueiros aproximam a leitura. Ainda há vazios nas quadras, poucos tipos de carro, telhados simples e fachadas repetidas. |
+| Commons João Pessoa | Pior | seafront. A praia segue a linha real, mas as cristas têm ritmo regular demais. O horizonte é simplificado. |
+| Nano 01 | Pior | hero. O enquadramento do fuzil, contraste quente/frio, reflexos, fumaça e chuva se aproximam. Fachadas e iluminação indireta mais simples. A praia não foi comprimida. |
+| Nano 02 | Pior | boardwalk. Onda no piso e letreiro legíveis. Menos desgaste, mesas e luz de poste que na arte. |
+| Nano 03 | Pior | trio. Silhuetas com largura, altura, roupa e animação diferentes. O mesmo rosto e a base esquelética ainda se repetem. |
+| Nano 04 | Pior | hud e pistol. VXR-30 com janela holográfica e mãos animadas. Secundária P226. A folha também exibe uma espingarda. |
+| Nano 05 | Pior | props e stop. Barreiras, abrigo, fiação, entulho, pneus e sacos presentes. Faltam variedade de veículos e detalhes de ferrugem. |
+| Nano 06 | Pior | coast. O farol é um ponto distante a sudeste. A falésia monumental do conceito não cabe nessa posição. Ondas e espuma menos detalhadas. |
+| Nano 07 | Igual em informações básicas, pior em acabamento | hud, touch e interval. Há radar, bússola, vida segmentada, contagem, pontuação, troca e recarga. Composição e proporções diferem da prancha. |
+| Nano 08 | Pior | face. Estampa procedural e pescoço inclinado. Pele, cabelo, expressão e umidade não chegam à referência. |
+| Black Rain 358 | Pior | black-rain-358. Fogo e arma convincentes à distância, névoa e iluminação de fachadas mais simples. |
+| Black Rain 382 | Pior | black-rain-382. Intervalo e silhuetas funcionam, rua mais aberta e menos luz rebatida. |
+| Black Rain nextwave | Pior | black-rain-nextwave. Contagem real e HUD legível, menos profundidade no cenário. |
+| Black Rain contact-sheet | Pior | black-rain-contact-sheet e frame-334 a frame-382. Menos diversidade de enquadramentos e menos variação de materiais. |
+
+As câmeras face e trio usam o elenco do jogo posicionado para inspeção. As fotos Commons não mostram o salão nem servem para identificar vãos e materiais de cada estabelecimento. A avaliação não prova que um morador reconheceria o trecho. A meta visual segue aberta.
+
