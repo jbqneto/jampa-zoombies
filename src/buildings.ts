@@ -1,3 +1,4 @@
+import { roof } from "./roof";
 import { stormPane, windowPane } from "./frontage";
 import * as T from "three";
 import { District, ink, wood, steel } from "./architecture";
@@ -20,7 +21,7 @@ const panel = new T.BoxGeometry();
 const leafBall = new T.IcosahedronGeometry(1, 1);
 const shrub = new T.MeshStandardMaterial({ roughness: 1 });
 const trim = [0xf1eddd, 0xd3c5a6, 0xcacccd, 0xe6d7c8, 0xf2e5cb];
-const accent = [0x287a7a, 0x775945, 0x598396, 0xb78050, 0x515459];
+const accent = [0x28646a, 0x774832, 0x557483, 0xb78050, 0x39444a];
 type Design = {
 	label: string;
 	facing?: "north" | "south";
@@ -47,6 +48,7 @@ export const landmarks: Record<number, Design> = {
 		hotel: true,
 	},
 	696059898: { label: "EMPADINHA BARNABÉ", color: 0x904039, canopy: true },
+	935884644: { label: "LOJAS", color: 0x536856, slats: true, canopy: true },
 	935941043: { label: "MANAÇAI", color: 0x734269, canopy: true },
 	935941042: {
 		label: "FARINA   •   KOPENHAGEN",
@@ -141,17 +143,19 @@ function generic(b: District, a: Shape, custom?: Design) {
 	}
 	const main = sides.slice().sort((i, j) => score(j) - score(i))[0];
 	if (!main) return;
-	if (detail) {
-		b.box(x, height + 0.8, z, 4.1, 1.56, 3.8, wall, 0, 0, 0, "wall");
-		if (a.id % 2 === 0) b.rod(x, height + 2.18, z, 2.65, 1.27, 0x4c6066);
-		for (let i = 0; i < 4; i++)
-			b.rod(x - 1.6 + i, height + 1.92, z + 1, 0.064, 3.81, steel);
-		b.box(x, height + 3.83, z + 1, 4.6, 0.083, 0.086, steel);
-	}
+	if (detail) roof(b, a, height, wall);
+	const style = (a.id * 17) % 7;
 	for (const face of sides) {
 		const { length: w, point, angle } = face;
 		const front = face === main;
-		const full = detail && (face.east > -0.1 || !!custom);
+		const full =
+			detail && (face.east > -0.1 || !!custom || Math.abs(z + 77) < 29);
+		const flank = full && Math.abs(face.south) > 0.8;
+		const bakery = a.id === 1158836180 && face.south > 0.8;
+		const gallery =
+			full &&
+			w > 7 &&
+			(bakery || (flank && a.tags.building === "retail" && style % 2 === 0));
 		const modules = Math.max(1, Math.floor(w / (3.08 + (a.id % 4) * 0.43)));
 		const span = w / modules;
 		function box(
@@ -185,17 +189,79 @@ function generic(b: District, a: Shape, custom?: Design) {
 				box(0, 1.74 + 3.15 * f, 0.02, w * 0.94, 1.5, 0.066, 0x566b74);
 			continue;
 		}
-		box(0, height + 0.09, 0, w, 0.23, 0.33, wall);
+		box(0, height + 0.09, 0, w, 0.23, 0.33, style === 3 ? steel : wall);
+		if (gallery) {
+			box(0, 2.91, 0.73, w, 0.24, 1.66, wood, "wall");
+			box(0, 2.93, 1.55, w, 0.39, 0.18, color);
+			box(0, 2.7, 1.58, w, 0.055, 0.12, ink);
+			for (let i = 0; i < modules; i++) {
+				const u = (i + 0.5) * span - w / 2;
+				for (let k = 0; k < 6; k++)
+					box(
+						u + ((k - 2.5) * span) / 6,
+						2.66,
+						0.92,
+						0.067,
+						0.16,
+						1.52,
+						0x905637,
+						"wall",
+					);
+				box(u, 2.64, 0.76, 1.22, 0.046, 0.09, 0xffd5a5);
+				if (bakery && i === Math.floor(modules / 2)) {
+					const [px, pz] = point(u, 1.68);
+					b.sign(
+						px,
+						2.96,
+						pz,
+						Math.min(w - 1, span * 1.69),
+						0.71,
+						"PADARIA CABO BRANCO",
+						"#ffde98",
+						angle,
+					);
+				}
+			}
+		}
+		if (full && (style === 2 || style === 5 || custom?.hotel)) {
+			for (let i = 0; i <= modules; i++) {
+				box(
+					-w / 2 + i * span,
+					height * 0.51,
+					0.32,
+					0.24,
+					height,
+					0.84,
+					style === 2 ? color : wall,
+					"wall",
+				);
+			}
+		}
+
 		for (let f = 0; f < floors; f++) {
 			const y = f * 3.15;
 			const balcony =
-				full && f > 0 && (front || custom?.hotel || a.id % 3 === 0) && w > 4;
-			const depth = balcony ? 1.38 : 0.32;
+				full &&
+				f > 0 &&
+				(front || custom?.hotel || a.id % 3 === 0 || (flank && style === 4)) &&
+				w > 4;
+			const depth = balcony ? 1.08 + style * 0.099 : style === 2 ? 0.55 : 0.29;
 			box(0, y + 0.13, depth * 0.44, w + 0.09, 0.22, depth, wall);
 			if (balcony) {
 				box(0, y + 1.27, depth - 0.14, w, 0.064, 0.067, steel);
 				box(0, y + 0.39, depth - 0.14, w, 0.037, 0.04, steel);
-				if ((a.id + f) % 3 !== 2)
+				if (style === 4 || style === 0) {
+					box(
+						0,
+						y + 0.61,
+						depth - 0.08,
+						w,
+						0.88,
+						0.18,
+						style === 4 ? color : wall,
+						"wall",
+					);
+				} else if ((a.id + f) % 3 !== 2)
 					box(0, y + 0.75, depth - 0.17, w, 0.81, 0.031, 0x719398, "glass");
 				for (let j = 0; j <= modules * 3; j++)
 					box(
@@ -211,7 +277,7 @@ function generic(b: District, a: Shape, custom?: Design) {
 			for (let j = 0; j < modules; j++) {
 				const u = (j + 0.5) * span - w / 2;
 				const opening =
-					f === 0 && front
+					f === 0 && (front || gallery)
 						? span * 0.91
 						: balcony
 							? span * 0.74
@@ -223,6 +289,40 @@ function generic(b: District, a: Shape, custom?: Design) {
 				];
 				box(u, y + horizon, 0.058, opening, h, 0.096, tint, "glass");
 				if (!full) continue;
+				const frame =
+					style === 1 || style === 3 ? ink : style === 4 ? color : wall;
+				if (gallery && f === 0) {
+					box(u, 2.14, 0.155, opening, 0.056, 0.145, steel);
+					for (const side of [-1, 1])
+						box(
+							u + side * opening * 0.298,
+							1.42,
+							0.144,
+							0.053,
+							2.52,
+							0.092,
+							steel,
+						);
+					box(u, 0.53, 0.27, opening, 0.26, 0.29, color, "wall");
+				}
+				if (
+					f > 0 &&
+					(style === 1 || style === 5 || bakery) &&
+					(j + f) % 3 === 1
+				) {
+					for (let k = 0; k < 9; k++)
+						box(
+							u + opening * 0.22,
+							y + horizon - h * 0.38 + k * h * 0.096,
+							0.29,
+							opening * 0.42,
+							0.071,
+							0.165,
+							0x8c5a37,
+							"wall",
+						);
+				}
+
 				if (b.night && f === 0 && (a.id + j) % 3 !== 0) {
 					for (let k = 0; k < 4; k++) {
 						const [px, pz] = point(u, 0.298 + 0.029 * k);
@@ -255,8 +355,8 @@ function generic(b: District, a: Shape, custom?: Design) {
 					);
 				}
 				box(u, y + horizon, 0.17, 0.06, h, 0.083, steel);
-				box(u, y + horizon + h / 2, 0.27, opening + 0.23, 0.155, 0.62, wall);
-				box(u, y + horizon - h / 2, 0.16, opening + 0.18, 0.125, 0.37, wall);
+				box(u, y + horizon + h / 2, 0.27, opening + 0.23, 0.155, 0.62, frame);
+				box(u, y + horizon - h / 2, 0.16, opening + 0.18, 0.125, 0.37, frame);
 				for (const s of [-1, 1])
 					box(
 						u + s * (opening / 2 + 0.065),
@@ -265,10 +365,10 @@ function generic(b: District, a: Shape, custom?: Design) {
 						0.132,
 						h,
 						0.38,
-						wall,
+						frame,
 					);
 				const slat = custom?.slats || a.id % 5 === 1;
-				if (slat && j % 2 === 0 && front) {
+				if (slat && j % 2 === 0 && (front || (flank && f > 0))) {
 					for (let k = 0; k < 8; k++)
 						box(
 							u - opening * 0.45 + 0.111 * k,

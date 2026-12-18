@@ -1,3 +1,4 @@
+import { exterior } from "./cladding";
 import { lotShade, roadWidth } from "./frontage";
 import { paving } from "./pavement";
 import * as T from "three";
@@ -44,7 +45,7 @@ export function ribbon(pairs: number[][], repeat: number) {
 	g.computeVertexNormals();
 	return g;
 }
-export function footprints(scene: T.Scene) {
+export function footprints(scene: T.Scene, night: boolean) {
 	const groups = new Map<string, T.BufferGeometry[]>();
 	for (const a of buildings) {
 		const [x, z] = center(a);
@@ -55,6 +56,13 @@ export function footprints(scene: T.Scene) {
 		const h = Number(a.tags.height) || levels(a) * 3.15 + 0.46;
 		const g = new T.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false });
 		g.rotateX(-Math.PI / 2);
+		const palette = [
+			0xfff0d7, 0xdddfd9, 0xc0ad9d, 0xe6e1d6, 0xc0caca, 0xd3beaa, 0xd5dfe6,
+		];
+		const pigment = new T.Color(palette[(a.id * 31) % palette.length]);
+		const colors = new Float32Array(g.attributes.position.count * 3);
+		for (let i = 0; i < colors.length; i += 3) pigment.toArray(colors, i);
+		g.setAttribute("color", new T.BufferAttribute(colors, 3));
 		const uv = g.attributes.uv;
 		for (let i = 0; i < uv.count; i++)
 			uv.setXY(i, uv.getX(i) / 6, uv.getY(i) / 6);
@@ -63,11 +71,7 @@ export function footprints(scene: T.Scene) {
 		list.push(g);
 		groups.set(key, list);
 	}
-	const mat = new T.MeshStandardMaterial({
-		color: 0xe1dbce,
-		map: surfaces.concrete_wall_004_Diffuse,
-		roughness: 0.83,
-	});
+	const mat = exterior(night);
 	for (const list of groups.values()) {
 		const mesh = new T.Mesh(mergeGeometries(list), mat);
 		mesh.castShadow = mesh.receiveShadow = true;

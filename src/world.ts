@@ -1,3 +1,4 @@
+import { terraces } from "./terraces";
 import { detail } from "./lod";
 import { storm, ruins } from "./storm";
 import { street } from "./street";
@@ -12,10 +13,11 @@ import { navigation, obstacles } from "./navigation";
 
 export function world(scene: T.Scene, env: T.Texture, night: boolean) {
 	terrain(scene, night);
-	footprints(scene);
+	footprints(scene, night);
 	const facades = architecture(scene, night);
 	const zones = [
 		...kiosks(scene, night),
+		...terraces(scene, night),
 		...vegetation(scene, night),
 		...street(scene, night),
 	];

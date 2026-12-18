@@ -14,25 +14,35 @@ Estudados BRIEFING-V2, V3, V4, REAL-REFERENCES, OSM-SUMMARY, o mapa, as duas fot
 4. pair-promenade e pair-seafront mostram a faixa de coqueiros, pavimento, areia e espuma. Troquei os arbustos esféricos por tufos com folhas. Largura da areia segue a linha OSM, sem simular maré. Falta contraste de céu e água.
 5. Sol, HDRI, sombras, fiação, travessias e estacionamento comparados em pair-block, pair-avenue e pair-promenade. A segunda passagem melhorou a cor do céu e a vegetação. Faltam o skyline distante e a variedade de superfícies da foto.
 6. tests/walk.mjs em Chrome passou. D esbarrou na fileira estacionada, W deslizou ao longo dela. pair-walk mostra o enquadramento a 1,65 m. Grade de 0,5 m sobre plantas e obstáculos, volumes simplificados, sem interiores.
-7. A mesma base recebe tempestade, reflexos, incêndios e combate. tests/play.mjs passou no desktop e em 844×390 com troca, tiro, recarga, mira, cinco eliminações, avanço, morte e reinício. pair-hud e pair-touch revelaram radar esticado por CSS. Restringi o estilo ao canvas da cena. Revalidar na fase 8.
-8. Testes e otimização em andamento. Galeria [lado a lado](docs/compare/index.html). Chrome passou por desktop, 844 × 390 e bloqueio em retrato. O radar ficou circular nas duas capturas. No ensaio de vitória, a primeira execução parou em 18 eliminações enquanto outro navegador estava ativo. Não há diagnóstico conclusivo desse ensaio. Uma repetição isolada com instrumentação confirmou 24 eliminações, vitória e 3.250 pontos no recruta. O pacote Vite abriu os dois modos e disparou sem acessar a rede externa. O build avisa sobre o tamanho do JavaScript.
+7. A mesma base recebe tempestade, reflexos, incêndios e combate. tests/play.mjs passou no desktop e em 844×390 com troca, tiro, recarga, mira, cinco eliminações, avanço, morte e reinício. pair-hud e pair-touch revelaram radar esticado por CSS. Restringi o estilo ao canvas da cena. Revalidado na fase 8.
+8. Testes e otimização em andamento. Galeria local em `docs/compare/index.html`. Chrome passou por desktop, 844 × 390 e bloqueio em retrato. O radar ficou circular nas duas capturas. No ensaio de vitória, a primeira execução parou em 18 eliminações enquanto outro navegador estava ativo. Não há diagnóstico conclusivo desse ensaio. Uma repetição isolada com instrumentação confirmou 24 eliminações, vitória e 3.250 pontos no recruta. Nova execução isolada e muda venceu com 3.550 pontos após uma tentativa que perdeu o estado da partida na terceira onda. O pacote Vite abriu os dois modos e disparou sem acessar a rede externa. O build avisa sobre o tamanho do JavaScript.
+
+## Fase 8 · rodadas visuais
+
+1. **Fachadas e quadra · pior**. As vistas locais `docs/compare/pair-block.jpg`, `pair-odilon.jpg`, `pair-bakery.jpg`, `pair-hero.jpg`, `pair-boardwalk.jpg` e `pair-shops.jpg` mostram os recuos com terraços, marquise da padaria, variação de esquadrias e guarda-corpos, venezianas, caixas d’água e equipamentos no topo. Na tempestade há fissuras, escorrimento, mofo e a tenda de socorro. A primeira cobertura ocultou a placa da padaria e foi deslocada. A malha das janelas ainda se repete, os recuos permanecem mais vazios e a sujeira tem pouca leitura de longe. As fotos de rua seguem ausentes.
+
+## Revisão da orla
+
+- A planta original contém a ciclovia bidirecional 241937190. A faixa visível foi ajustada em média 0,79 m para evitar as vagas. Odilon recebeu três faixas de trânsito e a ciclofaixa à direita. O jogo usa o mesmo traçado, com destroços e reflexos adicionais na esquina da padaria.
+- As vistas locais sabores, jardim e hit revelaram placas encobertas pelas quadras vizinhas. Reorientei as entradas estimadas para Buarque, Maria Elizabeth e Belli e recapturei as três. Há leitura dos nomes, mas a semelhança das fachadas continua sem comprovação fotográfica. Gilvan permanece sem endereço.
+- O teste de entrada passou com tecla remapeada, persistência após recarga, pausa e dois toques simultâneos para andar e olhar. Os testes locais agora usam um lançador comum de Chrome com áudio mudo. As capturas e os resultados brutos são exclusivos da pasta local ignorada.
 
 ## Leitura das referências
-A classificação compara o quadro completo. Os pares JPEG ficam em docs/compare no ambiente local e podem ser regenerados com npm run shot. A galeria versionada combina os originais fornecidos e as capturas sem duplicar referências no pacote.
+A classificação compara o quadro completo. Os pares JPEG ficam em docs/compare no ambiente local e podem ser regenerados com npm run shot. A galeria local combina os originais fornecidos e as capturas sem duplicar referências no pacote.
 
 | Referência | Comparação | Evidência |
 |---|---|---|
-| Mapa | Igual no traçado principal, pior nos pontos comerciais | plan e grid. Os cinco cruzamentos têm a mesma ordem. A geometria segue os nós OSM. POIs sem localização precisa permanecem incertos. |
-| Commons Tambaú / Cabo Branco | Pior | block, promenade, avenue, walk, stop, bakery e tororo. As cores da ciclovia e do calçadão, o estacionamento e os coqueiros aproximam a leitura. Ainda há vazios nas quadras, poucos tipos de carro, telhados simples e fachadas repetidas. |
+| Mapa | Igual no traçado principal, pior nos pontos comerciais | plan, grid e odilon. Os cinco cruzamentos têm a mesma ordem. A geometria segue os nós OSM. POIs sem localização precisa permanecem incertos. |
+| Commons Tambaú / Cabo Branco | Pior | block, promenade, avenue, walk, stop, bakery, tororo e tropical. As cores da ciclovia e do calçadão, o estacionamento e os coqueiros aproximam a leitura. Ainda há vazios nas quadras, poucos tipos de carro, telhados simples e fachadas repetidas. |
 | Commons João Pessoa | Pior | seafront. A praia segue a linha real, mas as cristas têm ritmo regular demais. O horizonte é simplificado. |
 | Nano 01 | Pior | hero. O enquadramento do fuzil, contraste quente/frio, reflexos, fumaça e chuva se aproximam. Fachadas e iluminação indireta mais simples. A praia não foi comprimida. |
-| Nano 02 | Pior | boardwalk. Onda no piso e letreiro legíveis. Menos desgaste, mesas e luz de poste que na arte. |
+| Nano 02 | Pior | boardwalk. Onda no piso e letreiro legíveis. A revisão acrescentou mesas e cadeiras tombadas. Desgaste e iluminação ainda inferiores. |
 | Nano 03 | Pior | trio. Silhuetas com largura, altura, roupa e animação diferentes. O mesmo rosto e a base esquelética ainda se repetem. |
 | Nano 04 | Pior | hud e pistol. VXR-30 com janela holográfica e mãos animadas. Secundária P226. A folha também exibe uma espingarda. |
 | Nano 05 | Pior | props e stop. Barreiras, abrigo, fiação, entulho, pneus e sacos presentes. Faltam variedade de veículos e detalhes de ferrugem. |
 | Nano 06 | Pior | coast. O farol é um ponto distante a sudeste. A falésia monumental do conceito não cabe nessa posição. Ondas e espuma menos detalhadas. |
 | Nano 07 | Igual em informações básicas, pior em acabamento | hud, touch e interval. Há radar, bússola, vida segmentada, contagem, pontuação, troca e recarga. Composição e proporções diferem da prancha. |
-| Nano 08 | Pior | face. Estampa procedural e pescoço inclinado. Pele, cabelo, expressão e umidade não chegam à referência. |
+| Nano 08 | Pior | face. Estampa procedural, pescoço inclinado e mechas presas ao rig. Pele, cabelo, expressão e umidade não chegam à referência. |
 | Black Rain 358 | Pior | black-rain-358. Fogo e arma convincentes à distância, névoa e iluminação de fachadas mais simples. |
 | Black Rain 382 | Pior | black-rain-382. Intervalo e silhuetas funcionam, rua mais aberta e menos luz rebatida. |
 | Black Rain nextwave | Pior | black-rain-nextwave. Contagem real e HUD legível, menos profundidade no cenário. |
@@ -42,13 +52,13 @@ As câmeras face e trio usam o elenco do jogo posicionado para inspeção. As fo
 
 ## Desempenho medido
 
-[Dados brutos de 12 execuções](docs/compare/performance.json) no Chrome com aceleração AMD Radeon Renoir, ANGLE e WebGL 2. Cada amostra conta quadros efetivamente renderizados em cerca de 3,6 segundos após o carregamento, câmera parada no início da exploração ou da primeira onda. Limites de 60 no desktop e 30 em toque. O tamanho da janela do desktop é 1920 × 1080. As células mostram fps e resolução interna.
+Dados locais de 12 execuções em `docs/compare/performance.json` no Chrome com aceleração AMD Radeon Renoir, ANGLE e WebGL 2. Cada amostra conta quadros efetivamente renderizados em cerca de 3,6 segundos após o carregamento, câmera parada no início da exploração ou da primeira onda. Limites de 60 no desktop e 30 em toque. O tamanho da janela do desktop é 1920 × 1080. As células mostram fps e resolução interna.
 
 | Modo e janela | Baixa | Média | Alta |
 |---|---:|---:|---:|
-| Normal · desktop | 60 (940 × 529) | 59,7 (1376 × 774) | 59,9 (1920 × 1080) |
+| Normal · desktop | 60 (940 × 529) | 59,9 (1376 × 774) | 60,2 (1920 × 1080) |
 | Normal · emulação 844 × 390 | 30 (844 × 390) | 30 (844 × 390) | 30 (844 × 390) |
-| Combate · desktop | 60 (940 × 529) | 59,7 (1376 × 774) | 57,4 (1920 × 1080) |
+| Combate · desktop | 60 (940 × 529) | 60 (1376 × 774) | 60,1 (1920 × 1080) |
 | Combate · emulação 844 × 390 | 30 (844 × 390) | 30 (844 × 390) | 30 (844 × 390) |
 
-A emulação usa a GPU do computador. Não foi medido um telefone físico. A amostra curta não garante 60 fps sustentados durante giros, exploração de outras quadras ou na última onda. As capturas de cada preset estão na galeria.
+Medição anterior à revisão das fachadas. O HDR compacto registrou 59,9 e 60,1 fps em dois ensaios do combate em alta. A emulação usa a GPU do computador. Não foi medido um telefone físico. A amostra curta não garante 60 fps sustentados durante giros, exploração de outras quadras ou na última onda. As capturas de cada preset estão na galeria.
