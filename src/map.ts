@@ -34,6 +34,18 @@ function sample(line: Point[], z: number) {
 }
 export const east = (z: number) => sample(axis, z);
 export const coast = (z: number) => sample(shoreline, z);
+// A ciclovia bidirecional e o passeio longitudinal cruzam as travessias
+// nos mesmos nós do levantamento. O eixo da pista fica intacto.
+const cycle = roads
+	.find((a) => a.id === 241937190)
+	?.points.slice()
+	.reverse();
+export const bikeOffset = (z: number) => {
+	const measured = cycle?.length ? sample(cycle, z) - east(z) : 6.75;
+	return Math.max(6.34, Math.min(7.16, measured));
+};
+export const bikeHalfWidth = (z: number) =>
+	Math.min(1.45, bikeOffset(z) - 5.26, 8.24 - bikeOffset(z));
 export const heading = (z: number) =>
 	Math.atan((east(z + 1) - east(z - 1)) / 2);
 export const streets = junctions.map((j) => [j.p[1], j.name] as const);

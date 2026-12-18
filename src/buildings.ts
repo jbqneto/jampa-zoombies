@@ -1,4 +1,4 @@
-import { windowPane } from "./frontage";
+import { stormPane, windowPane } from "./frontage";
 import * as T from "three";
 import { District, ink, wood, steel } from "./architecture";
 import {
@@ -156,7 +156,7 @@ function generic(b: District, a: Shape, custom?: Design) {
 			if (style === "glass")
 				b.place(
 					panel,
-					h > 1 ? windowPane : glass,
+					h > 1 ? (b.night ? stormPane : windowPane) : glass,
 					px,
 					y,
 					pz,

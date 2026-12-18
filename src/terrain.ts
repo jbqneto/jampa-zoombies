@@ -1,9 +1,11 @@
-import { lotShade } from "./frontage";
+import { lotShade, roadWidth } from "./frontage";
 import { paving } from "./pavement";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import {
 	roads,
+	bikeOffset,
+	bikeHalfWidth,
 	east,
 	coast,
 	elevation,
@@ -127,7 +129,10 @@ export function terrain(scene: T.Scene, night = false) {
 	};
 	const bike = new T.MeshStandardMaterial({
 		map: surfaces.concrete_wall_004_Diffuse,
-		color: 0xbb4436,
+		color: 0xb85044,
+		normalMap: surfaces.worn_asphalt_nor_gl,
+		normalScale: new T.Vector2(0.29, 0.29),
+		roughnessMap: surfaces.worn_asphalt_Rough,
 	});
 	const lines = new T.MeshStandardMaterial({ color: 0xf2e5cf });
 	function put(g: T.BufferGeometry, m: T.Material) {
@@ -135,6 +140,26 @@ export function terrain(scene: T.Scene, night = false) {
 		mesh.receiveShadow = true;
 		scene.add(mesh);
 	}
+	// Ainda sem levantamento de acessibilidade. A faixa de piso contrastante
+	// marca a linha de circulação levantada, sem atestar piso tátil no local.
+	const promenade = roads.filter(
+		(a) =>
+			a.tags.highway === "footway" &&
+			a.tags.surface === "paving_stones" &&
+			a.points.every(([x, z]) => x - east(z) > 8.45 && x - east(z) < 15),
+	);
+	if (promenade.length) {
+		const border = new T.MeshStandardMaterial({
+			map: surfaces.concrete_wall_004_Diffuse,
+			color: 0xb79866,
+		});
+		put(mergeGeometries(promenade.map((a) => route(a, 0.34, 0.063))), border);
+	}
+	const service = new T.MeshStandardMaterial({
+		map: walk.map,
+		color: 0x999891,
+		roughness: 0.84,
+	});
 	const segments: T.BufferGeometry[] = [];
 	for (const a of roads) {
 		if (
@@ -150,18 +175,9 @@ export function terrain(scene: T.Scene, night = false) {
 		)
 			continue;
 		if (a.tags.name === "Avenida Cabo Branco") continue;
-		segments.push(
-			route(
-				a,
-				Number.parseFloat(a.tags.width) ||
-					(a.tags.highway === "primary"
-						? 10
-						: a.tags.highway === "service"
-							? 4
-							: 7.5),
-				-0.006 - (a.id % 9) * 0.0005,
-			),
-		);
+		const road = route(a, roadWidth(a), -0.006 - (a.id % 9) * 0.0005);
+		if (a.tags.surface === "paving_stones") put(road, service);
+		else segments.push(road);
 	}
 	put(mergeGeometries(segments), asphalt);
 	for (let start = -460; start < 530; start += 90) {
@@ -176,8 +192,24 @@ export function terrain(scene: T.Scene, night = false) {
 		strip(-650, night ? -5 : 5, -0.02, cement, 4);
 		if (!night) strip(-5, 5, 0, asphalt);
 		strip(5, 16, 0.059, walk, 6);
-		strip(5.31, 8.2, 0.069, bike);
-		for (const x of [5.4, 8.02, -4.88, 2.38])
+		function cycleStrip(a: number, b: number, y: number, m: T.Material) {
+			put(
+				ribbon(
+					Array.from({ length: 91 }, (_, i) => {
+						const z = start + i,
+							x = east(z) + bikeOffset(z),
+							h = bikeHalfWidth(z);
+						return [x + a * h, y, z, x + b * h, y, z];
+					}),
+					4,
+				),
+				m,
+			);
+		}
+		cycleStrip(-1, 1, 0.069, bike);
+		cycleStrip(-0.94, -0.87, 0.074, lines);
+		cycleStrip(0.87, 0.94, 0.074, lines);
+		for (const x of [-4.88, 2.38])
 			strip(x, x + 0.089, x > 5 ? 0.074 : 0.009, lines);
 		for (const [a, b] of [
 			[0, 0.1],

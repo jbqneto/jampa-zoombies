@@ -1,6 +1,13 @@
 import * as T from "three";
 import { District, amber, steel, ink } from "./architecture";
-import { east, heading, nearCrossing, streets, points } from "./map";
+import {
+	bikeOffset,
+	east,
+	heading,
+	nearCrossing,
+	streets,
+	points,
+} from "./map";
 import { wreck } from "./wreck";
 import { glow, lightCone } from "./effects";
 
@@ -55,7 +62,16 @@ export function street(scene: T.Scene, night: boolean) {
 				b.box(u - 5.09, 0.043, t, 0.217, 0.132, 3.16, 0xc3bfb7, a);
 			if (!nearCrossing(z + i, 4) && i % 2)
 				b.box(u - 1.21, 0.006, t, 0.113, 0.009, 2.61, white, a);
-			b.box(u + 6.78, 0.075, t, 0.074, 0.006, 1.22, 0xffcb54, a);
+			b.box(
+				u + bikeOffset(z + i) * Math.cos(heading(z)),
+				0.075,
+				t,
+				0.074,
+				0.006,
+				1.22,
+				0xffcb54,
+				a,
+			);
 			if (i === 0) {
 				b.box(4.79, 0.009, 0, 0.33, 0.013, 0.87, ink);
 				for (let j = -5; j <= 5; j++)
@@ -175,14 +191,14 @@ export function street(scene: T.Scene, night: boolean) {
 			);
 	}
 	// Estacionamento ilustrativo nos vazios em torno de Buarque.
-	for (const z of [-32, -22, -12, 10, 20, 30]) {
+	for (const z of [-42, -22, -12, 9, 33, 43]) {
 		const b = section(z, -9.6);
 		for (let j = -2; j < 2; j++)
 			b.box(0, 0.001, j * 2.52, 5.25, 0.012, 0.084, white);
-		if (z === 20 || z === -22) {
+		if (z === 33 || z === -22) {
 			const car = section(z - 1.28, -9.6);
 			car.rotation.y += Math.PI / 2;
-			wreck(car, 0, 0, false, z === 20 ? 0x374852 : 0x9c9b8a);
+			wreck(car, 0, 0, false, z === 33 ? 0x374852 : 0x9c9b8a);
 		}
 		for (let i = 0; i < 2; i++) {
 			b.prop("planter_box_01", -2.87, -3.7 + i * 5, 1.87, Math.PI * 0.5);
