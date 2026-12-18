@@ -35,3 +35,5 @@ Ambiente diurno [Kloofendal 38d Partly Cloudy Pure Sky](https://polyhaven.com/a/
 [Covered Car](https://polyhaven.com/a/covered_car), [Fern 02](https://polyhaven.com/a/fern_02) e [Planter Box 01](https://polyhaven.com/a/planter_box_01), Poly Haven CC0. Convertidos de glTF 1K para GLB com Meshopt e WebP 512 px. A direção angular da luz do farol e os créditos de pesquisa estão em [GEO-APPROXIMATIONS](docs/GEO-APPROXIMATIONS.md).
 
 [meshoptimizer](https://github.com/zeux/meshoptimizer), MIT, também usado na inicialização para recalcular índices dos modelos distantes. O material e os vértices vêm dos GLBs creditados acima.
+
+Os cabelos em src/hair.ts, as estampas e os ajustes de volume são procedurais e usam o esqueleto do Male City Zombie já creditado. Espuma, areia molhada e reflexos são calculados em shaders. Não foram extraídos personagens, sons ou materiais de Black Rain.

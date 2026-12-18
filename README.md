@@ -33,6 +33,7 @@ Com o servidor local ativo, Chrome, Playwright e FFmpeg instalados, execute um c
 
 | Comando | Cobertura |
 |---|---|
+| `node tests/map.mjs` | Compara os nós projetados de todas as plantas e vias ao bruto, confere os cruzamentos e a escala |
 | `npm test` | Combate no Chrome, desktop e toque emulado |
 | `node tests/walk.mjs` | Deslocamento e colisão de dia |
 | `npm run shot` | Planta, câmeras diurnas e noturnas, testes de partida e comparações em docs/compare |

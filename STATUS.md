@@ -40,3 +40,15 @@ A classificação compara o quadro completo. Os pares JPEG ficam em docs/compare
 
 As câmeras face e trio usam o elenco do jogo posicionado para inspeção. As fotos Commons não mostram o salão nem servem para identificar vãos e materiais de cada estabelecimento. A avaliação não prova que um morador reconheceria o trecho. A meta visual segue aberta.
 
+## Desempenho medido
+
+[Dados brutos de 12 execuções](docs/compare/performance.json) no Chrome com aceleração AMD Radeon Renoir, ANGLE e WebGL 2. Cada amostra conta quadros efetivamente renderizados em cerca de 3,6 segundos após o carregamento, câmera parada no início da exploração ou da primeira onda. Limites de 60 no desktop e 30 em toque. O tamanho da janela do desktop é 1920 × 1080. As células mostram fps e resolução interna.
+
+| Modo e janela | Baixa | Média | Alta |
+|---|---:|---:|---:|
+| Normal · desktop | 60 (940 × 529) | 59,7 (1376 × 774) | 59,9 (1920 × 1080) |
+| Normal · emulação 844 × 390 | 30 (844 × 390) | 30 (844 × 390) | 30 (844 × 390) |
+| Combate · desktop | 60 (940 × 529) | 59,7 (1376 × 774) | 57,4 (1920 × 1080) |
+| Combate · emulação 844 × 390 | 30 (844 × 390) | 30 (844 × 390) | 30 (844 × 390) |
+
+A emulação usa a GPU do computador. Não foi medido um telefone físico. A amostra curta não garante 60 fps sustentados durante giros, exploração de outras quadras ou na última onda. As capturas de cada preset estão na galeria.
