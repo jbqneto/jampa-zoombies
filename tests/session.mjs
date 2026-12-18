@@ -1,15 +1,4 @@
-import { chromium } from "playwright";
-export const launch = () =>
-	chromium.launch({
-		channel: "chrome",
-		headless: !process.env.DISPLAY,
-		args: [
-			"--enable-unsafe-swiftshader",
-			"--ignore-gpu-blocklist",
-			"--window-position=2200,1400",
-			"--disable-backgrounding-occluded-windows",
-		],
-	});
+export { launch } from "../scripts/browser.mjs";
 export async function open(browser, mobile, mode = "night", width = 1280) {
 	const p = await browser.newPage({
 		viewport: mobile

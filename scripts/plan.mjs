@@ -1,7 +1,7 @@
-import { chromium } from "playwright";
+import { launch } from "./browser.mjs";
 import { readFile } from "node:fs/promises";
 const data = JSON.parse(await readFile("data/processed/cabo.json"));
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await launch(true);
 const p = await browser.newPage({ viewport: { width: 576, height: 1280 } });
 await p.setContent(
 	'<canvas width="576" height="1280" style="position:fixed;inset:0"></canvas>',

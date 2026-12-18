@@ -1,15 +1,6 @@
-import { chromium } from "playwright";
+import { launch } from "../scripts/browser.mjs";
 import { pair } from "../scripts/pair.mjs";
-const browser = await chromium.launch({
-	channel: "chrome",
-	headless: !process.env.DISPLAY,
-	args: [
-		"--enable-unsafe-swiftshader",
-		"--ignore-gpu-blocklist",
-		"--window-position=2200,1400",
-		"--disable-backgrounding-occluded-windows",
-	],
-});
+const browser = await launch();
 const top = "references/ref-map-cabo-branco.jpg";
 const photo = "references/commons/commons-orla-tambau-cabo-branco.jpg";
 const rain = "references/ref-black-rain-358.jpg";

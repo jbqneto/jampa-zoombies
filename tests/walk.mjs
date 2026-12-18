@@ -1,16 +1,7 @@
-import { chromium } from "playwright";
+import { launch } from "../scripts/browser.mjs";
 import assert from "node:assert/strict";
 import { pair } from "../scripts/pair.mjs";
-const browser = await chromium.launch({
-	channel: "chrome",
-	headless: !process.env.DISPLAY,
-	args: [
-		"--enable-unsafe-swiftshader",
-		"--ignore-gpu-blocklist",
-		"--window-position=2200,1400",
-		"--disable-backgrounding-occluded-windows",
-	],
-});
+const browser = await launch();
 try {
 	const p = await browser.newPage();
 	const state = () => p.evaluate(() => window.snapshot());
