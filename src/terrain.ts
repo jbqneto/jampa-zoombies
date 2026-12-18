@@ -105,6 +105,26 @@ export function terrain(scene: T.Scene, night = false) {
 		normalMap: surfaces.coast_sand_01_nor_gl,
 		roughness: 1,
 	});
+	sand.onBeforeCompile = (shader) => {
+		shader.vertexShader = `varying float damp;\n${shader.vertexShader.replace(
+			"#include <begin_vertex>",
+			`#include <begin_vertex>
+ damp=1.-smoothstep(-3.11,-2.61,position.y);`,
+		)}`;
+		shader.fragmentShader = `varying float damp;\n${shader.fragmentShader
+			.replace(
+				"#include <color_fragment>",
+				`#include <color_fragment>
+ vec3 detail=texture2D(map,vMapUv*vec2(.31,.18)).rgb;
+ diffuseColor.rgb*=(.66+.89*detail)*(1.-.69*damp);
+ `,
+			)
+			.replace(
+				"#include <roughnessmap_fragment>",
+				`#include <roughnessmap_fragment>
+ roughnessFactor=mix(roughnessFactor,.23,damp);`,
+			)}`;
+	};
 	const bike = new T.MeshStandardMaterial({
 		map: surfaces.concrete_wall_004_Diffuse,
 		color: 0xbb4436,
