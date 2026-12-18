@@ -92,7 +92,10 @@ export function pipeline(renderer:T.WebGLRenderer,scene:T.Scene){
  target.setSize(w,h);bright.setSize(Math.ceil(w/4),Math.ceil(h/4));px.set(1/w,1/h)
  const scale=[.32,.37,.38][quality]
  reflection.setSize(Math.round(w*scale),Math.round(h*scale))
- if(count++%2===0||Math.abs(mirror.rotation.y-camera.rotation.y)>.05||Math.abs(mirror.rotation.x+camera.rotation.x)>.05){
+ // Reflexos atualizam a cada três quadros quando a câmera está parada.
+ const turn=Math.abs(mirror.rotation.y-camera.rotation.y)+Math.abs(mirror.rotation.x+camera.rotation.x)
+ const step=Math.hypot(mirror.position.x-camera.position.x,mirror.position.z-camera.position.z,mirror.position.y+camera.position.y)
+ if(count++%3===0||step>.09||turn>.02||mirror.fov!==camera.fov){
  mirror.copy(camera);mirror.position.y*=-1;mirror.rotation.x*=-1
  mirror.updateMatrixWorld()
  matrix.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse)

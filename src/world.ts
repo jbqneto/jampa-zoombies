@@ -18,10 +18,14 @@ export function world(scene:T.Scene,env:T.Texture,night:boolean){
  if(damage)zones.push(...damage.zones)
  const sun=damage?storm(scene,env,damage.fires):daylight(scene,env)
  const chunks=facades.map(b=>({b,bounds:new T.Box3().setFromObject(b)}))
+ // Na tempestade a névoa já cobre o relevo a 140 m. Evita processar
+ // centenas de milhares de vértices das quadras fora desse horizonte.
+ const distant=night?scene.children.filter((m):m is T.Mesh=>m instanceof T.Mesh&&m.castShadow).map(m=>({m,bounds:new T.Box3().setFromObject(m)})):[]
  const nav=navigation(obstacles([...facades,...zones]))
  return {nav,update:(pos:T.Vector3,q:number,flat=false)=>{
  sun(pos,q)
  const range=flat?Infinity:night?[46,60,74][q]:[90,145,225][q]
+ for(const {m,bounds} of distant)m.visible=bounds.distanceToPoint(pos)<126
  for(const b of zones)b.visible=Math.abs(b.center-pos.z)<range
  for(const {b,bounds} of chunks)b.visible=bounds.distanceToPoint(pos)<range+(night?0:42)
  }}

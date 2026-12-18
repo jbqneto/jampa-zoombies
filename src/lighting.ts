@@ -23,7 +23,7 @@ export function daylight(scene:T.Scene,env:T.Texture){
  scene.environmentIntensity=.69
  scene.add(new T.HemisphereLight(0xb5dbff,0xd3c2a3,0.78))
  scene.fog=new T.FogExp2(0x91abc5,.0029)
- const sun=new T.DirectionalLight(0xffebce,3.55)
+ const sun=new T.DirectionalLight(0xffe6c6,3.68)
  sun.castShadow=true
  Object.assign(sun.shadow.camera,{left:-52,right:52,top:52,bottom:-52,near:1,far:300})
  sun.shadow.mapSize.setScalar(2048);sun.shadow.normalBias=.038;sun.shadow.bias=-.00015;sun.shadow.autoUpdate=false
@@ -33,7 +33,7 @@ export function daylight(scene:T.Scene,env:T.Texture){
  if(sun.target.position.distanceTo(pos)>9||sun.shadow.mapSize.x!==size||!sun.shadow.map){
  if(sun.shadow.mapSize.x!==size){sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.setScalar(size)}
  sun.target.position.copy(pos);sun.target.position.y=0
- sun.position.copy(sun.target.position).add(new T.Vector3(-76,69,54))
+ sun.position.copy(sun.target.position).add(new T.Vector3(-79,63,36))
  sun.shadow.needsUpdate=true
  }
  }

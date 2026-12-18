@@ -55,7 +55,12 @@ export function storm(scene:T.Scene,env:T.Texture,fires:T.Vector3[]){
  vec3 d=normalize(dir);vec2 uv=vec2(atan(d.z,d.x)*.15915+.5,asin(d.y)*.31831+.5);
  float l=texture2D(clouds,uv).r;
  float light=exp(-length(d-vec3(-.17,.19,-.98))*6.);
- vec3 sky=vec3(.049,.088,.109)*(min(2.2,l*.16)+.07+light*3.1);
+ vec3 sky=vec3(.048,.078,.099)*(min(2.38,l*.16)+.12+light*2.7);
+ float flash=max(0.,1.-mod(time+2.,11.)*3.);
+ if(d.z>.3&&d.x>.1&&d.y>.0&&d.y<.53&&flash>.01){
+ float channel=d.x-.58+.18*d.y+.017*sin(35.*d.y)+.007*cos(105.*d.y)+.003*sin(270.*d.y);
+ sky+=vec3(.54,.77,1.)*flash*(exp(-abs(channel)*880.)+exp(-abs(channel)*14.)*.51)*(1.-smoothstep(.21,.5,d.y));
+ }
  gl_FragColor=vec4(landscape(sky,d,1.,.23+1.68*pow(max(0.,cos(time*.6283)),29.)),1.);
  }`}))
  sky.renderOrder=10;scene.add(sky)
@@ -79,7 +84,7 @@ export function storm(scene:T.Scene,env:T.Texture,fires:T.Vector3[]){
  flames.forEach((f,i)=>{
  f.position.copy(fires[i]);f.intensity=46+9*Math.sin(t*21+i)+7*Math.cos(t*33)
  })
- if(t>=next){cue('thunder');next=t+11+Math.random()*9}
+ if(t>=next){cue('thunder');next=t+11}
  hemi.intensity=.35+(next-t<.32?1.09*Math.abs(Math.sin(t*34)):0)
  }
 }

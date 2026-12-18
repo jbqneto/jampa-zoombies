@@ -12,7 +12,7 @@ const cameras={
  boardwalk:['references/nano-banana/02-promenade-kiosks.jpg',-1,1.7,23,-.04,-.035],
  grid:[top,-16,1.66,0,0,0,true],
  block:[photo,-36,16,-32,2.71,-.32],
- bakery:[photo,-32,1.74,-92,-1.81,.068],
+ bakery:[photo,-40,1.74,-88,-1.37,.068],
  tororo:[photo,-6,1.73,2,2.03,.095], 
  avenue:[photo,-23,1.7,-48,2.86,.025],
  promenade:[photo,-3,1.72,-12,.14,.035],

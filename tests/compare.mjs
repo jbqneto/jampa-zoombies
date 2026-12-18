@@ -6,5 +6,5 @@ import {existsSync} from 'node:fs'
 // Fotogramas adicionais do vídeo permanecem fora deste repositório.
 for(const [id,view] of [[334,'hero'],[340,'hud'],[346,'trio'],[352,'pistol'],[358,'props'],[364,'hero'],[370,'hud'],[376,'interval'],[382,'interval']]){
  const ref=`../zombies/reference/frames/${id}.jpg`
- if(existsSync(ref))pair('frame-'+id,ref,'docs/compare/ours-'+view+'.jpg',470)
+ if(existsSync(ref))pair(`frame-${id}`,ref,`docs/compare/ours-${view}.jpg`,470)
 }
