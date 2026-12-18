@@ -36,7 +36,7 @@ async function start(){
  document.body.classList.add('review')
  Object.assign(window,{lookAt:(x:number,y:number,z:number,a:number,v:number,overhead=false)=>{
  camera.position.set(x,y,z);yaw=a;pitch=v;flat=overhead
- scene.fog=flat?null:new T.FogExp2(0xc9dcec,.0037)
+ scene.fog=flat?null:new T.FogExp2(0x91abc5,.0029)
  }})
  }
  function frame(now:number){

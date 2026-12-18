@@ -1,3 +1,4 @@
+import {street} from './street'
 import {ocean} from './ocean'
 import {vegetation} from './vegetation'
 import {kiosks} from './kiosks'
@@ -10,6 +11,7 @@ export function world(scene:T.Scene,env:T.Texture){
  architecture(scene,false)
  kiosks(scene,false)
  ocean(scene,false);vegetation(scene,false)
+ street(scene,false)
  const sun=daylight(scene,env)
  return {update:(pos:T.Vector3,q:number)=>sun(pos,q)}
 }

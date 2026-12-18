@@ -1,9 +1,27 @@
 import * as T from 'three'
 export function daylight(scene:T.Scene,env:T.Texture){
- scene.background=scene.environment=env
- scene.backgroundIntensity=.45;scene.environmentIntensity=.53
- scene.fog=new T.FogExp2(0xc9dcec,.0037)
- const sun=new T.DirectionalLight(0xffdfae,2.38)
+ scene.environment=env
+ const sky=new T.Mesh(new T.SphereGeometry(1100,40,18),new T.ShaderMaterial({
+ side:T.BackSide,depthWrite:false,uniforms:{sky:{value:env}},
+ vertexShader:`varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}`,
+ fragmentShader:`varying vec3 dir; uniform sampler2D sky;
+ void main(){
+ vec3 n=normalize(dir);
+ vec2 uv=vec2(atan(n.z,n.x)*.159155+.5,asin(n.y)*.31831+.5);
+ vec3 c=texture2D(sky,uv).rgb;
+ float clouds=smoothstep(.33,1.25,c.r);
+ c=mix(c*vec3(.49,.85,1.5),c*1.27,clouds);
+ c=mix(vec3(.47,.67,.91),c,smoothstep(-.06,.22,n.y));
+ gl_FragColor=vec4(c,1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }`
+ }))
+ sky.frustumCulled=false;scene.add(sky)
+ scene.environmentIntensity=.69
+ scene.add(new T.HemisphereLight(0xb5dbff,0xd3c2a3,0.78))
+ scene.fog=new T.FogExp2(0x91abc5,.0029)
+ const sun=new T.DirectionalLight(0xffebce,3.55)
  sun.castShadow=true
  Object.assign(sun.shadow.camera,{left:-52,right:52,top:52,bottom:-52,near:1,far:300})
  sun.shadow.mapSize.setScalar(2048);sun.shadow.normalBias=.038;sun.shadow.bias=-.00015;sun.shadow.autoUpdate=false
@@ -13,7 +31,7 @@ export function daylight(scene:T.Scene,env:T.Texture){
  if(sun.target.position.distanceTo(pos)>9||sun.shadow.mapSize.x!==size||!sun.shadow.map){
  if(sun.shadow.mapSize.x!==size){sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.setScalar(size)}
  sun.target.position.copy(pos);sun.target.position.y=0
- sun.position.copy(sun.target.position).add(new T.Vector3(-76,84,54))
+ sun.position.copy(sun.target.position).add(new T.Vector3(-76,69,54))
  sun.shadow.needsUpdate=true
  }
  }

@@ -34,7 +34,7 @@ export function vegetation(scene:T.Scene,night:boolean){
  if(u-east(z)<16)continue
  const v=z+Math.cos(j*2.44)*2.6
  const scale=.38+Math.abs(Math.cos(j+z))*.66
- for(let i=0;i<3;i++)b.place(bush,green,u,elevation(u,v)-.04,v,scale,.86*scale,scale,[0x47612a,0x758132,0x506838,0x354421][j%4],j+i*1.04)
+ for(let i=0;i<3;i++)b.place(bush,green,u,elevation(u,v)-.04,v,scale,.86*scale,scale,[0x83a34a,0xabc555,0x9cad50,0x678e39][j%4],j+i*1.04)
  }
  }
  for(const {tags,p:[x,z]} of points)if(tags.natural==='tree'&&Math.abs(z)<420)plant(x,z,Number(tags.height)||7.8)

@@ -16,11 +16,11 @@ function shell(b:District,x:number,z:number,profile:number[][],color:number,glas
  geo.setAttribute('position',new T.Float32BufferAttribute(v,3))
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  geo.setIndex(index);geo.computeVertexNormals()
- const mat=new T.MeshStandardMaterial({color,map:glass?null:b.rust.map,metalness:glass?.65:.42,roughness:glass?.19:.61,side:T.DoubleSide})
- b.add(new T.Mesh(geo,mat))
+ const mat=new T.MeshStandardMaterial({color,map:glass||!b.night?null:b.rust.map,metalness:glass?.65:.42,roughness:glass?.19:b.night?.61:.26,side:T.DoubleSide})
+ const part=new T.Mesh(geo,mat);part.castShadow=true;b.add(part)
 }
-export function wreck(b:District,x:number,z:number,van=false){
- const box=b.box.bind(b),body=van?0x65746b:0x867679
+export function wreck(b:District,x:number,z:number,van=false,paint=0x867679){
+ const box=b.box.bind(b),body=van?0x65746b:paint
  shell(b,x,z,[[-2.42,.84,.42,.71],[-2.21,.98,.46,.91],[-1.42,1.015,.4,1.01],[.86,1.01,.44,1.04],[1.68,1.02,.37,.98],[2.22,.96,.41,.92],[2.36,.91,.44,.78]],body)
  const roof=van?2.36:1.55
  shell(b,x,z,[[-1.51,.94,.71,1.01],[-.66,.86,.87,roof],[van?2.15:.81,.87,.91,roof],[van?2.34:1.52,.94,.79,1.01]],0x131a21,true)
@@ -54,7 +54,7 @@ export function wreck(b:District,x:number,z:number,van=false){
  box(x,.421,z+s*2.512,.47,.13,.024,0xddddce)
  for(const j of [-1,1])for(const offset of [.645,.866]){
  b.rod(x+j*offset,.694,z+s*2.445,.222,.12,steel,0,pi/2)
- b.rod(x+j*offset,.694,z+s*2.51,.183,.022,van&&j<0&&s<0?amber:ink,0,pi/2)
+ b.rod(x+j*offset,.694,z+s*2.51,.183,.022,van&&j<0&&s<0?amber:s>0?0xa32012:0xdbdbca,0,pi/2)
  }
  }
  if(van){
@@ -72,7 +72,7 @@ export function wreck(b:District,x:number,z:number,van=false){
  box(x-.46,roof+.19,z-.28,.38,.16,.45,new T.Color(1.3,.014,.017))
  glow(b,x-.73,.7,z-2.6,1.38,new T.Color(.75,.49,.21))
  }
- if(!van){
+ if(!van&&b.night){
  for(let i=0;i<18;i++){
  const offset=Math.sin(i*31.1)*.86
  box(x+offset,.997+.056*Math.sin(i),z-1.86+Math.cos(i)*.27,.12,.19,.29,0x5c514e,i,.46,i*.18,'rust')
