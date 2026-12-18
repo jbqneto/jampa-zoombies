@@ -159,6 +159,7 @@ export function combat(
 			flash: 0,
 		});
 		el("result").hidden = true;
+		drop(east(9.68) - 6.65, 9.68, true);
 		next();
 	}
 	reset();
@@ -416,7 +417,7 @@ export function combat(
 						for (let i = 0; i < 3; i++)
 							spawn(pos.x + (i - 1) * 1.51, pos.z - 4.1, i);
 					} else if (pose === "face") spawn(pos.x, pos.z - 1.08, 0);
-					else if (pose === "hero") next();
+					else if (pose === "approach" || pose === "hero") next();
 				}
 			: undefined,
 		get ended() {

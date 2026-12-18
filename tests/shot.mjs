@@ -21,7 +21,19 @@ run("tests/geo.mjs", [
 run("tests/walk.mjs");
 run(
 	"tests/geo.mjs",
-	["hero", "boardwalk", "trio", "face", "props", "coast"],
+	[
+		"hero",
+		"boardwalk",
+		"approach",
+		"checkpoint",
+		"shops",
+		"avenueNight",
+		"fire",
+		"trio",
+		"face",
+		"props",
+		"coast",
+	],
 	true,
 );
 run("tests/play.mjs");

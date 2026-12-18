@@ -18,11 +18,11 @@ for (const [id, view] of [
 	[334, "hero"],
 	[340, "hud"],
 	[346, "trio"],
-	[352, "pistol"],
-	[358, "props"],
-	[364, "hero"],
-	[370, "hud"],
-	[376, "interval"],
+	[352, "approach"],
+	[358, "checkpoint"],
+	[364, "shops"],
+	[370, "avenueNight"],
+	[376, "fire"],
 	[382, "interval"],
 ]) {
 	const ref = `../zombies/reference/frames/${id}.jpg`;

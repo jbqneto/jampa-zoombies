@@ -1,7 +1,7 @@
 import { horizon } from "./horizon";
 import * as T from "three";
 import { District, debris, steel, wood } from "./architecture";
-import { fire, weather, mist } from "./effects";
+import { fire, weather, mist, glow } from "./effects";
 import { east, heading } from "./map";
 import { wreck } from "./wreck";
 import { clock } from "./atmosphere";
@@ -24,8 +24,10 @@ export function ruins(scene: T.Scene) {
 		};
 		wreck(b, -3.69, 13, k % 2 !== 0);
 		flame(-3.54, 0.92, 11.38);
-		if (k % 2 === 0) flame(3.76, 0.99, 20.64);
-		else flame(14.98, 0.32, -8);
+		if (k % 2 === 0) {
+			flame(3.76, 0.99, 20.64);
+			if (k === 0) flame(5.62, 0.35, -5.24);
+		} else flame(14.98, 0.32, -8);
 		for (const [x, v] of [
 			[-3.85, 20],
 			[3.72, -9],
@@ -83,6 +85,32 @@ export function ruins(scene: T.Scene) {
 				0.14,
 				"rust",
 			);
+		if (k === 0) {
+			// Posto provisório de socorro da ficção, em espaço aberto de Buarque.
+			b.prop("old_military_crate", -7.16, 6.82, 1.84, 0.13);
+			b.prop("old_military_crate", -7.22, 8.48, 1.84, -0.23);
+			b.block(-7.22, 7.65, 1.82, 3.22, 1.41);
+			b.rod(-7.11, 1.96, 7.83, 0.083, 3.92, steel);
+			const green = new T.Color(0.15, 3.72, 1.9);
+			b.box(-7.11, 3.71, 7.83, 0.29, 1.32, 0.154, green, 0.31);
+			b.box(-7.11, 3.71, 7.83, 1.31, 0.29, 0.154, green, 0.31);
+			b.sign(-7.11, 2.64, 7.85, 3.2, 0.65, "FARMÁCIA", "#83ffc4", 0.31);
+			glow(b, -7.11, 3.7, 8.14, 5.25, new T.Color(0.018, 0.58, 0.34));
+			for (let i = 0; i < 6; i++)
+				b.box(
+					-6.2 + i * 0.34,
+					0.132,
+					8.82,
+					0.31,
+					0.17,
+					0.26,
+					wood,
+					i,
+					0,
+					0.07,
+					"rust",
+				);
+		}
 		debris(b, 5.32, 8);
 		debris(b, -5.34, -5);
 		debris(b, 14, -14);
@@ -162,7 +190,7 @@ export function storm(scene: T.Scene, env: T.Texture, fires: T.Vector3[]) {
 	});
 	moon.shadow.normalBias = 0.021;
 	moon.shadow.bias = -0.0002;
-	const fill = new T.PointLight(0xddf3ff, 17, 9);
+	const fill = new T.PointLight(0xc9dce6, 12, 11);
 	const flames = [
 		new T.PointLight(0xff6319, 66, 12),
 		new T.PointLight(0xff7926, 53, 11),

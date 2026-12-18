@@ -34,3 +34,5 @@ Para o [farol](https://pt.wikipedia.org/wiki/Farol_do_Cabo_Branco), 7°08′55,4
 No jogo, danos, incêndios, iluminação, pavimento ondulado, carros largados, barreiras e posições de inimigos são ficção. Não há farmácia cadastrada no trecho central. Não foi atribuído esse uso a uma fachada sem evidência.
 
 A faixa da ciclovia junto ao passeio é inferida pela fotografia Commons. Não foi deslocada a Ciclovia Beira Rio para a praia. Os nós de travessia marcada no eixo da avenida orientam as zebras. A base vermelha é uma aproximação visual. O abrigo na altura de Z -135,21 m e a parada sem abrigo a +192,15 m seguem os atributos SEMOB dos nós OSM 2635341160 e 2635341223. Recuo, painéis e banco são procedurais. No vazio cadastral a oeste de Buarque, as vagas, jardineiras e carros são ilustrativos.
+
+O letreiro verde “Farmácia” no modo de combate sinaliza um ponto fictício de atendimento de emergência com caixas e um kit de vida ao sul de Buarque. É uma placa avulsa no cenário do jogo. Nenhum imóvel do OSM recebeu a identificação de farmácia. As mesas do lado do calçadão são posições estimadas.

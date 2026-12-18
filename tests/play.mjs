@@ -31,7 +31,10 @@ async function play(mobile) {
 		() => window.snapshot().index === 1 && !window.snapshot().change,
 	);
 	if (mobile) await page.tap("#fire");
-	else await page.mouse.click(640, 360);
+	else {
+		await page.mouse.down();
+		await page.mouse.up();
+	}
 	await page.waitForFunction(() => window.snapshot().ammo[1] === 14);
 	await action("r", "reload");
 	await page.waitForFunction(() => window.snapshot().reload > 0);

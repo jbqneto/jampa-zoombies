@@ -1,6 +1,6 @@
 import * as T from "three";
 import { District, pi, steel, wood } from "./architecture";
-import { buildings, center, isKiosk } from "./map";
+import { buildings, center, isKiosk, east } from "./map";
 
 const names: Record<number, string> = {
 	788616071: "TORORÓ",
@@ -90,6 +90,29 @@ export function kiosks(scene: T.Scene, night: boolean) {
 				c = Math.cos(angle),
 				s = Math.sin(angle);
 			b.box(s * 1.94, 1.93, c * 1.94, 3.68, 1.44, 0.106, 0x212e2e, angle);
+			if (night) {
+				for (let j = 0; j < 4; j++)
+					b.box(
+						s * 2.08 + c * (j - 1.5) * 0.81,
+						1.86,
+						c * 2.08 - s * (j - 1.5) * 0.81,
+						0.68,
+						0.084,
+						0.085,
+						new T.Color(0.49, 0.24, 0.055),
+						angle,
+					);
+				b.box(
+					s * 2.04,
+					2.54,
+					c * 2.04,
+					3.53,
+					0.04,
+					0.05,
+					new T.Color(1.13, 0.53, 0.17),
+					angle,
+				);
+			}
 			b.box(s * 2.12, 1.16, c * 2.12, 4.49, 0.117, 0.62, wood, angle);
 			for (let j = 0; j < 14; j++) {
 				const u = (j - 6.5) * 0.255;
@@ -154,6 +177,23 @@ export function kiosks(scene: T.Scene, night: boolean) {
 				}
 			}
 		}
+		if (night) {
+			for (let i = 0; i < 5; i++) {
+				b.box(
+					-3.46 + i * 0.45,
+					2.52,
+					3.26,
+					0.14,
+					1.77,
+					0.078,
+					wood,
+					0,
+					0.29,
+					-0.25 + i * 0.12,
+					"rust",
+				);
+			}
+		}
 		if (!tiled) b.box(0, 3.21, 0, roof, 0.28, roof, 0xd8d8ca);
 		else b.place(tile, plastic, 0, 3.69, 0, 4.67, 1.32, 4.67, 0x885742);
 		b.finish();
@@ -161,6 +201,37 @@ export function kiosks(scene: T.Scene, night: boolean) {
 		zones.push(b);
 		if (name) {
 			const patio = new District(z, night);
+			// Algumas mesas ficam voltadas para a ciclovia e outras na areia.
+			tables(patio, east(z + 5.25) + 13.87, z + 5.25);
+			if (night) {
+				const near = east(z + 5.52);
+				chair(patio, near + 9.65, z + 6.01, 1.3, true, 0xc53327);
+				for (let j = 0; j < 7; j++) {
+					const u = near + 14.74 + Math.sin(j * 3.1);
+					patio.box(
+						u,
+						0.171 + (j % 3) * 0.069,
+						z + 7.82 + Math.cos(j) * 0.57,
+						0.14,
+						0.08,
+						1.72,
+						wood,
+						j * 0.24,
+						0.094,
+						0.12,
+						"rust",
+					);
+				}
+				patio.prop(
+					"wooden_crate_01",
+					near + 15.2,
+					z + 6.93,
+					1.13,
+					-0.37,
+					0.115,
+				);
+				patio.block(near + 15.2, z + 6.93, 1.17, 1.2, 1.23);
+			}
 			for (let i = 0; i < 3; i++) tables(patio, x + 6.6 + i * 3.2, z - 6);
 			for (let i = 0; i < 2; i++) {
 				patio.rod(x + 8 + i * 4, 1.42, z - 6, 0.067, 2.93, wood);

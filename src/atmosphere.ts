@@ -60,11 +60,13 @@ export function pipeline(renderer: T.WebGLRenderer, scene: T.Scene) {
  vec2 ripple=cell*(1.-phase)*(1.-smoothstep(.0,.053,ring));
  vec4 ref=projector*vec4(v,1.);
  vec2 sampleUV=ref.xy/ref.w*.5+.5;
- sampleUV+=((n.xy*.032+vec2(.004)*sin(v.z*3.1+v.x*2.))*(1.15-pool)+ripple*.045)*min(1.,9./dist);
+ sampleUV+=((n.xy*.032+vec2(.004)*sin(v.z*3.1+v.x*2.))*(1.15-pool)+ripple*.056)*min(1.,9./dist);
  vec3 image=texture2D(mirrorMap,clamp(sampleUV,.002,.998)).rgb;
  vec3 base=texture2D(grain,uv).rgb;
  float fresnel=pow(1.-clamp(cameraPosition.y/dist,0.,1.),3.);
  vec3 col=base*vec3(.15,.19,.23)*(.6+rough);
+ float light=exp(-abs(mod(v.z+15.,30.)-15.)*.32);
+ col+=vec3(.19,.132,.066)*light*(.32+pool)*(.44+n.g*1.6);
  col+=image*(.13+fresnel*.39+pool*.24)*(.54+rough*.5);
  col+=vec3(.06,.08,.105)*length(ripple);
  gl_FragColor=vec4(mix(col,vec3(.045,.065,.09),smoothstep(20.,100.,dist)),1.);
@@ -81,7 +83,7 @@ export function pipeline(renderer: T.WebGLRenderer, scene: T.Scene) {
 	sheen.blending = T.AdditiveBlending;
 	sheen.fragmentShader = sheen.fragmentShader.replace(
 		"gl_FragColor=vec4(mix(col,vec3(.045,.065,.09),smoothstep(20.,100.,dist)),1.);",
-		"gl_FragColor=vec4(col,.16+fresnel*.42);",
+		"gl_FragColor=vec4(col,.32+fresnel*.41+pool*.53);",
 	);
 	const walk = new T.Mesh(
 		ribbon(
