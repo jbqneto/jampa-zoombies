@@ -50,3 +50,7 @@ Thumbs.db
 .work/
 docs/compare/ref-*.jpg
 docs/compare/pair-*.jpg
+
+# Captures and generated comparison images: local only, never commit
+docs/compare/
+*.tsbuildinfo
