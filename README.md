@@ -29,11 +29,12 @@ npm run dev
 
 `npm run map:build` projeta o bruto fornecido em `data/processed/cabo.json` sem rede. Para atualizar deliberadamente o bruto, `npm run map:fetch` consulta a API map do OSM e reconstrói o recorte. A resposta pode mudar. O jogo não acessa a API.
 
-Com o servidor local ativo, Chrome, Playwright e FFmpeg instalados, execute um comando por vez para evitar interferência na medição.
+Todos os scripts de navegador iniciam o Chrome com `--mute-audio`. A pasta `docs/compare/` fica somente na máquina local e é criada automaticamente. Com o servidor local ativo, Chrome, Playwright e FFmpeg instalados, execute um comando por vez para evitar interferência na medição.
 
 | Comando | Cobertura |
 |---|---|
 | `node tests/map.mjs` | Compara os nós projetados de todas as plantas e vias ao bruto, confere os cruzamentos e a escala |
+| `node tests/input.mjs` | Remapeamento, persistência de ajustes, pausa e multitoque simultâneo |
 | `npm test` | Combate no Chrome, desktop e toque emulado |
 | `node tests/walk.mjs` | Deslocamento e colisão de dia |
 | `npm run shot` | Planta, câmeras diurnas e noturnas, testes de partida e comparações em docs/compare |
@@ -46,4 +47,4 @@ O modo de comparação usa câmeras de desenvolvimento. As vistas face e trio po
 
 Vercel com preset Vite, comando `npm run build`, diretório `dist` e HTTPS. Para conferir o pacote antes da publicação, use `npx vite preview`. O envio e a publicação ficam com Hermes.
 
-Abra [a galeria lado a lado](docs/compare/index.html) pelo servidor Vite ou pelo sistema de arquivos. A galeria usa as referências já fornecidas no repositório. Os pares JPEG ficam na mesma pasta e são gerados localmente pelo comando de captura. O parâmetro `?stats` ou `?mode=night&stats` mostra fps, resolução interna e chamadas de desenho. `node tests/victory.mjs` exercita as três ondas com mira automatizada por eventos de mouse. Depois de gerar o build, `node tests/production.mjs` abre o pacote estático, bloqueia conexões externas e verifica os dois menus e um disparo.
+Depois de `npm run shot`, abra `docs/compare/index.html` pelo servidor Vite ou pelo sistema de arquivos. A galeria usa as referências já fornecidas no repositório. Os pares JPEG ficam na mesma pasta e são gerados localmente pelo comando de captura. O parâmetro `?stats` ou `?mode=night&stats` mostra fps, resolução interna e chamadas de desenho. `node tests/victory.mjs` exercita as três ondas com mira automatizada por eventos de mouse. Depois de gerar o build, `node tests/production.mjs` abre o pacote estático, bloqueia conexões externas e verifica os dois menus e um disparo.

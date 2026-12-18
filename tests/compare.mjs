@@ -1,3 +1,4 @@
+import { existsSync, copyFileSync } from "node:fs";
 import { pair } from "../scripts/pair.mjs";
 for (const [id, view] of [
 	["358", "hud"],
@@ -12,7 +13,7 @@ for (const [id, view] of [
 		530,
 	);
 }
-import { existsSync } from "node:fs";
+
 // Fotogramas adicionais do vídeo permanecem fora deste repositório.
 for (const [id, view] of [
 	[334, "hero"],
@@ -29,3 +30,5 @@ for (const [id, view] of [
 	if (existsSync(ref))
 		pair(`frame-${id}`, ref, `docs/compare/ours-${view}.jpg`, 470);
 }
+
+copyFileSync("scripts/gallery.html", "docs/compare/index.html");
