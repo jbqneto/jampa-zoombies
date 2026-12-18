@@ -66,6 +66,13 @@ export function navigation(covers:Cover[]){
  }
  const target=new T.Vector3(),scratch=new T.Vector3()
  function path(p:T.Vector3,goal:T.Vector3){
+ const dx=goal.x-p.x,dz=goal.z-p.z
+ const samples=Math.ceil(Math.hypot(dx,dz)*4)
+ let direct=true
+ for(let j=1;j<samples;j++)if(!free(p.x+dx*j/samples,p.z+dz*j/samples)){
+ direct=false;break
+ }
+ if(direct)return target.copy(goal)
  const id=cell(p.x,p.z)
  let best=Infinity,index=id
  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
@@ -96,5 +103,5 @@ export function navigation(covers:Cover[]){
  }
  return limit
  }
- return {free,refresh,move,path,obstruction,reachable:(x:number,z:number)=>distance[cell(x,z)]>0}
+ return {free,refresh,move,path,obstruction,reachable:(x:number,z:number)=>free(x,z)&&distance[cell(x,z)]>0}
 }

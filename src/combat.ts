@@ -35,6 +35,10 @@ export function combat(scene:T.Scene,camera:T.PerspectiveCamera,nav:ReturnType<t
  box.position.set(x,floor(x,z)+.23,z);scene.add(box)
  drops.push({box,med})
  }
+ function removeDrop(box:T.Group){
+ box.traverse(o=>{if(o instanceof T.Sprite)o.material.dispose()})
+ scene.remove(box)
+ }
  function clear(u:Unit){
  scene.remove(u.body)
  u.body.traverse(o=>{
@@ -50,6 +54,7 @@ export function combat(scene:T.Scene,camera:T.PerspectiveCamera,nav:ReturnType<t
  const start=Math.random()*Math.PI*2
  for(let i=0;i<150;i++){
  const a=start+i*2.4,r=14+i%17
+ if(i<82&&camera.getWorldDirection(scratch).dot(ray.direction.set(Math.cos(a),0,Math.sin(a)))>.39)continue
  const x=pos.x+Math.cos(a)*r,z=pos.z+Math.sin(a)*r
  if(nav.reachable(x,z)&&!units.some(u=>Math.hypot(u.body.position.x-x,u.body.position.z-z)<1.3))return [x,z]
  }
@@ -68,7 +73,7 @@ export function combat(scene:T.Scene,camera:T.PerspectiveCamera,nav:ReturnType<t
  }
  function reset(){
  for(const u of units)clear(u)
- for(const d of drops)scene.remove(d.box)
+ for(const d of drops)removeDrop(d.box)
  drops.length=units.length=0
  wave=1;hp=100;started=ended=false
  score=kills=delay=hit=hurt=cool=message=0
@@ -151,7 +156,9 @@ export function combat(scene:T.Scene,camera:T.PerspectiveCamera,nav:ReturnType<t
  const dx=pos.x-p.x,dz=pos.z-p.z,dist=Math.hypot(dx,dz)
  u.cooldown-=dt;u.hurt-=dt
  const reach=k===2?1.71:1.26
- if(dist<reach&&pos.y-p.y<2.32){
+ const path=nav.path(p,pos)
+ const direct=path.x===pos.x&&path.z===pos.z
+ if(dist<reach&&pos.y-p.y<2.32&&direct){
  u.body.rotation.y=Math.atan2(dx,dz)
  u.animate('attack',dt,t)
  if(u.cooldown<=0){
@@ -160,8 +167,7 @@ export function combat(scene:T.Scene,camera:T.PerspectiveCamera,nav:ReturnType<t
  }
  return
  }
- const path=nav.path(p,pos)
- const x=dist<2?dx:path.x-p.x,z=dist<2?dz:path.z-p.z
+ const x=path.x-p.x,z=path.z-p.z
  const speed=[1.34,3.55,1.63][k]*factor*(1+wave*.06)
  const step=dt*speed*(u.hurt>0?.16:1)/Math.max(.05,Math.hypot(x,z))
  const oldX=p.x,oldZ=p.z
@@ -186,14 +192,16 @@ export function combat(scene:T.Scene,camera:T.PerspectiveCamera,nav:ReturnType<t
  for(let j=drops.length-1;j>=0;j--){
  const {box,med}=drops[j]
  if(Math.hypot(box.position.x-pos.x,box.position.z-pos.z)>1.49||med&&hp===100)continue
- if(med)hp=Math.min(100,hp+36)
+ const heal=Math.min(100-hp,36)
+ if(med)hp+=heal
  else{reserve[0]+=30;reserve[1]+=15}
- cue('pickup');scene.remove(box);drops.splice(j,1)
- message=1.1;el('tip').textContent=med?'VIDA +36':'MUNIÇÃO +30 / +15'
+ cue('pickup');removeDrop(box);drops.splice(j,1)
+ message=1.1;el('tip').textContent=med?`VIDA +${heal}`:'MUNIÇÃO +30 / +15'
  }
  }
  function hud(yaw:number){
  const i=gun.index
+ el('dot').hidden=gun.aim&&i===0
  el('round').textContent=String(wave).padStart(2,'0')
  el('remaining').textContent=String(units.filter(u=>!u.dead).length)
  el('hp').textContent=String(hp);el('health').style.clipPath=`inset(0 ${100-hp}% 0 0)`
@@ -213,7 +221,12 @@ export function combat(scene:T.Scene,camera:T.PerspectiveCamera,nav:ReturnType<t
  radar.beginPath()
  radar.arc(80+(dx*Math.cos(yaw)+dz*Math.sin(yaw))*scale,80+(dz*Math.cos(yaw)-dx*Math.sin(yaw))*scale,4,0,Math.PI*2);radar.fill()
  }
- radar.fillStyle='white';radar.fillRect(77,77,6,6)
+ radar.fillStyle='#ffcb59'
+ for(const {box} of drops){
+ const dx=box.position.x-pos.x,dz=box.position.z-pos.z
+ radar.fillRect(77+3.2*(dx*Math.cos(yaw)+dz*Math.sin(yaw)),77+3.2*(dz*Math.cos(yaw)-dx*Math.sin(yaw)),6,6)
+ }
+ radar.fillStyle='white';radar.beginPath();radar.moveTo(80,71);radar.lineTo(86,87);radar.lineTo(80,83);radar.lineTo(74,87);radar.fill()
  }
  return {gun,reset,showcase:import.meta.env.DEV?(pose:string)=>{
  for(const u of units)clear(u)
