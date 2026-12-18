@@ -11,7 +11,7 @@ await p.evaluate(d=>{
  c.fillStyle='#efd6a4';c.fillRect(6,-310,200,850)
  function line(a,color,w,fill){
  c.beginPath()
- a.points.forEach(([x,z])=>c.lineTo(x,z))
+ a.points.forEach(([x,z])=>{c.lineTo(x,z)})
  c.strokeStyle=color;c.lineWidth=w;c.stroke()
  if(fill){c.fillStyle=fill;c.fill()}
  }

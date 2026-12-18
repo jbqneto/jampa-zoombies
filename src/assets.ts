@@ -26,14 +26,14 @@ export async function load(renderer:T.WebGLRenderer,progress:(value:number)=>voi
  let current=0
  const done=()=>progress(++current/(seq.length+maps.length+(night?3:1)))
  const queue=[
- ...seq.map(name=>async()=>{models[name]=await gltf.loadAsync('/art/'+name+'.glb');done()}),
+ ...seq.map(name=>async()=>{models[name]=await gltf.loadAsync(`/art/${name}.glb`);done()}),
  ...maps.map(name=>async()=>{
- const tex=await ktx.loadAsync('/art/'+name+'.ktx2')
+ const tex=await ktx.loadAsync(`/art/${name}.ktx2`)
  tex.wrapS=tex.wrapT=T.RepeatWrapping
  tex.anisotropy=4;surfaces[name]=tex;done()
  }),
  ...(night?['flame03_16x4','wispysmoke02_8x8']:[]).map(name=>async()=>{
- surfaces[name]=await new T.TextureLoader().loadAsync('/art/'+name+'.webp');done()
+ surfaces[name]=await new T.TextureLoader().loadAsync(`/art/${name}.webp`);done()
  })]
  const hdr=new HDRLoader().loadAsync(night?'/art/storm.hdr':'/art/day.hdr').then(t=>{t.mapping=T.EquirectangularReflectionMapping;done();return t})
  await Promise.all(Array.from({length:5},async()=>{while(queue.length)await queue.shift()?.()}))
@@ -44,7 +44,7 @@ export async function load(renderer:T.WebGLRenderer,progress:(value:number)=>voi
 export async function reinforcements(){
  const loader=new T.TextureLoader()
  await Promise.all(['runner','tank'].map(async name=>{
- const tex=await loader.loadAsync('/art/'+name+'.webp')
+ const tex=await loader.loadAsync(`/art/${name}.webp`)
  tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;surfaces[name]=tex
  }))
 }

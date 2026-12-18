@@ -25,7 +25,7 @@ async function start(){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
  renderer.toneMapping=T.ACESFilmicToneMapping
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(61,1,night?.045:.1,night?300:1800)
- const env=await load(renderer,value=>el('bar').style.width=value*95+'%',night)
+ const env=await load(renderer,value=>el('bar').style.width=`${value*95}%`,night)
  await document.fonts.load('700 90px "Barlow Condensed"')
  if(night)await reinforcements()
  const level=world(scene,env,night)
@@ -45,7 +45,7 @@ async function start(){
  let flat=false
  if(import.meta.env.DEV&&params.has('compare')){
  document.body.classList.add('review')
- Object.assign(window,{lookAt:(x:number,y:number,z:number,a:number,v:number,overhead=false)=>{
+ Object.assign(window,{showcase:game?.showcase,lookAt:(x:number,y:number,z:number,a:number,v:number,overhead=false)=>{
  hero.pose(x,y,z,a,v);flat=overhead
  if(!night)scene.fog=flat?null:new T.FogExp2(0x91abc5,.0029)
  }})
@@ -62,7 +62,7 @@ async function start(){
  if(move)hero.update(move,dt)
  game?.update(move,dt,hero.yaw)
  const degrees=(Math.round(hero.yaw*180/Math.PI)%360+360)%360
- el('compass').textContent=[-60,-30,0,30,60].map(d=>{const angle=(degrees+d+360)%360;return ['N','NE','L','SE','S','SO','O','NO'][angle/45]||angle+'°'}).join('　　 ')
+ el('compass').textContent=[-60,-30,0,30,60].map(d=>{const angle=(degrees+d+360)%360;return ['N','NE','L','SE','S','SO','O','NO'][angle/45]||`${angle}°`}).join('　　 ')
  level.update(camera.position,settings.quality,flat)
  if(draw&&gun&&game){
  gun.update(clock.value,camera.aspect,dt,game.gun,.52)

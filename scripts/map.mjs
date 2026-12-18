@@ -9,7 +9,7 @@ if(process.argv.includes('--fetch')){
  const text=await response.text()
  assert(JSON.parse(text).elements.length>1000)
  await mkdir('data/raw',{recursive:true})
- await writeFile(raw+'.tmp',text);await rename(raw+'.tmp',raw)
+ await writeFile(`${raw}.tmp`,text);await rename(`${raw}.tmp`,raw)
 }
 const {elements,bounds}=JSON.parse(await readFile(raw,'utf8'))
 const nodes=new Map(elements.filter(n=>n.type==='node').map(n=>[n.id,project(n)]))

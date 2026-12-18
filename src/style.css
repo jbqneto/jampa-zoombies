@@ -372,17 +372,17 @@ nav button[hidden] {
 :root{--gold:#e5362b}
 main{background:none}
 section{bottom:4.6vh;left:50%;transform:translateX(-50%)}
-.row button{font:700 clamp(15px,2.5vh,24px) 'Barlow Condensed';border-radius:2px;height:2.55em}
+.row button{font:700 clamp(15px,2.5vh,24px) 'Barlow Condensed',sans-serif;border-radius:2px;height:2.55em}
 #play{color:white;box-shadow:0 0 24px #a5312040;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%)}
 #play:hover{background:#ff4e3a}
-#loading{position:fixed;inset:0;background:#0a0c12;display:grid;place-content:center;text-align:center;z-index:10;font:900 64px 'Barlow Condensed';color:white}
+#loading{position:fixed;inset:0;background:#0a0c12;display:grid;place-content:center;text-align:center;z-index:10;font:900 64px 'Barlow Condensed',sans-serif;color:white}
 #loading>div{height:4px;background:#282c31}
 #bar{height:100%;background:#df392a}
-.brand,#wave,.vitals,.ammo,#compass{position:fixed;left:3.2vw;font:900 max(22px,4.9vh) 'Barlow Condensed';color:#efece3;text-shadow:0 2px 6px #000d;pointer-events:none}
+.brand,#wave,.vitals,.ammo,#compass{position:fixed;left:3.2vw;font:900 max(22px,4.9vh) 'Barlow Condensed',sans-serif;color:#efece3;text-shadow:0 2px 6px #000d;pointer-events:none}
 .brand{top:3.25vh;line-height:.9}
 .brand strong{font-size:1.75em;letter-spacing:-.04em;font-weight:900;display:block;transform:skew(-6deg);mask-image:repeating-linear-gradient(169deg,#000 0 5px,#000b 6px,#000 7px)}
 .brand em{color:var(--gold);font-style:normal}
-.brand small,#wave small{display:block;font:700 .34em 'Barlow Condensed';letter-spacing:.35em;text-align:center;margin-top:.5em}
+.brand small,#wave small{display:block;font:700 .34em 'Barlow Condensed',sans-serif;letter-spacing:.35em;text-align:center;margin-top:.5em}
 #wave{top:16.5vh;border-left:3px solid var(--gold);padding-left:.42em;font-size:max(17px,3.8vh);line-height:1}
 #wave small{font-size:.51em;letter-spacing:.1em}
 i{background:none;color:var(--gold);font-style:normal}
@@ -431,7 +431,7 @@ nav button{border-radius:3px;background:#12141788;border-color:#fff2}
 }
 .day .brand,.day #wave,.day .ammo,.day .vitals,.day #score,.review main,.review nav,.review #compass{display:none}
 .day #fire,.day #aim,.day #reload,.day #swap,.day #dot{display:none}
-.location{font:600 clamp(12px,1.7vh,24px) Barlow;letter-spacing:.3em}
+.location{font:600 clamp(12px,1.7vh,24px) Barlow,sans-serif;letter-spacing:.3em}
 .day main{background:linear-gradient(30deg,#001424d9,transparent 58%)}
 .day h1{font-size:min(10vw,17vh)}
 .day section{left:6vw;bottom:10vh;transform:none}

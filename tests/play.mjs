@@ -5,7 +5,7 @@ const browser=await launch()
 async function play(mobile){
  const page=await open(browser,mobile)
  const state=()=>page.evaluate(()=>window.snapshot())
- const action=(key,id)=>mobile?page.tap('#'+id):page.keyboard.press(key)
+ const action=(key,id)=>mobile?page.tap(`#${id}`):page.keyboard.press(key)
  if(mobile){
  await page.setViewportSize({width:390,height:844})
  await page.locator('#rotate').waitFor()
@@ -19,9 +19,9 @@ async function play(mobile){
  await page.waitForTimeout(300)
  const name=mobile?'touch':'hud'
  const shot=async(id,ref)=>{
- const path='docs/compare/ours-'+id+'.jpg'
+ const path=`docs/compare/ours-${id}.jpg`
  await page.screenshot({path,quality:94})
- pair(id,'references/'+ref+'.jpg',path,470)
+ pair(id,`references/${ref}.jpg`,path,470)
  }
  await shot(name,'nano-banana/07-hud-ui')
  console.log(name,await state())

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {District,pi,steel,ink,wood} from './architecture'
+import {District,steel,} from './architecture'
 import {buildings,east,center,isKiosk,levels,type Point,type Shape} from './map'
 
 const glass=new T.MeshStandardMaterial({color:0x68828d,metalness:.81,roughness:.18})
@@ -162,7 +162,7 @@ export function architecture(scene:T.Scene,night:boolean){
  for(const a of buildings){
  const [x,z]=center(a)
  if(isKiosk(a)||Math.abs(z)>410&&levels(a)<9)continue
- const key=Math.floor(x/62)+'-'+Math.floor(z/52)
+ const key=`${Math.floor(x/62)}-${Math.floor(z/52)}`
  const b=chunks.get(key)||new District(z,night)
  chunks.set(key,b)
  generic(b,a,landmarks[a.id])

@@ -19,7 +19,9 @@ export function combat(scene:T.Scene,camera:T.PerspectiveCamera,nav:ReturnType<t
  const units:Unit[]=[],drops:{box:T.Group,med:boolean}[]=[]
  const ammo=[30,15],reserve=[120,45]
  const gun={index:0,aim:false,kick:0,reload:0,flash:0,sway:0,change:0}
- const radar=el<HTMLCanvasElement>('radar').getContext('2d')!
+ const context=el<HTMLCanvasElement>('radar').getContext('2d')
+ if(!context)throw Error('Radar indisponível')
+ const radar=context
  let hp=100,wave=1,kills=0,score=0,delay=0,ended=false,hit=0,hurt=0,cool=0,growl=2,message=0,started=false
  function drop(x:number,z:number,med:boolean){
  const box=new T.Group()
@@ -79,7 +81,7 @@ export function combat(scene:T.Scene,camera:T.PerspectiveCamera,nav:ReturnType<t
  function finish(win:boolean){
  ended=true;stop()
  el('result').hidden=false
- el('result').textContent=(win?'ORLA SEGURA':'FIM DE JOGO')+'　'+score+' PTS'
+ el('result').textContent=`${win?'ORLA SEGURA':'FIM DE JOGO'}　${score} PTS`
  el('play').querySelector('span')?.replaceChildren('Reiniciar')
  }
  function shoot(){
@@ -194,13 +196,13 @@ export function combat(scene:T.Scene,camera:T.PerspectiveCamera,nav:ReturnType<t
  const i=gun.index
  el('round').textContent=String(wave).padStart(2,'0')
  el('remaining').textContent=String(units.filter(u=>!u.dead).length)
- el('hp').textContent=String(hp);el('health').style.clipPath='inset(0 '+(100-hp)+'% 0 0)'
- el('score').textContent=score+' PTS'
+ el('hp').textContent=String(hp);el('health').style.clipPath=`inset(0 ${100-hp}% 0 0)`
+ el('score').textContent=`${score} PTS`
  el('bullets').textContent=String(ammo[i]);el('reserve').textContent=String(reserve[i])
  el('weapon').textContent=i?'P226　 SEMI':'VXR-30　 AUTO'
  el('hit').style.opacity=String(hit*7);el('blood').style.opacity=String(hurt)
- el('banner').textContent=delay>0?'NEXT WAVE IN '+Math.ceil(delay):''
- el('notice').textContent=gun.reload?'RECARREGANDO　'+Math.ceil((1-gun.reload)*100)+'%':ammo[i]<7?reserve[i]?(touch?'RELOAD':'['+settings.keys[6].replace('Key','')+'] RELOAD'):'TROQUE DE ARMA':''
+ el('banner').textContent=delay>0?`NEXT WAVE IN ${Math.ceil(delay)}`:''
+ el('notice').textContent=gun.reload?`RECARREGANDO　${Math.ceil((1-gun.reload)*100)}%`:ammo[i]<7?reserve[i]?(touch?'RELOAD':`[${settings.keys[6].replace('Key','')}] RELOAD`):'TROQUE DE ARMA':''
  if(message<=0)el('tip').textContent=''
  radar.clearRect(0,0,160,160)
  radar.fillStyle='#ff4940'
@@ -213,7 +215,14 @@ export function combat(scene:T.Scene,camera:T.PerspectiveCamera,nav:ReturnType<t
  }
  radar.fillStyle='white';radar.fillRect(77,77,6,6)
  }
- return {gun,reset,get ended(){return ended},
+ return {gun,reset,showcase:import.meta.env.DEV?(pose:string)=>{
+ for(const u of units)clear(u)
+ units.length=0
+ if(pose==='trio'){
+ for(let i=0;i<3;i++)spawn(pos.x+(i-1)*1.51,pos.z-4.1,i)
+ }else if(pose==='face')spawn(pos.x,pos.z-1.08,0)
+ else if(pose==='hero')next()
+ }:undefined,get ended(){return ended},
  state:()=>({hp,score,wave,kills,delay,ammo:[...ammo],reserve:[...reserve],...gun,ended,enemies:units.filter(u=>!u.dead).map(u=>u.body.position.toArray())}),
  update(move:Input|null,dt:number,yaw:number){
  if(move){
@@ -235,7 +244,7 @@ export function combat(scene:T.Scene,camera:T.PerspectiveCamera,nav:ReturnType<t
  }
  fx.update(dt)
  }else if(!started){
- for(const u of units){u.body.rotation.y=.17;u.animate('walk',dt,clock.value)}
+ for(const u of units){u.body.rotation.y=.17;u.animate(u.kind===1?'run':'walk',dt,clock.value)}
  }
  camera.fov=T.MathUtils.lerp(camera.fov,gun.aim?41:61,1-Math.exp(-dt*15))
  camera.updateProjectionMatrix();hud(yaw)

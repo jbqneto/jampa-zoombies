@@ -26,7 +26,7 @@ export function listen(enabled:boolean){
 type Cue='rifle'|'pistol'|'growl'|'step'|'reload'|'thunder'|'hit'|'pickup'|'hurt'
 export function cue(name:Cue,volume=1){
  const c=context
- if(!c||c.state!=='running')return
+ if(c?.state!=='running')return
  function pulse(duration:number,hz:number,level:number,delay=0,tone=0){
  if(!c)return
  const when=c.currentTime+delay

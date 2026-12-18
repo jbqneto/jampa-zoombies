@@ -4,7 +4,7 @@ export async function open(browser,mobile,mode='night',width=1280){
  const p=await browser.newPage({viewport:mobile?{width:844,height:390}:{width,height:width*9/16},hasTouch:mobile,isMobile:mobile})
  p.on('pageerror',console.error)
  p.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,200))})
- await p.goto('http://localhost:5173/?mode='+mode)
+ await p.goto(`http://localhost:5173/?mode=${mode}`)
  await p.locator('#loading').waitFor({state:'hidden',timeout:45000})
  return p
 }

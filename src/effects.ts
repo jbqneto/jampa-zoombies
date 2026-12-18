@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {canvas,surfaces,texture} from './assets'
 import {clock} from './atmosphere'
-const TAU=Math.PI*2
+const _TAU=Math.PI*2
 export function radial(){
  const c=canvas(128,128),g=c.createRadialGradient(64,64,0,64,64,64)
  for(const [x,a] of [[0,1],[.12,.65],[.38,.22],[.72,.05],[1,0]])g.addColorStop(x,`rgba(255,255,255,${a})`)

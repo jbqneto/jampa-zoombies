@@ -21,6 +21,28 @@ export function infected(scene:T.Scene,x:number,z:number,kind=0){
  let action=mixer.clipAction(model.animations.find(a=>a.name==='walk') as T.AnimationClip)
  action.play();action.time=Math.abs(x)
  body.traverse(o=>{if(o instanceof T.SkinnedMesh){o.material=o.material.clone();o.material.color.multiplyScalar(1.43)
+ const mat=o.material as T.MeshStandardMaterial
+ mat.customProgramCacheKey=()=> `beach${kind}`
+ mat.onBeforeCompile=shader=>{
+ shader.vertexShader=`varying vec3 restPose;\n${shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ restPose=position;`)}`
+ shader.fragmentShader=`varying vec3 restPose;\n${shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ vec3 v=restPose;
+ float h=v.y*.524+.5;
+ float value=dot(diffuseColor.rgb,vec3(.29,.57,.14));
+ vec3 cloth=vec3(1.);
+ if(h>.54&&h<.82&&abs(v.x)<${kind===1?'.17':'.299'}){
+ vec2 cell=fract(v.xy*10.+sin(v.yx*18.)*.2)-.5;
+ float petal=cos(atan(cell.y,cell.x)*5.)*.099;
+ float flower=1.-smoothstep(.17,.21,length(cell)+petal);
+ cloth=${kind===0?'mix(vec3(.29,.77,.79),vec3(2.4,1.91,1.36),flower)':kind===1?'vec3(1.7,.54,.27)':'mix(vec3(2.8,1.51,.089),vec3(3.2),step(.84,fract(h*10.)))'};
+ }else if(h>.30&&h<.54){
+ cloth=${kind===2?'vec3(2.1,.14,.12)':'vec3(.31,.41,.58)'};
+ }else if(h<.30||h>.82||abs(v.x)>.3){
+ cloth=vec3(1.06,1.09,.92);
+ }
+ diffuseColor.rgb=mix(diffuseColor.rgb,cloth*value,.79);`)}`
+ }
  if(kind>0)o.material.map=surfaces[kind===1?'runner':'tank']}})
  const upper=['UpperArmL','UpperArmR'].map(name=>body.getObjectByName(name))
  const q=new T.Quaternion(),axis=new T.Vector3(),hand=new T.Vector3()

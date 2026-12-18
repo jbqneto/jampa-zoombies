@@ -9,7 +9,8 @@
     "lint": "biome lint src tests",
     "shot": "node tests/shot.mjs",
     "map:fetch": "node scripts/map.mjs --fetch",
-    "map:build": "node scripts/map.mjs"
+    "map:build": "node scripts/map.mjs",
+    "benchmark": "node tests/performance.mjs"
   },
   "type": "module",
   "dependencies": {

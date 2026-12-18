@@ -27,7 +27,7 @@ export class District extends T.Group{
  this.place(patch,shadow,x,.024,z,w*2.7,1,d*2.15,0xffffff)
  }
  batch(geo:T.BufferGeometry,mat:T.Material,matrix:T.Matrix4,color:Paint){
- const key=geo.id+'-'+mat.id
+ const key=`${geo.id}-${mat.id}`
  let b=this.batches.get(key)
  if(!b){b={geo,mat,items:[]};this.batches.set(key,b)}
  b.items.push([matrix.clone(),new T.Color(color)])
@@ -65,7 +65,7 @@ export class District extends T.Group{
  c.strokeRect(6,6,c.canvas.width-12,c.canvas.height-12)
  c.textAlign='center';c.textBaseline='middle'
  c.font='700 92px "Barlow Condensed",sans-serif'
- if(vertical)Array.from(text).forEach((a,i)=>c.fillText(a,64,768*(i+.5)/text.length))
+ if(vertical)Array.from(text).forEach((a,i)=>{c.fillText(a,64,768*(i+.5)/text.length)})
  else c.fillText(text,384,64,724)
  const map=texture(c);map.anisotropy=8
  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,color:new T.Color().setScalar(this.night?2.45:.66)}))
@@ -112,9 +112,9 @@ function canopy(){
 const leaf=canopy()
 leaf.m.onBeforeCompile=shader=>{
  shader.uniforms.wind=clock
- shader.vertexShader='uniform float wind;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ shader.vertexShader=`uniform float wind;\n${shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  transformed.x+=.145*sin(wind*1.7+instanceMatrix[3].z+position.z*.49)*position.z;
- transformed.y+=.037*cos(wind*2.1+instanceMatrix[3].x)*position.z;`)
+ transformed.y+=.037*cos(wind*2.1+instanceMatrix[3].x)*position.z;`)}`
 }
 export function palm(b:District,x:number,z:number,h:number,y=0){
  const bend=Math.sin(z)*1.17

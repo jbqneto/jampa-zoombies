@@ -1,7 +1,7 @@
 import {paving} from './pavement'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-import {roads,east,coast,elevation,buildings,levels,isKiosk,center,type Point,type Shape} from './map'
+import {roads,east,coast,elevation,buildings,levels,isKiosk,center,type Shape} from './map'
 import {surfaces} from './assets'
 
 export function ribbon(pairs:number[][],repeat:number){
@@ -34,7 +34,7 @@ export function footprints(scene:T.Scene){
  g.rotateX(-Math.PI/2)
  const uv=g.attributes.uv
  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/6,uv.getY(i)/6)
- const key=Math.floor(z/55)+'/'+Math.floor(x/65)
+ const key=`${Math.floor(z/55)}/${Math.floor(x/65)}`
  const list=groups.get(key)||[]
  list.push(g);groups.set(key,list)
  }
