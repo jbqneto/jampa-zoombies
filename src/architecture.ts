@@ -16,6 +16,7 @@ const basic=new T.MeshBasicMaterial()
 const shadow=new T.MeshBasicMaterial({map:soft,color:0x030405,transparent:true,opacity:.94,depthWrite:false})
 const obj=new T.Object3D()
 export type Cover={x:number,z:number,w:number,d:number,h:number}
+const propBounds=new WeakMap<T.Object3D,T.Box3>()
 export class District extends T.Group{
  batches=new Map<string,{geo:T.BufferGeometry,mat:T.Material,items:[T.Matrix4,T.Color][]}>()
  covers:Cover[]=[]
@@ -50,7 +51,8 @@ export class District extends T.Group{
  prop(name:string,x:number,z:number,size:number,ry=0,y=0,rz=0){
  const model=models[name].scene
  model.updateMatrixWorld()
- const bounds=new T.Box3().setFromObject(model,true)
+ const bounds=propBounds.get(model)??new T.Box3().setFromObject(model,true)
+ propBounds.set(model,bounds)
  const v=bounds.getSize(new T.Vector3()),mid=bounds.getCenter(new T.Vector3())
  const scale=size/Math.max(v.x,v.y,v.z)
  obj.rotation.set(0,ry,rz,'YXZ');obj.scale.set(scale,name.startsWith("concrete")?.43*scale:scale,scale);obj.position.set(x,y,z);obj.updateMatrix()

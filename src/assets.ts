@@ -21,7 +21,8 @@ export function texture(c:CanvasRenderingContext2D){
 }
 export async function load(renderer:T.WebGLRenderer,progress:(value:number)=>void,night:boolean){
  const ktx=new KTX2Loader().setTranscoderPath('/basis/').setWorkerLimit(2).detectSupport(renderer)
- const seq=night?['m4a1','p226','city','concrete_road_barrier_02','barrel_03','old_tyre','trashbag','wooden_crate_01','street_lamp_01','old_military_crate']:['street_lamp_01','wooden_crate_01']
+ const seq=night?['m4a1','p226','city','concrete_road_barrier_02','barrel_03','old_tyre','trashbag','wooden_crate_01','old_military_crate']:[]
+ seq.push('fern_02','covered_car','planter_box_01')
  const maps=['coast_sand_01_Diffuse','coast_sand_01_nor_gl','worn_asphalt_Diffuse','worn_asphalt_nor_gl','worn_asphalt_Rough','concrete_wall_004_Diffuse','rusty_metal_04_Diffuse','concrete_debris_Diffuse']
  let current=0
  const done=()=>progress(++current/(seq.length+maps.length+(night?3:1)))

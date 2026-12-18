@@ -12,10 +12,11 @@ const cameras={
  boardwalk:['references/nano-banana/02-promenade-kiosks.jpg',-1,1.7,23,-.04,-.035],
  grid:[top,-16,1.66,0,0,0,true],
  block:[photo,-36,16,-32,2.71,-.32],
- bakery:[photo,-22,1.78,-91,-1.64,.084],
+ bakery:[photo,-32,1.74,-92,-1.81,.068],
  tororo:[photo,-6,1.73,2,2.03,.095], 
  avenue:[photo,-23,1.7,-48,2.86,.025],
  promenade:[photo,-3,1.72,-12,.14,.035],
+ stop:[photo,-29,1.7,-131,-1.05,.05],
  seafront:['references/commons/commons-orla-joao-pessoa.jpg',163,13,229,-.62,-.13],
 }
 try{

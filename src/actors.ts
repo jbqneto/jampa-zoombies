@@ -59,6 +59,8 @@ export function infected(scene:T.Scene,x:number,z:number,kind=0){
  })
  }
  const head=body.getObjectByName('Head')||body
+ const torso=body.getObjectByName('Torso')
+ const neck=body.getObjectByName('Neck')
  const forearmBone=body.getObjectByName('LowerArmL')
  if(kind===2&&forearmBone){
  const plate=new T.Mesh(new RoundedBoxGeometry(.21,.26,.23,1,.04),new T.MeshStandardMaterial({color:0x682b14,metalness:.61,roughness:.7}))
@@ -74,6 +76,10 @@ export function infected(scene:T.Scene,x:number,z:number,kind=0){
  }
  action.timeScale=rate;mixer.update(dt)
  if(name==='walk')stagger(t)
+ if(name==='walk'||name==='run'){
+ if(neck)neck.rotation.z=.19*Math.sin(x*5)+.058*Math.sin(t*2.6+x)
+ if(torso)torso.rotation.x=kind===1?.36:.09*Math.sin(x)
+ }
  }
  return {body,animate,kind,height,head,health:[68,48,236][kind],dead:0,cooldown:0,hurt:0,attack:0,stuck:0}
 

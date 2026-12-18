@@ -29,6 +29,7 @@ export function vegetation(scene:T.Scene,night:boolean){
  palm(b,x,z,h,y)
  const base=x-east(z)
  if(base<15)return
+ if(Math.abs(z)<170&&Math.cos(z)>.2)b.prop('fern_02',x+.37,z-.4,2.09,z,y)
  for(let j=0;j<21;j++){
  const u=x+2.84*Math.sin(j*23+z)
  if(u-east(z)<16)continue

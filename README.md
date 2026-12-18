@@ -1,9 +1,46 @@
 # Cabo Branco · JAMPA Z
 
-Reconstrução local da orla em Three.js e TypeScript para o navegador. Migração para o briefing V4 em curso. Acompanhe em [STATUS.md](STATUS.md).
+Ambiente experimental de João Pessoa e FPS de sobrevivência para navegador. A planta vem do OpenStreetMap. O [estado da reconstrução](STATUS.md) e as [aproximações](docs/GEO-APPROXIMATIONS.md) distinguem medidas, hipóteses visuais e ficção. Veja [créditos e licenças](ASSETS.md).
 
-## Execução
-Node 22.12+ e npm. Rode `npm ci`, `npm run map:build` e `npm run dev`. Use http://localhost:5173 ou a URL Network do Vite no celular conectado à mesma rede Wi-Fi. Gire o telefone na horizontal. Troque 30 por 60 em Ajustes → Quadros por segundo ou em defaults.fps em src/controls.ts.
+## Rodar localmente
 
-## Dados
-`npm run map:build` transforma o JSON fornecido em data/processed/cabo.json sem rede. Para atualizar deliberadamente o bruto, `npm run map:fetch` consulta a API map do OSM e reconstrói o recorte. A resposta pode mudar. O jogo não acessa a API. Consulte [aproximações](docs/GEO-APPROXIMATIONS.md) e [créditos](ASSETS.md).
+Use Node 22.12+ e npm. O servidor Vite usa a porta 5173 e escuta na rede local.
+
+```sh
+npm ci
+npm run map:build
+npm run dev
+```
+
+- [Explorar de dia](http://localhost:5173/) abre a avenida perto do Tororó. Caminhe para o norte, com o mar à direita. Buarque, Odilon e Cairu ficam nessa direção. Maria Elizabeth e Belli ficam ao sul.
+- [Jogar JAMPA Z](http://localhost:5173/?mode=night) abre a tempestade no mesmo mapa. Escolha **Sobreviver**. Elimine os infectados das três ondas. As caixas douradas repõem munição das duas armas. As vermelhas recuperam até 36 pontos de vida. Passe por cima delas para coletar.
+- No celular, abra o endereço Network mostrado pelo Vite na mesma rede Wi-Fi e gire para a horizontal. Use o direcional esquerdo e arraste à direita para olhar. Também é possível corrigir a mira arrastando o botão de tiro. A mira por toque alterna a cada toque.
+- Em **Ajustes**, selecione dificuldade, qualidade, limite de 30 ou 60 fps, inversão de eixo, sensibilidade, teclas e dimensões, margens e opacidade dos controles de toque. Preferências são locais. Padrão de 60 no desktop e 30 em tela tátil com ponteiro grosso.
+
+| Ação | Padrão no desktop |
+|---|---|
+| Mover, correr, pular | WASD, Shift esquerdo, espaço |
+| Olhar | Mouse, arrastar se a captura do ponteiro falhar |
+| Disparar, mirar | Botões esquerdo e direito ou F e E |
+| Recarregar, trocar arma | R e Q ou roda para troca |
+| Pausar | Esc ou botão de pausa |
+
+## Dados e validação
+
+`npm run map:build` projeta o bruto fornecido em `data/processed/cabo.json` sem rede. Para atualizar deliberadamente o bruto, `npm run map:fetch` consulta a API map do OSM e reconstrói o recorte. A resposta pode mudar. O jogo não acessa a API.
+
+Com o servidor local ativo, Chrome, Playwright e FFmpeg instalados, execute um comando por vez para evitar interferência na medição.
+
+| Comando | Cobertura |
+|---|---|
+| `npm test` | Combate no Chrome, desktop e toque emulado |
+| `node tests/walk.mjs` | Deslocamento e colisão de dia |
+| `npm run shot` | Planta, câmeras diurnas e noturnas, testes de partida e comparações em docs/compare |
+| `npm run benchmark` | Amostras por preset em docs/compare/performance.json |
+| `npm run lint` e `npm run build` | Biome, TypeScript e pacote estático |
+
+O modo de comparação usa câmeras de desenvolvimento. As vistas face e trio posicionam os próprios atores do jogo para inspeção. Partidas usam a distribuição de cada onda. A revisão do HUD usa capturas durante partidas. Referências nunca entram no renderizador.
+
+## Distribuição
+
+Vercel com preset Vite, comando `npm run build`, diretório `dist` e HTTPS. Para conferir o pacote antes da publicação, use `npx vite preview`. O envio e a publicação ficam com Hermes.

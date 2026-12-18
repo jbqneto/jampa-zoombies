@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {District,amber,steel,ink} from './architecture'
-import {east,heading,nearCrossing,streets} from './map'
+import {east,heading,nearCrossing,streets,points} from './map'
 import {wreck} from './wreck'
 import {glow} from './effects'
 
@@ -11,6 +11,27 @@ export function street(scene:T.Scene,night:boolean){
  const b=new District(z,night)
  b.position.set(east(z)+x,0,z);b.rotation.y=heading(z)
  zones.push(b);return b
+ }
+ // O nó da SEMOB indica a parada, o abrigo fica recuado no passeio.
+ for(const {tags,p:[x,z]} of points){
+ if(tags.highway!=='bus_stop'||Math.abs(x-east(z))>10||Math.abs(z)>330)continue
+ const b=section(z,-5.64)
+ b.rod(0,1.58,0,.076,3.16,steel)
+ b.block(0,0,.1,.1)
+ b.sign(0,2.68,0,1.42,.39,'ÔNIBUS','#b0e2ff',Math.PI*.5)
+ if(tags.shelter!=='yes')continue
+ for(const s of [-1,1]){
+ b.box(-1.69,1.47,s*1.98,.123,2.94,.118,steel)
+ b.box(-1.01,2.83,s*1.98,1.62,.107,.116,ink)
+ }
+ b.box(-1,2.92,0,2.07,.15,4.54,0x354347,0,0,.059)
+ b.box(-1.71,1.64,0,.058,1.92,3.87,0x506573)
+ b.sign(-1.65,1.93,0,3.57,.58,'CABO BRANCO','#f0f3db',Math.PI*.5)
+ if(tags.bench==='yes'){
+ b.box(-1.27,.55,0,.59,.109,3.34,steel)
+ for(const s of [-1,1])b.box(-1.27,.29,s*1.18,.44,.55,.124,steel)
+ }
+ b.block(-1.29,0,1.02,4.04,2.88)
  }
  for(let z=-330;z<361;z+=30){
  const b=section(z)
@@ -60,19 +81,44 @@ export function street(scene:T.Scene,night:boolean){
  b.block(14,-3.76,2.33,.56,.42)
  }
  }
- for(const [z,name] of streets){
+ const zebras=points.filter(({tags,p:[x,z]})=>tags.crossing==='marked'&&Math.abs(z)<330&&Math.abs(x-east(z))<1)
+ for(const {p:[,z]} of zebras){
  const b=section(z)
  b.box(0,.015,0,10,.014,4.33,0xa43d33)
  for(let j=0;j<14;j++)b.box(-4.71+j*.72,.025,0,.38,.01,3.78,white)
+ for(const side of [-1,1]){
+ for(let i=0;i<5;i++)b.box(side*2.35,.014,side*3.1+i*.086*side,2.1-.39*i,.014,.078,white)
+ }
+ }
+ for(const [z,name] of streets){
+ const b=section(z)
  b.rod(-5.65,1.59,5.18,.083,3.2,steel)
  for(const s of [0,Math.PI])b.sign(-5.65,2.93,5.18,2.95,.49,name.replace('Avenida','Av.'),'#aaddff',s+Math.PI*.5)
  }
  for(let j=-35;j<=36;j++){
  const z=j*8+3
- if(nearCrossing(z,7)||j%5===0||night&&j%3===0)continue
+ if(zebras.some(a=>Math.abs(a.p[1]-z)<4.8)||nearCrossing(z,7)||j%5===0||night&&j%3===0)continue
  const b=section(z,3.68)
  b.rotation.y+=Math.PI+(night?.238*Math.sin(z):0)
- wreck(b,0,0,night&&j%7===1,[0xe9e9e9,0x333843,0x8e2225,0xb7bdc1,0x243450,0x928876,0xfcf9f2][Math.abs(j)%7])
+ if(j%6===4||j%6===-4){
+ b.prop('covered_car',0,0,4.52)
+ b.block(0,0,1.94,4.52,1.57)
+ }else wreck(b,0,0,night&&j%7===1,[0xe9e9e9,0x333843,0x8e2225,0xb7bdc1,0x243450,0x928876,0xfcf9f2][Math.abs(j)%7])
+ }
+ // Estacionamento ilustrativo nos vazios em torno de Buarque.
+ for(const z of [-32,-22,-12,10,20,30]){
+ const b=section(z,-9.6)
+ for(let j=-2;j<2;j++)b.box(0,.001,j*2.52,5.25,.012,.084,white)
+ if(z===20||z===-22){
+ const car=section(z-1.28,-9.6)
+ car.rotation.y+=Math.PI/2
+ wreck(car,0,0,false,z===20?0x374852:0x9c9b8a)
+ }
+ for(let i=0;i<2;i++){
+ b.prop('planter_box_01',-2.87,-3.7+i*5,1.87,Math.PI*.5)
+ b.block(-2.87,-3.7+i*5,.88,1.87,.88)
+ b.prop('fern_02',-2.87,-3.7+i*5,2.16,z+i,.75)
+ }
  }
  for(const b of zones){b.finish();scene.add(b)}
  return zones

@@ -24,8 +24,9 @@ for(const mode of process.argv.length>2?process.argv.slice(2):['night','day'])fo
  console.log(mode,mobile,preset,result.fps,result.active)
  measurements.push({mode,mobile,preset,...result})
  writeFileSync('docs/compare/performance.json',JSON.stringify(measurements,null,2))
+ if(preset===2)break
  await page.keyboard.press('Escape')
- await page.reload()
+ await page.reload({waitUntil:'domcontentloaded'})
  await page.locator('#loading').waitFor({state:'hidden',timeout:45000})
  }
  await page.close()

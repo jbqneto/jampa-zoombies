@@ -5,7 +5,7 @@ function run(file,views=[],night=false){
 }
 run('scripts/plan.mjs')
 pair('plan','references/ref-map-cabo-branco.jpg',undefined,840)
-run('tests/geo.mjs',['grid','block','avenue','bakery','tororo','promenade','seafront'])
+run('tests/geo.mjs',['grid','block','avenue','bakery','tororo','promenade','stop','seafront'])
 run('tests/walk.mjs')
 run('tests/geo.mjs',['hero','boardwalk','trio','face','props','coast'],true)
 run('tests/play.mjs')
