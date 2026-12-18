@@ -1,26 +1,47 @@
-import {east} from './map'
-import {ribbon} from './terrain'
-import * as T from 'three'
-import {surfaces} from './assets'
+import { east } from "./map";
+import { ribbon } from "./terrain";
+import * as T from "three";
+import { surfaces } from "./assets";
 
-export const clock={value:0}
-const vertexShader='varying vec2 p;void main(){p=uv;gl_Position=vec4(position.xy,0.,1.);}'
-export function pipeline(renderer:T.WebGLRenderer,scene:T.Scene){
- const type=renderer.extensions.has('EXT_color_buffer_float')||renderer.extensions.has('EXT_color_buffer_half_float')?T.HalfFloatType:T.UnsignedByteType
- const depthTexture=new T.DepthTexture(1,1)
- const target=new T.WebGLRenderTarget(1,1,{type,depthTexture})
- const viewModel=new T.WebGLRenderTarget(1,1,{type})
- const reflection=new T.WebGLRenderTarget(1,1,{type})
- const bright=new T.WebGLRenderTarget(1,1,{type,depthBuffer:false})
- const plane=new T.OrthographicCamera(-1,1,1,-1,0,1)
- const mirror=new T.PerspectiveCamera()
- const matrix=new T.Matrix4(),px=new T.Vector2()
- // A projeção da câmera espelhada é distorcida pelo relevo do asfalto e pelos pingos.
- const road=new T.Mesh(ribbon(Array.from({length:721},(_,i)=>{const z=i-360,x=east(z);return [x-5,.003,z,x+5,.003,z]}),4),new T.ShaderMaterial({
- uniforms:{mirrorMap:{value:reflection.texture},projector:{value:matrix},time:clock,
- grain:{value:surfaces.worn_asphalt_Diffuse},normalTex:{value:surfaces.worn_asphalt_nor_gl},rgh:{value:surfaces.worn_asphalt_Rough}},
- vertexShader:`varying vec3 v;void main(){v=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(v,1.);}`,
- fragmentShader:`
+export const clock = { value: 0 };
+const vertexShader =
+	"varying vec2 p;void main(){p=uv;gl_Position=vec4(position.xy,0.,1.);}";
+export function pipeline(renderer: T.WebGLRenderer, scene: T.Scene) {
+	const type =
+		renderer.extensions.has("EXT_color_buffer_float") ||
+		renderer.extensions.has("EXT_color_buffer_half_float")
+			? T.HalfFloatType
+			: T.UnsignedByteType;
+	const depthTexture = new T.DepthTexture(1, 1);
+	const target = new T.WebGLRenderTarget(1, 1, { type, depthTexture });
+	const viewModel = new T.WebGLRenderTarget(1, 1, { type });
+	const reflection = new T.WebGLRenderTarget(1, 1, { type });
+	const bright = new T.WebGLRenderTarget(1, 1, { type, depthBuffer: false });
+	const plane = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+	const mirror = new T.PerspectiveCamera();
+	const matrix = new T.Matrix4(),
+		px = new T.Vector2();
+	// A projeção da câmera espelhada é distorcida pelo relevo do asfalto e pelos pingos.
+	const road = new T.Mesh(
+		ribbon(
+			Array.from({ length: 721 }, (_, i) => {
+				const z = i - 360,
+					x = east(z);
+				return [x - 5, 0.003, z, x + 5, 0.003, z];
+			}),
+			4,
+		),
+		new T.ShaderMaterial({
+			uniforms: {
+				mirrorMap: { value: reflection.texture },
+				projector: { value: matrix },
+				time: clock,
+				grain: { value: surfaces.worn_asphalt_Diffuse },
+				normalTex: { value: surfaces.worn_asphalt_nor_gl },
+				rgh: { value: surfaces.worn_asphalt_Rough },
+			},
+			vertexShader: `varying vec3 v;void main(){v=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(v,1.);}`,
+			fragmentShader: `
  uniform sampler2D mirrorMap,grain,normalTex,rgh;
  uniform mat4 projector;
  uniform float time;
@@ -47,25 +68,58 @@ export function pipeline(renderer:T.WebGLRenderer,scene:T.Scene){
  col+=image*(.13+fresnel*.39+pool*.24)*(.54+rough*.5);
  col+=vec3(.06,.08,.105)*length(ripple);
  gl_FragColor=vec4(mix(col,vec3(.045,.065,.09),smoothstep(20.,100.,dist)),1.);
- }`
- }))
- const sheen=new T.ShaderMaterial({vertexShader:road.material.vertexShader,fragmentShader:road.material.fragmentShader})
- sheen.uniforms=road.material.uniforms
- sheen.transparent=true;sheen.depthWrite=false;sheen.blending=T.AdditiveBlending
- sheen.fragmentShader=sheen.fragmentShader.replace('gl_FragColor=vec4(mix(col,vec3(.045,.065,.09),smoothstep(20.,100.,dist)),1.);','gl_FragColor=vec4(col,.16+fresnel*.42);')
- const walk=new T.Mesh(ribbon(Array.from({length:721},(_,i)=>{const z=i-360,x=east(z);return [x+5,.084,z,x+16,.084,z]}),4),sheen)
- scene.add(road,walk)
- const uniforms={front:{value:viewModel.texture},base:{value:target.texture},depth:{value:depthTexture},light:{value:bright.texture},px:{value:px},time:clock}
- function pass(code:string){
- return new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms,vertexShader,fragmentShader:`
+ }`,
+		}),
+	);
+	const sheen = new T.ShaderMaterial({
+		vertexShader: road.material.vertexShader,
+		fragmentShader: road.material.fragmentShader,
+	});
+	sheen.uniforms = road.material.uniforms;
+	sheen.transparent = true;
+	sheen.depthWrite = false;
+	sheen.blending = T.AdditiveBlending;
+	sheen.fragmentShader = sheen.fragmentShader.replace(
+		"gl_FragColor=vec4(mix(col,vec3(.045,.065,.09),smoothstep(20.,100.,dist)),1.);",
+		"gl_FragColor=vec4(col,.16+fresnel*.42);",
+	);
+	const walk = new T.Mesh(
+		ribbon(
+			Array.from({ length: 721 }, (_, i) => {
+				const z = i - 360,
+					x = east(z);
+				return [x + 5, 0.084, z, x + 16, 0.084, z];
+			}),
+			4,
+		),
+		sheen,
+	);
+	scene.add(road, walk);
+	const uniforms = {
+		front: { value: viewModel.texture },
+		base: { value: target.texture },
+		depth: { value: depthTexture },
+		light: { value: bright.texture },
+		px: { value: px },
+		time: clock,
+	};
+	function pass(code: string) {
+		return new T.Mesh(
+			new T.PlaneGeometry(2, 2),
+			new T.ShaderMaterial({
+				uniforms,
+				vertexShader,
+				fragmentShader: `
  varying vec2 p; uniform vec2 px;uniform sampler2D base,depth,light,front;uniform float time;
  float zAt(vec2 uv){return .045/(1.00015-texture2D(depth,uv).r);}
- void main(){${code}}`}))
- }
- const extract=pass(`vec3 c=vec3(0.);
+ void main(){${code}}`,
+			}),
+		);
+	}
+	const extract = pass(`vec3 c=vec3(0.);
  for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)c+=max(texture2D(base,p+vec2(float(x),float(y))*px*2.).rgb-.53,0.);
- gl_FragColor=vec4(c*.111,1.);`)
- const compose=pass(`
+ gl_FragColor=vec4(c*.111,1.);`);
+	const compose = pass(`
  vec3 c=texture2D(base,p).rgb;
  c=mix(c,(texture2D(base,p+px*.68).rgb+texture2D(base,p-px*.68).rgb+texture2D(base,p+vec2(px.x,-px.y)*.68).rgb+texture2D(base,p-vec2(px.x,-px.y)*.68).rgb)*.25,.44);
  float z=zAt(p);float ao=0.;
@@ -84,29 +138,66 @@ export function pipeline(renderer:T.WebGLRenderer,scene:T.Scene){
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  gl_FragColor.b*=1.-.5*smoothstep(.31,.77,c.r-c.g*1.9)*(1.-smoothstep(.75,2.,c.b));gl_FragColor.rgb+=.029*(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))+time))-.5);
- `)
- let count=0
- renderer.autoClear=false
- return (camera:T.PerspectiveCamera,arms:T.Scene,eye:T.PerspectiveCamera,quality:number)=>{
- const {width:w,height:h}=renderer.domElement
- target.setSize(w,h);bright.setSize(Math.ceil(w/4),Math.ceil(h/4));px.set(1/w,1/h)
- const scale=[.32,.37,.38][quality]
- reflection.setSize(Math.round(w*scale),Math.round(h*scale))
- // Reflexos atualizam a cada três quadros quando a câmera está parada.
- const turn=Math.abs(mirror.rotation.y-camera.rotation.y)+Math.abs(mirror.rotation.x+camera.rotation.x)
- const step=Math.hypot(mirror.position.x-camera.position.x,mirror.position.z-camera.position.z,mirror.position.y+camera.position.y)
- if(count++%3===0||step>.09||turn>.02||mirror.fov!==camera.fov){
- mirror.copy(camera);mirror.position.y*=-1;mirror.rotation.x*=-1
- mirror.updateMatrixWorld()
- matrix.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse)
- walk.visible=road.visible=false
- renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(reflection);renderer.clear();renderer.render(scene,mirror)
- renderer.shadowMap.autoUpdate=true;walk.visible=road.visible=true
- }
- renderer.setRenderTarget(target);renderer.clear();renderer.render(scene,camera)
- viewModel.setSize(w,h);renderer.setRenderTarget(viewModel);renderer.setClearColor(0,0);renderer.clear()
- renderer.render(arms,eye);renderer.setClearColor(0,1)
- renderer.setRenderTarget(bright);renderer.clear();renderer.render(extract,plane)
- renderer.setRenderTarget(null);renderer.clear();renderer.render(compose,plane)
- }
+ `);
+	let count = 0;
+	renderer.autoClear = false;
+	return (
+		camera: T.PerspectiveCamera,
+		arms: T.Scene,
+		eye: T.PerspectiveCamera,
+		quality: number,
+	) => {
+		const { width: w, height: h } = renderer.domElement;
+		target.setSize(w, h);
+		bright.setSize(Math.ceil(w / 4), Math.ceil(h / 4));
+		px.set(1 / w, 1 / h);
+		const scale = [0.32, 0.37, 0.38][quality];
+		reflection.setSize(Math.round(w * scale), Math.round(h * scale));
+		// Reflexos atualizam a cada três quadros quando a câmera está parada.
+		const turn =
+			Math.abs(mirror.rotation.y - camera.rotation.y) +
+			Math.abs(mirror.rotation.x + camera.rotation.x);
+		const step = Math.hypot(
+			mirror.position.x - camera.position.x,
+			mirror.position.z - camera.position.z,
+			mirror.position.y + camera.position.y,
+		);
+		if (
+			count++ % 3 === 0 ||
+			step > 0.09 ||
+			turn > 0.02 ||
+			mirror.fov !== camera.fov
+		) {
+			mirror.copy(camera);
+			mirror.position.y *= -1;
+			mirror.rotation.x *= -1;
+			mirror.updateMatrixWorld();
+			matrix.multiplyMatrices(
+				mirror.projectionMatrix,
+				mirror.matrixWorldInverse,
+			);
+			walk.visible = road.visible = false;
+			renderer.shadowMap.autoUpdate = false;
+			renderer.setRenderTarget(reflection);
+			renderer.clear();
+			renderer.render(scene, mirror);
+			renderer.shadowMap.autoUpdate = true;
+			walk.visible = road.visible = true;
+		}
+		renderer.setRenderTarget(target);
+		renderer.clear();
+		renderer.render(scene, camera);
+		viewModel.setSize(w, h);
+		renderer.setRenderTarget(viewModel);
+		renderer.setClearColor(0, 0);
+		renderer.clear();
+		renderer.render(arms, eye);
+		renderer.setClearColor(0, 1);
+		renderer.setRenderTarget(bright);
+		renderer.clear();
+		renderer.render(extract, plane);
+		renderer.setRenderTarget(null);
+		renderer.clear();
+		renderer.render(compose, plane);
+	};
 }

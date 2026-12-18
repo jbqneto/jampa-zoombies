@@ -1,12 +1,28 @@
-import {execFileSync} from 'node:child_process'
-import {pair} from "../scripts/pair.mjs"
-function run(file,views=[],night=false){
- execFileSync(process.execPath,[file,...views],{stdio:'inherit',env:{...process.env,NIGHT:night?'1':''}})
+import { execFileSync } from "node:child_process";
+import { pair } from "../scripts/pair.mjs";
+function run(file, views = [], night = false) {
+	execFileSync(process.execPath, [file, ...views], {
+		stdio: "inherit",
+		env: { ...process.env, NIGHT: night ? "1" : "" },
+	});
 }
-run('scripts/plan.mjs')
-pair('plan','references/ref-map-cabo-branco.jpg',undefined,840)
-run('tests/geo.mjs',['grid','block','avenue','bakery','tororo','promenade','stop','seafront'])
-run('tests/walk.mjs')
-run('tests/geo.mjs',['hero','boardwalk','trio','face','props','coast'],true)
-run('tests/play.mjs')
-run('tests/compare.mjs')
+run("scripts/plan.mjs");
+pair("plan", "references/ref-map-cabo-branco.jpg", undefined, 840);
+run("tests/geo.mjs", [
+	"grid",
+	"block",
+	"avenue",
+	"bakery",
+	"tororo",
+	"promenade",
+	"stop",
+	"seafront",
+]);
+run("tests/walk.mjs");
+run(
+	"tests/geo.mjs",
+	["hero", "boardwalk", "trio", "face", "props", "coast"],
+	true,
+);
+run("tests/play.mjs");
+run("tests/compare.mjs");

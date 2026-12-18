@@ -1,6 +1,6 @@
 // Horizonte angular. O farol fica fora do terreno navegável, a quase 4 km.
 // A direção e o tamanho aparente variam com a posição local do observador.
-export const horizon=`
+export const horizon = `
 vec3 landscape(vec3 color,vec3 dir,float night,float pulse){
  color=mix(color,vec3(.039,.071,.091),night*.87*(1.-smoothstep(.0,.13,abs(dir.y))));
  vec3 target=vec3(2977.298,43.,2578.665)-cameraPosition;
@@ -24,4 +24,4 @@ vec3 landscape(vec3 color,vec3 dir,float night,float pulse){
  }
  return color;
 }
-`
+`;

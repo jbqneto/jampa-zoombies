@@ -1,29 +1,36 @@
-import * as T from 'three'
-import {coast} from './map'
-import {clock} from './atmosphere'
-import {surfaces} from './assets'
+import * as T from "three";
+import { coast } from "./map";
+import { clock } from "./atmosphere";
+import { surfaces } from "./assets";
 
-export function ocean(scene:T.Scene,night:boolean){
- const g=new T.PlaneGeometry(1,1,55,520)
- const p=g.attributes.position
- const edge=[]
- for(let i=0;i<p.count;i++){
- const z=(.5-p.getY(i))*1500-650
- const u=p.getX(i)+.5
- const d=-3.1+u*52+u ** 8*1250
- edge.push(d);p.setXYZ(i,coast(z)+d,-3.12,z)
- }
- g.setAttribute('edge',new T.Float32BufferAttribute(edge,1))
- const water=new T.Mesh(g,new T.ShaderMaterial({
- uniforms:{time:clock,normalTex:{value:surfaces.coast_sand_01_nor_gl},storm:{value:night?1:0}},
- vertexShader:`
+export function ocean(scene: T.Scene, night: boolean) {
+	const g = new T.PlaneGeometry(1, 1, 55, 520);
+	const p = g.attributes.position;
+	const edge = [];
+	for (let i = 0; i < p.count; i++) {
+		const z = (0.5 - p.getY(i)) * 1500 - 650;
+		const u = p.getX(i) + 0.5;
+		const d = -3.1 + u * 52 + u ** 8 * 1250;
+		edge.push(d);
+		p.setXYZ(i, coast(z) + d, -3.12, z);
+	}
+	g.setAttribute("edge", new T.Float32BufferAttribute(edge, 1));
+	const water = new T.Mesh(
+		g,
+		new T.ShaderMaterial({
+			uniforms: {
+				time: clock,
+				normalTex: { value: surfaces.coast_sand_01_nor_gl },
+				storm: { value: night ? 1 : 0 },
+			},
+			vertexShader: `
  uniform float time,storm;attribute float edge;varying float dist;varying vec3 v;
  void main(){
  v=position;dist=edge;
  v.y+=sin(edge*1.12+time*1.39+sin(v.z*.25))*(.044+.087*storm)+.018*sin(v.z*2.+time);
  gl_Position=projectionMatrix*viewMatrix*vec4(v,1.);
  }`,
- fragmentShader:`
+			fragmentShader: `
  varying float dist;varying vec3 v;
  uniform sampler2D normalTex;
  uniform float time,storm;
@@ -46,7 +53,8 @@ export function ocean(scene:T.Scene,night:boolean){
  gl_FragColor=vec4(col,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
- }`
- }))
- scene.add(water)
+ }`,
+		}),
+	);
+	scene.add(water);
 }
