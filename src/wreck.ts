@@ -2,32 +2,50 @@ import * as T from 'three'
 import {type District,pi,steel,ink,amber} from './architecture'
 import {glow} from './effects'
 
+const tyre=new T.TorusGeometry(.288,.091,10,36)
+const rubber=new T.MeshStandardMaterial({roughness:.89})
+const rim=new T.CylinderGeometry(.213,.213,.088,32)
+const chrome=new T.MeshStandardMaterial({roughness:.24,metalness:.71})
 // Perfis transversais da carroceria. O eixo longitudinal aponta para +Z.
 function shell(b:District,x:number,z:number,profile:number[][],color:number,glass=false){
  const v:number[]=[],uv:number[]=[],index:number[]=[]
- for(const [i,[u,w,base,top]] of profile.entries()){
- for(const [j,[side,h]] of [[-1,base],[-.98,top-.084],[-.87,top],[0,top+.036],[.87,top],[.98,top-.084],[1,base]].entries()){
+ const points=new T.CatmullRomCurve3(profile.map(([u,w,,top])=>new T.Vector3(u,w,top))).getPoints(28)
+ for(const [i,{x:u,y:w,z:top}] of points.entries()){
+ const base=glass?.89:.33
+ for(const [j,[side,h]] of [[-.98,base],[-1,base+.061],[-1,top-.16],[-.98,top-.076],[-.92,top-.014],[-.72,top+.017],[0,top+.038],[.72,top+.017],[.92,top-.014],[.98,top-.076],[1,top-.16],[1,base+.061],[.98,base]].entries()){
  v.push(x+side*w,h,z+u)
  uv.push((side+1)*.5,(u+2.5)*.2)
- if(i&&j){const k=i*7+j;index.push(k-8,k-1,k,k,k-7,k-8)}
+ if(i&&j){const k=i*13+j;index.push(k-14,k-1,k,k,k-13,k-14)}
  }
  }
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(v,3))
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  geo.setIndex(index);geo.computeVertexNormals()
- const mat=new T.MeshStandardMaterial({color,map:glass||!b.night?null:b.rust.map,metalness:glass?.65:.42,roughness:glass?.19:b.night?.61:.26,side:T.DoubleSide})
+ const mat=new T.MeshStandardMaterial({color,map:glass||!b.night?null:b.rust.map,metalness:glass?.4:.39,roughness:glass?.099:b.night?.48:.23,side:T.DoubleSide})
+ if(glass){
+ mat.onBeforeCompile=shader=>{
+ shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+ float edge=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
+ vec3 ref=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+ outgoingLight+=vec3(.066,.09,.115)*(.38+edge*1.6)*smoothstep(-.4,.28,ref.y)*${b.night?'.14':'1.'};
+ #include <opaque_fragment>`)
+ }
+ }
  const part=new T.Mesh(geo,mat);part.castShadow=true;b.add(part)
 }
 export function wreck(b:District,x:number,z:number,van=false,paint=0x867679){
  const box=b.box.bind(b),body=van?0x65746b:paint
  shell(b,x,z,[[-2.42,.84,.42,.71],[-2.21,.98,.46,.91],[-1.42,1.015,.4,1.01],[.86,1.01,.44,1.04],[1.68,1.02,.37,.98],[2.22,.96,.41,.92],[2.36,.91,.44,.78]],body)
- const roof=van?2.36:1.55
- shell(b,x,z,[[-1.51,.94,.71,1.01],[-.66,.86,.87,roof],[van?2.15:.81,.87,.91,roof],[van?2.34:1.52,.94,.79,1.01]],0x131a21,true)
- box(x,roof+.05,z+(van?.77:.08),1.68,.112,van?2.95:1.65,body,0,0,0,'round')
+ const roof=van?2.36:1.46
+ shell(b,x,z,[[-1.57,.96,.71,.958],[-.66,.85,.87,roof],[.23,.85,.87,roof+.052],[van?2.15:.78,.85,.91,roof],[van?2.34:1.72,.94,.79,.981]],0x131a21,true)
+ box(x,roof+.056,z+(van?.77:.08),1.59,.094,van?2.95:1.51,body,0,0,0,'round')
  for(const s of [-1,1]){
  const flank=x+s*.995
- box(flank,.86,z,.076,.076,4.27,steel)
+ box(flank,.762,z,.042,.023,4.11,steel)
+ box(flank,.65,z,.046,.64,.018,ink)
+ box(x+s*.876,1.23,z+1.16,.11,1.13,.14,body,0,-1.099)
+ box(x+s*.89,.975,z,.062,.047,2.38,steel)
  box(flank,.39,z,.084,.144,2.38,ink)
  box(x+s*.88,(roof+1)/2,z+.14,.105,roof-1,.119,ink)
  box(x+s*.86,(roof+1)/2,z-1.08,.085,van?1.64:1.047,.098,steel,0,van?.56:1)
@@ -40,19 +58,30 @@ export function wreck(b:District,x:number,z:number,van=false,paint=0x867679){
  }
  for(const t of [-1,1]){
  const u=z+t*1.52
- b.rod(flank,.417,u,.86,.31,0x111016,pi/2)
- b.rod(x+s*1.157,.417,u,.57,.055,steel,pi/2)
- b.rod(x+s*1.19,.417,u,.37,.06,0x282530,pi/2)
- for(let j=0;j<8;j++)b.rod(x+s*1.22,.417+.142*Math.sin(j*pi/4),u+.142*Math.cos(j*pi/4),.065,.044,ink,pi/2)
+ b.place(tyre,rubber,x+s*.967,.379,u,1,1,1.6,0x141619,pi/2)
+ b.place(rim,chrome,x+s*1.07,.379,u,1,1,1,steel,0,0,pi/2)
+ b.rod(x+s*1.119,.379,u,.388,.031,0x272935,pi/2)
+ for(let j=0;j<10;j++){
+ const a=j*pi/5
+ box(x+s*1.14,.379+.116*Math.cos(a),u+.116*Math.sin(a),.019,.15,.029,0xb4b8b8,0,a)
+ }
+ b.rod(x+s*1.148,.379,u,.108,.038,0xa3a5a9,pi/2)
  box(flank,.93,z+t*.42,.072,.054,.23,steel)
  }
  }
  for(const s of [-1,1]){
- box(x,.62,z+s*2.35,1.92,.47,.12,ink,0,0,0,'round')
- box(x,.372,z+s*2.41,2.03,.18,.17,0x777779,0,0,0,'round')
- for(let j=-10;j<=10;j++)box(x+j*.052,.67,z+s*2.423,.025,.306,.045,steel)
+ box(x,.607,z+s*2.347,1.84,.49,.136,body,0,0,0,'round')
+ box(x,.386,z+s*2.387,1.9,.159,.124,ink,0,0,0,'round')
+ box(x,.642,z+s*2.427,1.089,.284,.072,ink,0,0,0,'round')
+ for(let j=-3;j<=3;j++)box(x,.642+j*.04,z+s*2.469,1.037,.012,.017,steel)
  box(x,.421,z+s*2.512,.47,.13,.024,0xddddce)
- for(const j of [-1,1])for(const offset of [.645,.866]){
+ for(const j of [-1,1]){
+ const lens=s>0?0xc22111:0xd9e4ed
+ box(x+j*.729,.742,z+s*2.423,.419,.158,.08,0x27282b,j*s*.22,0,j*.16,'round')
+ box(x+j*.724,.759,z+s*2.474,.374,.081,.038,lens,j*s*.22,0,j*.16,'round')
+ box(x+j*.748,.505,z+s*2.427,.191,.051,.035,0xab9e75)
+ }
+ if(van)for(const j of [-1,1])for(const offset of [.645,.866]){
  b.rod(x+j*offset,.694,z+s*2.445,.222,.12,steel,0,pi/2)
  b.rod(x+j*offset,.694,z+s*2.51,.183,.022,van&&j<0&&s<0?amber:s>0?0xa32012:0xdbdbca,0,pi/2)
  }
