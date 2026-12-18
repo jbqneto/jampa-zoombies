@@ -1,5 +1,6 @@
-import { east } from "./map";
-import { ribbon } from "./terrain";
+import { roadWidth } from "./frontage";
+import { east, roads, streets } from "./map";
+import { ribbon, route } from "./terrain";
 import * as T from "three";
 import { surfaces } from "./assets";
 
@@ -101,7 +102,13 @@ export function pipeline(renderer: T.WebGLRenderer, scene: T.Scene) {
 		),
 		sheen,
 	);
-	scene.add(road, walk);
+	// Os ramais usam a mesma projeção planar em uma camada aditiva fina.
+	const sideStreets = new T.Group();
+	for (const a of roads)
+		if (streets.some(([, name]) => name === a.tags.name)) {
+			sideStreets.add(new T.Mesh(route(a, roadWidth(a), -0.0006), sheen));
+		}
+	scene.add(road, walk, sideStreets);
 	const uniforms = {
 		front: { value: viewModel.texture },
 		base: { value: target.texture },
@@ -183,13 +190,13 @@ export function pipeline(renderer: T.WebGLRenderer, scene: T.Scene) {
 				mirror.projectionMatrix,
 				mirror.matrixWorldInverse,
 			);
-			walk.visible = road.visible = false;
+			sideStreets.visible = walk.visible = road.visible = false;
 			renderer.shadowMap.autoUpdate = false;
 			renderer.setRenderTarget(reflection);
 			renderer.clear();
 			renderer.render(scene, mirror);
 			renderer.shadowMap.autoUpdate = true;
-			walk.visible = road.visible = true;
+			sideStreets.visible = walk.visible = road.visible = true;
 		}
 		renderer.setRenderTarget(target);
 		renderer.clear();

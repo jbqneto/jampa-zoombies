@@ -10,6 +10,26 @@ import { cue } from "./audio";
 export function ruins(scene: T.Scene) {
 	const zones: District[] = [],
 		fires: T.Vector3[] = [];
+	// Interdição fictícia de Odilon. Deixa uma passagem entre os veículos.
+	const corner = new District(-77, true);
+	corner.position.set(-56, 0, -76);
+	corner.rotation.y = -1.24;
+	wreck(corner, -2.61, 1, true);
+	fire(corner, -2.61, 1.02, -0.48);
+	fires.push(corner.localToWorld(new T.Vector3(-2.61, 2.1, -0.48)));
+	wreck(corner, 3.8, -9, false, 0x566268);
+	for (let i = 0; i < 3; i++) {
+		const x = i * 3.48 - 3.5,
+			z = i === 1 ? -15 : 6;
+		corner.prop("concrete_road_barrier_02", x, z, 3.21, 0.16 * i);
+		corner.block(x, z, 3.22, 0.84, 1.13);
+		debris(corner, x, z + 0.74);
+	}
+	corner.prop("barrel_03", -4.37, 7, 1.17, 0.23);
+	corner.block(-4.37, 7, 0.8, 0.8, 1.17);
+	corner.finish();
+	zones.push(corner);
+	scene.add(corner);
 	for (let k = -6; k <= 6; k++) {
 		const z = 48 * k;
 		const b = new District(z, true);
@@ -22,8 +42,9 @@ export function ruins(scene: T.Scene) {
 			fire(b, x, y, v);
 			fires.push(b.localToWorld(new T.Vector3(x, y + 1.24, v)));
 		};
-		wreck(b, -3.69, 13, k % 2 !== 0);
-		flame(-3.54, 0.92, 11.38);
+		const drift = Math.sin(k * 17) * 3.1;
+		wreck(b, -3.69, 13 + drift, k % 2 !== 0);
+		flame(-3.54, 0.92, 11.38 + drift);
 		if (k % 2 === 0) {
 			flame(3.76, 0.99, 20.64);
 			if (k === 0) flame(5.62, 0.35, -5.24);
@@ -31,7 +52,7 @@ export function ruins(scene: T.Scene) {
 		for (const [x, v] of [
 			[-3.85, 20],
 			[3.72, -9],
-			[-3.72, -13],
+			[-3.72, -13 + drift],
 		]) {
 			b.prop("concrete_road_barrier_02", x, v, 3.35, 0.13);
 			b.block(x, v, 3.36, 0.82, 1);
@@ -51,7 +72,7 @@ export function ruins(scene: T.Scene) {
 		}
 		for (let i = 0; i < 15; i++) {
 			const x = i % 3 === 0 ? 14.71 : i % 2 ? 5.13 : -5.02,
-				v = -22 + i * 3.1;
+				v = -22 + i * 3.1 + 0.83 * Math.sin(k * 5 + i);
 			b.prop(
 				["wooden_crate_01", "barrel_03", "old_military_crate"][i % 3],
 				x,
@@ -73,7 +94,7 @@ export function ruins(scene: T.Scene) {
 		}
 		for (let i = 0; i < 122; i++)
 			b.box(
-				Math.sin(i * 81) * 7 + 2,
+				Math.sin(i * 81 + k * 15) * 7 + 2,
 				0.089,
 				-22 + i * 0.369,
 				0.11 + (i % 6) * 0.062,
