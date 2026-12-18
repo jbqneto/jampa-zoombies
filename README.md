@@ -44,3 +44,5 @@ O modo de comparação usa câmeras de desenvolvimento. As vistas face e trio po
 ## Distribuição
 
 Vercel com preset Vite, comando `npm run build`, diretório `dist` e HTTPS. Para conferir o pacote antes da publicação, use `npx vite preview`. O envio e a publicação ficam com Hermes.
+
+Abra [a galeria lado a lado](docs/compare/index.html) pelo servidor Vite ou pelo sistema de arquivos. A galeria usa as referências já fornecidas no repositório. Os pares JPEG ficam na mesma pasta e são gerados localmente pelo comando de captura. O parâmetro `?stats` ou `?mode=night&stats` mostra fps, resolução interna e chamadas de desenho. `node tests/victory.mjs` exercita as três ondas com mira automatizada por eventos de mouse. Depois de gerar o build, `node tests/production.mjs` abre o pacote estático, bloqueia conexões externas e verifica os dois menus e um disparo.
