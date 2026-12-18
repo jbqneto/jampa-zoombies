@@ -4,6 +4,8 @@ const browser=await chromium.launch({channel:'chrome',headless:!process.env.DISP
 const top='references/ref-map-cabo-branco.jpg'
 const photo='references/commons/commons-orla-tambau-cabo-branco.jpg'
 const cameras={
+ hero:['references/nano-banana/01-hero-fps.jpg',-11.14,1.65,25,-.168,-.035],
+ boardwalk:['references/nano-banana/02-promenade-kiosks.jpg',-1,1.7,23,-.04,-.035],
  grid:[top,-16,1.66,0,0,0,true],
  block:[photo,-36,16,-32,2.71,-.32],
  bakery:[photo,-22,1.78,-91,-1.64,.084],
@@ -16,7 +18,7 @@ try{
 const p=await browser.newPage()
 p.on('pageerror',console.error)
 p.on('console',m=>{if(m.type()!=='debug')console.log(m.text().slice(0,320))})
-await p.goto('http://localhost:5173/?compare')
+await p.goto('http://localhost:5173/?compare'+(process.env.NIGHT?'&mode=night':''))
 await p.locator('#loading').waitFor({state:'hidden',timeout:16000})
 for(const key of process.argv.slice(2)){
  const [ref,...pose]=cameras[key]

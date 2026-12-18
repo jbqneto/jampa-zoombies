@@ -1,26 +1,35 @@
-import {clock} from './atmosphere'
+import {armory,infected} from './actors'
+import {clock,pipeline} from './atmosphere'
 import '@fontsource/barlow/latin-600.css'
 import '@fontsource/barlow-condensed/latin-700.css'
 import '@fontsource/barlow-condensed/latin-900.css'
 import '@fontsource/barlow-condensed/latin-800-italic.css'
 import './style.css'
 import * as T from 'three'
-import {load} from './assets'
+import {load,reinforcements} from './assets'
 import {world} from './world'
 import {el,controls,settings} from './controls'
 import {player} from './player'
 
 async function start(){
  const params=new URLSearchParams(location.search)
- const night=false
+ const night=params.get('mode')==='night'
+ el('mode').onclick=()=>{location.search=night?'':'mode=night'}
+ if(night){
+ el('mode').textContent='Explorar de dia'
+ el('play').querySelector('span')?.replaceChildren('Sobreviver')
+ }
  document.body.classList.toggle('day',!night)
- const renderer=new T.WebGLRenderer({canvas:el('view'),powerPreference:'high-performance',antialias:true})
+ const renderer=new T.WebGLRenderer({canvas:el('view'),powerPreference:'high-performance',antialias:!night})
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
  renderer.toneMapping=T.ACESFilmicToneMapping
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(61,1,.1,1800)
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(61,1,night?.045:.1,night?300:1800)
  const env=await load(renderer,value=>el('bar').style.width=value*95+'%',night)
  await document.fonts.load('700 90px "Barlow Condensed"')
- const level=world(scene,env)
+ if(night)await reinforcements()
+ const level=world(scene,env,night)
+ const gun=night?armory(env):null,draw=night?pipeline(renderer,scene):null
+ const enemies=night?[infected(scene,-12,19),infected(scene,-14.5,16,1),infected(scene,-12,10,2)]:[]
  const input=controls(()=>{
  camera.aspect=innerWidth/innerHeight
  const scale=Math.min(devicePixelRatio,[940,1376,1920][settings.quality]/innerWidth)
@@ -37,7 +46,7 @@ async function start(){
  document.body.classList.add('review')
  Object.assign(window,{lookAt:(x:number,y:number,z:number,a:number,v:number,overhead=false)=>{
  hero.pose(x,y,z,a,v);flat=overhead
- scene.fog=flat?null:new T.FogExp2(0x91abc5,.0029)
+ if(!night)scene.fog=flat?null:new T.FogExp2(0x91abc5,.0029)
  }})
  }
  function frame(now:number){
@@ -51,7 +60,11 @@ async function start(){
  const degrees=(Math.round(hero.yaw*180/Math.PI)%360+360)%360
  el('compass').textContent=[-60,-30,0,30,60].map(d=>{const angle=(degrees+d+360)%360;return ['N','NE','L','SE','S','SO','O','NO'][angle/45]||angle+'°'}).join('　　 ')
  level.update(camera.position,settings.quality,flat)
- renderer.render(scene,flat?plan:camera)
+ if(draw&&gun){
+ for(const e of enemies){e.body.rotation.y=.17;e.animate('walk',dt,clock.value)}
+ gun.update(clock.value,camera.aspect,dt,{index:0,aim:false,kick:0,reload:0,flash:0,sway:0,change:0},.52)
+ draw(camera,gun.arms,gun.eye,settings.quality)
+ }else renderer.render(scene,flat?plan:camera)
  el('loading').hidden=true
  }
  requestAnimationFrame(frame)

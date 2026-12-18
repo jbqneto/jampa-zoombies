@@ -94,6 +94,16 @@ function generic(b:District,a:Shape,custom?:Design){
  const tint=[0x637581,0xc4d3cc,0x909eae,0x4d6268][(j*f+f+j+a.id)%4]
  box(u,y+horizon,.058,opening,h,.096,tint,'glass')
  if(!full)continue
+ if(b.night&&f===0&&(a.id+j)%3!==0){
+ for(let k=0;k<4;k++){
+ const [px,pz]=point(u,.298+.029*k)
+ b.box(px,.64+.43*k,pz,opening+.09,.22,.077,0x76513b,angle,0,Math.sin(j*8+k)*.16,'rust')
+ }
+ }
+ if(b.night&&full&&f>0&&(a.id*7+j*3+f)%11===0){
+ const [px,pz]=point(u,.115)
+ b.box(px,y+horizon,pz,opening*.94,h*.94,.01,new T.Color(.49,.253,.086),angle)
+ }
  box(u,y+horizon,.17,.06,h,.083,steel)
  box(u,y+horizon+h/2,.27,opening+.23,.155,.62,wall)
  box(u,y+horizon-h/2,.16,opening+.18,.125,.37,wall)
@@ -114,6 +124,10 @@ function generic(b:District,a:Shape,custom?:Design){
  }
  }
  if(full)box(-w*.48,y+1.54,.21,.23,3.1,.5,color)
+ }
+ if(front&&b.night&&custom?.hotel&&w>9){
+ const [px,pz]=point(w*.39,.95)
+ b.sign(px,height*.58,pz,1.3,Math.min(7,height*.7),'HOTEL','#ff5a47',angle+1.12,true)
  }
  if(front&&custom){
  const width=Math.min(w,Math.max(4.5,custom.label.length*.51))

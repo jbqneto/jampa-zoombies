@@ -39,7 +39,7 @@ export function vegetation(scene:T.Scene,night:boolean){
  }
  for(const {tags,p:[x,z]} of points)if(tags.natural==='tree'&&Math.abs(z)<420)plant(x,z,Number(tags.height)||7.8)
  for(let z=-370;z<401;z+=9){
- if(!nearCrossing(z,5)&&z%4)plant(east(z)-6.3,z,5.6+Math.sin(z)*1.57)
+ if(!nearCrossing(z,5)&&z%4&&z!==17)plant(east(z)-6.3,z,5.6+Math.sin(z)*1.57)
  if(!points.some(a=>a.tags.natural==='tree'&&Math.hypot(a.p[0]-east(z)-18,a.p[1]-z)<6))plant(east(z)+18+2*Math.cos(z),z,8.35+Math.sin(z)*2.11)
  }
  for(const b of zones.values()){b.finish();scene.add(b)}

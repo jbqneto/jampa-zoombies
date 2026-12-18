@@ -1,0 +1,82 @@
+import * as T from 'three'
+import {District,debris,steel,wood} from './architecture'
+import {fire,weather,mist} from './effects'
+import {east,heading} from './map'
+import {wreck} from './wreck'
+import {clock} from './atmosphere'
+import {cue} from './audio'
+
+export function ruins(scene:T.Scene){
+ const zones:District[]=[],fires:T.Vector3[]=[]
+ for(let k=-6;k<=6;k++){
+ const z=48*k
+ const b=new District(z,true)
+ b.position.set(east(z),0,z);b.rotation.y=heading(z)
+ scene.add(b);zones.push(b)
+ mist(b,-18)
+ const flame=(x:number,y:number,v:number)=>{
+ fire(b,x,y,v)
+ fires.push(b.localToWorld(new T.Vector3(x,y+1.24,v)))
+ }
+ wreck(b,-3.69,13,k%2!==0)
+ flame(-3.54,.92,11.38)
+ if(k%2===0)flame(3.76,.99,20.64)
+ else flame(14.98,.32,-8)
+ for(const [x,v] of [[-3.85,20],[3.72,-9],[-3.72,-13]]){
+ b.prop('concrete_road_barrier_02',x,v,3.35,.13)
+ b.block(x,v,3.36,.82,1)
+ for(let j=0;j<7;j++)b.box(x-1.25+j*.413,.71,v+.41,.17,.36,.065,0xe6a43b,.12,0,-.52)
+ }
+ for(let i=0;i<15;i++){
+ const x=i%3===0?14.71:i%2?5.13:-5.02,v=-22+i*3.1
+ b.prop(['wooden_crate_01','barrel_03','old_military_crate'][i%3],x,v,1.08,i*.75,x>5?.07:0)
+ b.block(x,v,.91,.94,1)
+ for(let j=0;j<2;j++)b.prop('trashbag',x+Math.sin(j)*.42,v-.86-j*.41,.69+j*.09,j,.07)
+ }
+ for(let i=0;i<122;i++)b.box(Math.sin(i*81)*7+2,.089,-22+i*.369,.11+i%6*.062,.071,.18,i%5?steel:wood,i,0,.14,'rust')
+ debris(b,5.32,8);debris(b,-5.34,-5);debris(b,14,-14)
+ for(let j=0;j<4;j++)b.prop('old_tyre',4.77+j*.37,8.35-j*.54,.76,j,.55+j*.08,.46)
+ for(let j=0;j<3;j++)for(let i=0;i<6;i++)b.box(-3.8+j*.064,.137+j*.22,18+i*.588,.86,.265,.65,i%2?0x90866d:0x736d59,.08*i,0,0,'round')
+ b.block(-3.8,19.5,1,3.6,.79)
+ b.finish()
+ }
+ return {zones,fires}
+}
+export function storm(scene:T.Scene,env:T.Texture,fires:T.Vector3[]){
+ const rain=weather(scene)
+ scene.fog=new T.FogExp2(0x465b6b,.022)
+ scene.environment=env;scene.environmentIntensity=.15
+ scene.background=env;scene.backgroundIntensity=.018
+ const sky=new T.Mesh(new T.SphereGeometry(195,40,28),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{clouds:{value:env}},vertexShader:`varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform sampler2D clouds;varying vec3 dir;void main(){
+ vec3 d=normalize(dir);vec2 uv=vec2(atan(d.z,d.x)*.15915+.5,asin(d.y)*.31831+.5);
+ float l=texture2D(clouds,uv).r;
+ float light=exp(-length(d-vec3(-.17,.19,-.98))*6.);
+ vec3 sky=vec3(.049,.088,.109)*(min(2.2,l*.16)+.07+light*3.1);
+ gl_FragColor=vec4(sky,1.);
+ }`}))
+ sky.renderOrder=-2;scene.add(sky)
+ const hemi=new T.HemisphereLight(0xbde5ff,0x645768,.38)
+ const moon=new T.DirectionalLight(0xbadfff,.76)
+ moon.castShadow=true;moon.shadow.mapSize.setScalar(1024)
+ Object.assign(moon.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:90})
+ moon.shadow.normalBias=.021;moon.shadow.bias=-.0002
+ const fill=new T.PointLight(0xddf3ff,17,9)
+ const flames=[new T.PointLight(0xff6319,66,12),new T.PointLight(0xff7926,53,11)]
+ scene.add(hemi,moon,moon.target,fill,...flames)
+ let next=9
+ return (pos:T.Vector3,q:number)=>{
+ const t=clock.value
+ rain(q);sky.position.copy(pos)
+ moon.castShadow=q>0
+ moon.target.position.copy(pos)
+ moon.position.copy(pos).add(new T.Vector3(11,28,-19))
+ fill.position.copy(pos);fill.position.y+=.74
+ fires.sort((a,b)=>a.distanceToSquared(pos)-b.distanceToSquared(pos))
+ flames.forEach((f,i)=>{
+ f.position.copy(fires[i]);f.intensity=46+9*Math.sin(t*21+i)+7*Math.cos(t*33)
+ })
+ if(t>=next){cue('thunder');next=t+11+Math.random()*9}
+ hemi.intensity=.35+(next-t<.32?1.09*Math.abs(Math.sin(t*34)):0)
+ }
+}

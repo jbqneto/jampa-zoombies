@@ -78,8 +78,8 @@ export function mist(group:T.Group,z:number){
 }
 export function fire(scene:T.Object3D,x:number,y:number,z:number){
  const group=new T.Group();scene.add(group);group.position.set(x,y,z)
- const particles=Array.from({length:9},(_,i)=>[(i%4-1.5)*.4,0,Math.random()*1.3-.67,1.+Math.random()*.64,2.2+Math.random()*2.9,.38+Math.random()*.24,Math.random()])
- cloud(group,'flame03_16x4',particles,'vec4(pow(texel.rgb,vec3(1.7,2.4,4.))*vec3(4.9,1.13,.236),texel.a*.86)',true)
+ const particles=Array.from({length:9},(_,i)=>[(i%4-1.5)*.4,0,Math.random()*1.3-.67,1.+Math.random()*.64,1.6+Math.random()*1.97,.38+Math.random()*.24,Math.random()])
+ cloud(group,'flame03_16x4',particles,'vec4(pow(texel.rgb,vec3(1.7,2.4,4.))*vec3(3.5,.87,.19),texel.a*.86)',true)
  cloud(group,'wispysmoke02_8x8',Array.from({length:14},()=>[Math.random()-.5,.82,Math.random()-.5,5,6,.12,Math.random()]),'vec4(vec3(.016,.014,.021)+texel.r*.024,texel.a*.86)',false)
  cloud(group,'spark',Array.from({length:65},()=>[Math.random()*2-1,.24,Math.random()*1.6-.8,.03,.096,.32+Math.random()*.76,Math.random()]),'vec4(6.,1.22,.08,texel.a)',true)
  glow(group,0,1.34,0,7,new T.Color(1.25,.126,.008))

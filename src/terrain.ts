@@ -4,7 +4,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {roads,east,coast,elevation,buildings,levels,isKiosk,center,type Point,type Shape} from './map'
 import {surfaces} from './assets'
 
-function ribbon(pairs:number[][],repeat:number){
+export function ribbon(pairs:number[][],repeat:number){
  const pos:number[]=[],uv:number[]=[],tri:number[]=[]
  let length=0
  pairs.forEach(([x,y,z,u,v,w],i)=>{

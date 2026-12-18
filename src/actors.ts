@@ -58,8 +58,8 @@ export function infected(scene:T.Scene,x:number,z:number,kind=0){
 }
 export function armory(env:T.Texture){
  const arms=new T.Scene(),eye=new T.PerspectiveCamera(54,1,.012,8)
- arms.environment=env;arms.environmentIntensity=.75
- const key=new T.DirectionalLight(0xc0e5ff,4.3),rim=new T.DirectionalLight(0x6bb2e4,1.35)
+ arms.environment=env;arms.environmentIntensity=.57
+ const key=new T.DirectionalLight(0xc0e5ff,2.83),rim=new T.DirectionalLight(0x6bb2e4,1.35)
  key.position.set(.9,1,.25);rim.position.set(-1,.11,-.62)
  arms.add(key,rim,new T.HemisphereLight(0xcfdfff,0x646476,.47))
  const rifle=models.m4a1.scene
@@ -121,13 +121,13 @@ export function armory(env:T.Texture){
  return {arms,eye,update(t:number,aspect:number,dt:number,game:{index:number,aim:boolean,kick:number,reload:number,flash:number,sway:number,change:number},warm:number){
  eye.aspect=aspect;eye.updateProjectionMatrix()
  ads=T.MathUtils.lerp(ads,game.aim?1:0,1-Math.exp(-dt*17))
- rim.color.set(0x6bb2e4).lerp(new T.Color(0xff7f23),warm);rim.intensity=1.35+warm*5
+ rim.color.set(0x6bb2e4).lerp(new T.Color(0xff7f23),warm);rim.intensity=1.1+warm*3
  const {index,kick,reload,sway,change}=game
  const {gun,clip,arm,slide,base,rest,bolt,tip}=weapons[index]
  rifle.visible=index===0;pistol.visible=!rifle.visible
  const dip=Math.sin(reload*Math.PI)
  const shift=(1-ads)*(.002*Math.sin(t*1.77)+.007*Math.sin(sway))
- gun.position.set((index?.076:.095)*(1-ads)+shift+dip*.03,T.MathUtils.lerp(index?-.14:-.182,index?-.069:-.1275,ads)+shift-dip*.085-change*.28,(index?-.44:-.368)+kick*.036+ads*.032)
+ gun.position.set((index?.076:.105)*(1-ads)+shift+dip*.03,T.MathUtils.lerp(index?-.14:-.194,index?-.069:-.1275,ads)+shift-dip*.085-change*.28,(index?-.44:-.39)+kick*.036+ads*.032)
  gun.rotation.set((1-ads)*.032+kick*.086+dip*.27-change*.66,(1-ads)*(index?.108:.146)-dip*.29,-.032*(1-ads)+dip*.54)
  if(clip&&rest)clip.position.copy(rest).y-=dip*.45
  if(arm&&base){arm.quaternion.copy(base);arm.rotateX(dip*.74);arm.rotateY(dip*.64)}

@@ -439,3 +439,11 @@ nav button{border-radius:3px;background:#12141788;border-color:#fff2}
 .day #play:hover{background:#1b948a}
 .day #compass{display:none}
 .day.playing #compass{display:block}
+body:not(.day) main h1,body:not(.day) .location{display:none}
+.row{white-space:nowrap}
+#mode{background:#121c24ca}
+.day #mode{background:#b82921}
+@media(max-height:500px){
+ .row button,#play{padding:0 1em}
+ body:not(.day) section{bottom:11vh}
+}
