@@ -2,7 +2,7 @@ import * as T from 'three'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {glow} from './effects'
-import {models,surfaces} from './assets'
+import {models,surfaces,canvas,texture} from './assets'
 
 export function infected(scene:T.Scene,x:number,z:number,kind=0){
  const model=models.city
@@ -98,10 +98,20 @@ export function armory(env:T.Texture){
  rifle.scale.setScalar(.5)
  arms.add(rifle)
  const optic=new T.Group()
- for(let i=0;i<5;i++){
- const lens=new T.Mesh(new T.CylinderGeometry(.053,.053,.019,32,1,true),new T.MeshStandardMaterial({color:i%2?0x343e45:0x191d21,map:surfaces.concrete_wall_004_Diffuse,roughness:.43,metalness:.63,side:T.DoubleSide}))
- lens.rotation.x=Math.PI/2;lens.position.z=i*.019;optic.add(lens)
+ // Janela da mira holográfica com aro chanfrado em três camadas.
+ const hood=new T.Shape()
+ const outline=(s:T.Path,w:number,h:number)=>{
+ s.moveTo(-w,-h);s.lineTo(-w,h-.023)
+ s.quadraticCurveTo(-w,h,-w+.025,h)
+ s.lineTo(w-.025,h);s.quadraticCurveTo(w,h,w,h-.023)
+ s.lineTo(w,-h);s.closePath()
  }
+ outline(hood,.057,.05)
+ const cut=new T.Path();outline(cut,.048,.041)
+ hood.holes.push(cut)
+ const housing=new T.ExtrudeGeometry(hood,{depth:.054,bevelSegments:2,bevelThickness:.003,bevelSize:.002})
+ const lens=new T.Mesh(housing,new T.MeshStandardMaterial({color:0x363b3d,map:surfaces.concrete_wall_004_Diffuse,roughness:.48,metalness:.63}))
+ optic.add(lens)
  const mount=new T.Mesh(new RoundedBoxGeometry(.112,.069,.152,2,.014),new T.MeshStandardMaterial({color:0x525e68,map:surfaces.concrete_wall_004_Diffuse,metalness:.63,roughness:.48}))
  mount.position.set(0,-.076,.042);optic.add(mount)
  optic.position.set(0,.255,.008)
@@ -123,11 +133,15 @@ export function armory(env:T.Texture){
  const ring=new T.Mesh(new T.TorusGeometry(.053,.005,8,36),cap)
  ring.position.z=s<0?-.008:.086;optic.add(ring)
  }
- for(let i=0;i<24;i++){
- const a=i/24*Math.PI*2
- const grip=new T.Mesh(new T.BoxGeometry(.007,.005,.033),cap)
- grip.position.set(Math.sin(a)*.053,Math.cos(a)*.053,.054);grip.rotation.z=-a;optic.add(grip)
+ for(const side of [-1,1]){
+ const guard=new T.Mesh(new RoundedBoxGeometry(.008,.091,.068,2,.002),cap)
+ guard.position.set(side*.062,-.017,.027);optic.add(guard)
  }
+ const c=canvas(256,64)
+ c.fillStyle='#19212a';c.fillRect(0,0,256,64)
+ c.font='700 36px "Barlow Condensed"';c.fillStyle='#a5adb4';c.fillText('−   NV    +     •    03',15,45)
+ const marking=new T.Mesh(new T.PlaneGeometry(.097,.024),new T.MeshStandardMaterial({map:texture(c),roughness:.6}))
+ marking.position.set(0,-.071,.122);optic.add(marking)
  for(let j=0;j<7;j++){
  const vent=new T.Mesh(new T.BoxGeometry(.118,.008,.006),cap)
  vent.position.set(0,-.071,.009+j*.012);optic.add(vent)
@@ -136,10 +150,12 @@ export function armory(env:T.Texture){
  const wheel=new T.Mesh(new T.CylinderGeometry(.018,.018,.018,18),cap)
  wheel.rotation.z=Math.PI/2;wheel.position.set(s*.055,.002,.013);optic.add(wheel)
  }
- const glass=new T.Mesh(new T.CircleGeometry(.051,32),new T.MeshBasicMaterial({transparent:true,opacity:.12,color:0x137794}))
- glass.position.z=.044;optic.add(glass)
+ const glass=new T.Mesh(new T.PlaneGeometry(.099,.083),new T.MeshBasicMaterial({transparent:true,opacity:.12,color:0x137794}))
+ glass.position.z=.025;optic.add(glass)
  const dot=new T.Mesh(new T.CircleGeometry(.0025),new T.MeshBasicMaterial({color:new T.Color(4,.01,.004)}))
- dot.position.z=.084;optic.add(dot)
+ dot.position.z=.052;optic.add(dot)
+ const reticle=new T.Mesh(new T.RingGeometry(.012,.0129,48),new T.MeshBasicMaterial({color:new T.Color(1.6,.01,.004),transparent:true,opacity:.75}))
+ reticle.position.z=.052;optic.add(reticle)
  const weapons=[rifle,pistol].map(gun=>{
  const clip=gun.getObjectByName('Magazine')
  const slide=gun.getObjectByName('ChargingHandle')

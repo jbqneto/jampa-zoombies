@@ -1,3 +1,4 @@
+import {monitor} from './monitor'
 import {combat} from './combat'
 import {armory} from './actors'
 import {clock,pipeline} from './atmosphere'
@@ -36,10 +37,11 @@ async function start(){
  renderer.setSize(Math.round(innerWidth*scale),Math.round(innerHeight*scale),false)
  camera.updateProjectionMatrix()
  })
- let last=0,next=0,frames=0
+ let last=0,next=0
+ const meter=monitor(renderer,params.has('stats'))
  const hero=player(camera,level.nav)
  const game=night?combat(scene,camera,level.nav,()=>input.toggle(false)):null
- if(import.meta.env.DEV)Object.assign(window,{snapshot:()=>({...game?.state(),frames,pos:camera.position.toArray(),free:level.nav.free(camera.position.x,camera.position.z),pitch:camera.rotation.x,yaw:hero.yaw,active:input.active,calls:renderer.info.render.calls})})
+ if(import.meta.env.DEV)Object.assign(window,{snapshot:()=>({...game?.state(),...meter.snapshot(),pos:camera.position.toArray(),free:level.nav.free(camera.position.x,camera.position.z),pitch:camera.rotation.x,yaw:hero.yaw,active:input.active})})
  const plan=new T.OrthographicCamera(-155,155,345,-345,1,1600)
  plan.position.set(-74,500,72);plan.rotation.x=-Math.PI/2
  let flat=false
@@ -57,7 +59,7 @@ async function start(){
  next=Math.max(next+interval,now+interval*.5)
  const dt=Math.min(.09,(now-last)/1000);last=now
  clock.value+=dt
- frames++;const move=input.active?input.read():null
+ const move=input.active?input.read():null
  if(move&&game?.ended){hero.reset();game.reset()}
  if(move)hero.update(move,dt)
  game?.update(move,dt,hero.yaw)
@@ -68,6 +70,7 @@ async function start(){
  gun.update(clock.value,camera.aspect,dt,game.gun,.52)
  draw(camera,gun.arms,gun.eye,settings.quality)
  }else renderer.render(scene,flat?plan:camera)
+ meter.record(now)
  el('loading').hidden=true
  }
  requestAnimationFrame(frame)

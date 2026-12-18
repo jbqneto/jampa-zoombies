@@ -43,8 +43,8 @@ export function pipeline(renderer:T.WebGLRenderer,scene:T.Scene){
  vec3 image=texture2D(mirrorMap,clamp(sampleUV,.002,.998)).rgb;
  vec3 base=texture2D(grain,uv).rgb;
  float fresnel=pow(1.-clamp(cameraPosition.y/dist,0.,1.),3.);
- vec3 col=base*vec3(.11,.14,.18)*(.6+rough);
- col+=image*(.12+fresnel*.35+pool*.21)*(.54+rough*.5);
+ vec3 col=base*vec3(.15,.19,.23)*(.6+rough);
+ col+=image*(.13+fresnel*.39+pool*.24)*(.54+rough*.5);
  col+=vec3(.06,.08,.105)*length(ripple);
  gl_FragColor=vec4(mix(col,vec3(.045,.065,.09),smoothstep(20.,100.,dist)),1.);
  }`
@@ -63,8 +63,8 @@ export function pipeline(renderer:T.WebGLRenderer,scene:T.Scene){
  void main(){${code}}`}))
  }
  const extract=pass(`vec3 c=vec3(0.);
- for(int x=-2;x<=2;x++)for(int y=-2;y<=2;y++)c+=max(texture2D(base,p+vec2(float(x),float(y))*px*2.).rgb-.53,0.);
- gl_FragColor=vec4(c*.04,1.);`)
+ for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)c+=max(texture2D(base,p+vec2(float(x),float(y))*px*2.).rgb-.53,0.);
+ gl_FragColor=vec4(c*.111,1.);`)
  const compose=pass(`
  vec3 c=texture2D(base,p).rgb;
  c=mix(c,(texture2D(base,p+px*.68).rgb+texture2D(base,p-px*.68).rgb+texture2D(base,p+vec2(px.x,-px.y)*.68).rgb+texture2D(base,p-vec2(px.x,-px.y)*.68).rgb)*.25,.44);

@@ -20,7 +20,7 @@ function cloud(parent:T.Object3D,name:string,particles:number[][],color:string,a
  g.index=plane.index;g.setAttribute('position',plane.attributes.position);g.setAttribute('uv',plane.attributes.uv)
  g.setAttribute('origin',new T.InstancedBufferAttribute(new Float32Array(particles.flatMap(a=>a.slice(0,3))),3))
  g.setAttribute('data',new T.InstancedBufferAttribute(new Float32Array(particles.flatMap(a=>a.slice(3))),4))
- const m=new T.ShaderMaterial({uniforms:{time:clock,sheet:{value:surfaces[name]||soft}},transparent:true,depthWrite:false,
+ const m=new T.ShaderMaterial({forceSinglePass:true,uniforms:{time:clock,sheet:{value:surfaces[name]||soft}},transparent:true,depthWrite:false,
  blending:additive?T.AdditiveBlending:T.NormalBlending,side:T.DoubleSide,
  vertexShader:`
  uniform float time;

@@ -47,7 +47,7 @@ export function storm(scene:T.Scene,env:T.Texture,fires:T.Vector3[]){
  const rain=weather(scene)
  scene.fog=new T.FogExp2(0x465b6b,.022)
  scene.environment=env;scene.environmentIntensity=.15
- scene.background=env;scene.backgroundIntensity=.018
+ scene.background=null
  const sky=new T.Mesh(new T.SphereGeometry(195,40,28),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{clouds:{value:env},time:clock},vertexShader:`varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
  fragmentShader:`uniform sampler2D clouds;varying vec3 dir;uniform float time;
  ${horizon}
@@ -58,7 +58,7 @@ export function storm(scene:T.Scene,env:T.Texture,fires:T.Vector3[]){
  vec3 sky=vec3(.049,.088,.109)*(min(2.2,l*.16)+.07+light*3.1);
  gl_FragColor=vec4(landscape(sky,d,1.,.23+1.68*pow(max(0.,cos(time*.6283)),29.)),1.);
  }`}))
- sky.renderOrder=-2;scene.add(sky)
+ sky.renderOrder=10;scene.add(sky)
  const hemi=new T.HemisphereLight(0xbde5ff,0x645768,.38)
  const moon=new T.DirectionalLight(0xbadfff,.76)
  moon.castShadow=true;moon.shadow.autoUpdate=false;moon.shadow.mapSize.setScalar(1024)

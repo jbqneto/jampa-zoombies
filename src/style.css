@@ -454,3 +454,4 @@ body:not(.day) main h1,body:not(.day) .location{display:none}
 #radar{position:absolute;top:13vh;right:3.2vw;width:min(12vh,13vw);border:1px solid #fff5;border-radius:50%;background:repeating-radial-gradient(circle,#131b2290 0 31%,#ffffff45 32% 33%)}
 .day #radar{display:none}
 @media(max-height:500px){#radar{top:17vh}#score{top:16vh}}
+#stats{position:fixed;left:50%;bottom:1%;transform:translateX(-50%);font:600 12px monospace;background:#0a101bcc;padding:5px 9px;pointer-events:none;z-index:4}
