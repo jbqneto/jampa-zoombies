@@ -62,6 +62,10 @@ export function street(scene: T.Scene, night: boolean) {
 						0.005,
 						d - gap,
 						0xa44332,
+						0,
+						0,
+						0,
+						"wall",
 					);
 					b.box(width / 2 - 1.6, 0.001, gap / 2, 0.12, 0.005, d - gap, white);
 					for (; nextDash < length + d - gap - 1.4; nextDash += 6) {
