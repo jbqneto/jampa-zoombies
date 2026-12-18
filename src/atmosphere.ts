@@ -13,11 +13,19 @@ export function pipeline(renderer: T.WebGLRenderer, scene: T.Scene) {
 		renderer.extensions.has("EXT_color_buffer_half_float")
 			? T.HalfFloatType
 			: T.UnsignedByteType;
+	// Iluminação, reflexo e bloom não usam alfa. Em WebGL 2 com suporte
+	// completo a cor flutuante, o HDR compacto ocupa 4 bytes por pixel.
+	const opaque = renderer.extensions.has("EXT_color_buffer_float")
+		? ({ type: T.UnsignedInt101111Type, format: T.RGBFormat } as const)
+		: { type };
 	const depthTexture = new T.DepthTexture(1, 1);
-	const target = new T.WebGLRenderTarget(1, 1, { type, depthTexture });
+	const target = new T.WebGLRenderTarget(1, 1, { ...opaque, depthTexture });
 	const viewModel = new T.WebGLRenderTarget(1, 1, { type });
-	const reflection = new T.WebGLRenderTarget(1, 1, { type });
-	const bright = new T.WebGLRenderTarget(1, 1, { type, depthBuffer: false });
+	const reflection = new T.WebGLRenderTarget(1, 1, opaque);
+	const bright = new T.WebGLRenderTarget(1, 1, {
+		...opaque,
+		depthBuffer: false,
+	});
 	const plane = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 	const mirror = new T.PerspectiveCamera();
 	const matrix = new T.Matrix4(),
