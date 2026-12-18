@@ -196,7 +196,12 @@ export function combat(
 			for (const h of [0.91, 0.7, 0.5, 0.28, 0.12]) {
 				sphere.center.copy(p);
 				sphere.center.y += h * u.height;
-				if (h > 0.9) u.head.getWorldPosition(sphere.center);
+				// Os centros acompanham a inclinação da cabeça e do tronco no rig.
+				if (h > 0.9) u.head.localToWorld(sphere.center.set(0, 0.1, 0.036));
+				else if (h === 0.7 && u.torso)
+					u.torso.localToWorld(sphere.center.set(0, 0.071, 0.02));
+				else if (h === 0.5 && u.hips)
+					u.hips.localToWorld(sphere.center.set(0, 0, 0.01));
 				sphere.radius =
 					(h > 0.9 ? 0.18 : 0.245) * (u.kind === 2 ? 1.52 : 1) + assist;
 				if (!ray.intersectSphere(sphere, scratch)) continue;

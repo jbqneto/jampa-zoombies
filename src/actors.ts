@@ -103,6 +103,7 @@ export function infected(scene: T.Scene, x: number, z: number, kind = 0) {
 	const head = body.getObjectByName("Head") || body;
 	if (kind !== 2) hair(head, kind === 1 || Math.cos(x) > 0.85);
 	const torso = body.getObjectByName("Torso");
+	const hips = body.getObjectByName("Hips");
 	const neck = body.getObjectByName("Neck");
 	const forearmBone = body.getObjectByName("LowerArmL");
 	if (kind === 2 && forearmBone) {
@@ -149,6 +150,8 @@ export function infected(scene: T.Scene, x: number, z: number, kind = 0) {
 		kind,
 		height,
 		head,
+		torso,
+		hips,
 		health: [68, 48, 236][kind],
 		dead: 0,
 		cooldown: 0,
