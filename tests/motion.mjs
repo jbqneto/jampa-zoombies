@@ -2,14 +2,19 @@ import { launch, open } from "./session.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
 const output = "docs/compare/performance.json";
+const waveOnly = process.argv.includes("--wave-only");
 const results = JSON.parse(readFileSync(output, "utf8")).filter(
-	(r) => !r.scenario,
+	(r) => !r.scenario || (waveOnly && r.mode === "day"),
 );
-assert.equal(results.length, 12, "Execute npm run benchmark primeiro");
+assert.equal(
+	results.length,
+	waveOnly ? 18 : 12,
+	"Execute npm run benchmark primeiro",
+);
 const browser = await launch();
 try {
 	for (const mobile of [false, true]) {
-		for (const mode of ["day", "night"]) {
+		for (const mode of waveOnly ? ["night"] : ["day", "night"]) {
 			const p = await open(browser, mobile, mode, 1920);
 			if (mode === "day") {
 				await p.goto("http://localhost:5173/?compare");
@@ -175,11 +180,12 @@ try {
 				if (mode === "day") assert(report.meters > 5 && report.degrees > 320);
 				else assert.equal(report.kills, 24);
 				results.push({ mobile, mode, preset, ...report });
-				writeFileSync(output, JSON.stringify(results, null, 2));
 			}
 			await p.close();
 		}
 	}
+	assert.equal(results.length, 20);
+	writeFileSync(output, JSON.stringify(results, null, 2));
 } finally {
 	await browser.close();
 }

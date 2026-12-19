@@ -35,6 +35,8 @@ Estudados BRIEFING-V2, V3, V4, REAL-REFERENCES, OSM-SUMMARY, o mapa, as duas fot
 
 8. **Desempenho e robustez**. O maior arquivo JavaScript passou de 1.128,33 para 351,76 kB minificado. A planta de 232,64 kB é um JSON estático local. Código dos atores e combate carregado sob demanda. Texturas de superfície em KTX2, sem carregar o mapa de entulho que não era usado. Limites da pose inicial são reaproveitados e a câmera descarta infectados fora de vista. Ver medições abaixo.
 
+**Repetição da onda 3**. Congelei as matrizes dos distritos estáticos e simplifiquei as malhas só no reflexo. De 55,2 para 59,8 fps em uma partida no desktop, 30 em emulação. Máximo de 33,4 ms em ambos. `pair-hero.jpg`, `pair-boardwalk.jpg` e `pair-shops.jpg` preservam reflexos e silhuetas, ainda piores em textura e luz indireta. A média não garante estabilidade em outras partidas.
+
 9. **Evidência geográfica**. O bruto local e os testes de escala permanecem válidos. `references/photos/` continua sem fotos de rua. Gilvan segue sem fachada e sem coordenadas atribuídas.
 
 ## Revisão da orla
@@ -84,6 +86,6 @@ As rotas diurnas começam em pontos definidos, com corrida e giro de 360° em se
 | Odilon | 59,9 / 16,7 / 25,6 | 30 / 33,4 / 33,4 |
 | Buarque | 59,7 / 16,7 / 33,3 | 30 / 33,4 / 33,4 |
 | Maria Elizabeth | 59,9 / 16,7 / 27,3 | 29,9 / 33,4 / 50 |
-| Onda 3 | 55,2 / 33,3 / 66,6 | 30 / 33,4 / 50 |
+| Onda 3 | 59,8 / 16,7 / 33,4 | 30 / 33,4 / 33,4 |
 
 Antes da otimização, a terceira onda marcou 53,8 fps no desktop, com máximo de 116,4 ms, e 29,9 fps em emulação, com máximo de 83,3 ms. A distribuição dos inimigos e os giros de mira mudam entre partidas. Os valores próximos de 60 e 30 têm pequenas oscilações pela janela de medição. O toque emulado usa a GPU do computador. Nenhum telefone físico foi medido.

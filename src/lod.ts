@@ -42,6 +42,11 @@ export function detail(zones: District[]) {
 	}[] = [];
 	for (const zone of zones) {
 		zone.updateMatrixWorld();
+		// Distritos imóveis. Vento e chuva são animados nos shaders.
+		zone.traverse((node) => {
+			node.matrixAutoUpdate = false;
+			node.matrixWorldAutoUpdate = false;
+		});
 		for (const item of zone.children) {
 			if (
 				!(item instanceof T.InstancedMesh) ||
@@ -59,7 +64,7 @@ export function detail(zones: District[]) {
 		}
 	}
 	return (point: T.Vector3, q: number) => {
-		const cutoff = [19, 29, 39][q];
+		const cutoff = q < 0 ? 0 : [19, 29, 39][q];
 		for (const { item, high, low, center } of entries) {
 			if (!item.parent?.visible) continue;
 			item.geometry =

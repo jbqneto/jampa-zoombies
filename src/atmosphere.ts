@@ -7,7 +7,11 @@ import { surfaces } from "./assets";
 export const clock = { value: 0 };
 const vertexShader =
 	"varying vec2 p;void main(){p=uv;gl_Position=vec4(position.xy,0.,1.);}";
-export function pipeline(renderer: T.WebGLRenderer, scene: T.Scene) {
+export function pipeline(
+	renderer: T.WebGLRenderer,
+	scene: T.Scene,
+	lod: (pos: T.Vector3, quality: number) => void,
+) {
 	const type =
 		renderer.extensions.has("EXT_color_buffer_float") ||
 		renderer.extensions.has("EXT_color_buffer_half_float")
@@ -206,10 +210,13 @@ export function pipeline(renderer: T.WebGLRenderer, scene: T.Scene) {
 			renderer.shadowMap.autoUpdate = false;
 			renderer.setRenderTarget(reflection);
 			renderer.clear();
+			// A água desfoca os detalhes finos. Usa a malha distante no reflexo.
+			lod(camera.position, -1);
 			renderer.render(scene, mirror);
 			renderer.shadowMap.autoUpdate = true;
 			sideStreets.visible = walk.visible = road.visible = true;
 		}
+		lod(camera.position, quality);
 		renderer.setRenderTarget(target);
 		renderer.clear();
 		renderer.render(scene, camera);

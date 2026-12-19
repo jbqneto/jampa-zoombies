@@ -50,7 +50,7 @@ async function start() {
 	const level = world(scene, env, night);
 	const modules = await gameModules;
 	const gun = modules ? modules[1].armory(env) : null,
-		draw = night ? pipeline(renderer, scene) : null;
+		draw = night ? pipeline(renderer, scene, level.lod) : null;
 	const input = controls(() => {
 		camera.aspect = innerWidth / innerHeight;
 		const scale = Math.min(

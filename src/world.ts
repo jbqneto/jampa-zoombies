@@ -40,6 +40,7 @@ export function world(scene: T.Scene, env: T.Texture, night: boolean) {
 	const nav = navigation(obstacles([...facades, ...zones]));
 	return {
 		nav,
+		lod,
 		update: (pos: T.Vector3, q: number, flat = false) => {
 			sun(pos, q);
 			const range = flat
@@ -54,7 +55,7 @@ export function world(scene: T.Scene, env: T.Texture, night: boolean) {
 				b.visible =
 					(!night && bounds.max.y > 30) ||
 					bounds.distanceToPoint(pos) < range + (night ? 0 : 42);
-			lod(pos, q);
+			if (!night) lod(pos, q);
 		},
 	};
 }

@@ -40,6 +40,7 @@ Todos os scripts de navegador iniciam o Chrome com `--mute-audio`. A pasta `docs
 | `npm run shot` | Planta, câmeras diurnas e noturnas, testes de partida e comparações em docs/compare |
 | `npm run benchmark` | Recria docs/compare/performance.json com 12 amostras iniciais por modo, janela e qualidade |
 | `npm run benchmark:motion` | Após o benchmark, acrescenta oito medições com corrida e giro em três quadras e combate automático até a vitória em cada janela |
+| `npm run benchmark:motion -- --wave-only` | Repete as duas partidas após a bateria completa e preserva as medições de exploração |
 | `npm run lint` e `npm run build` | Biome, TypeScript e pacote estático |
 
 O modo de comparação usa câmeras de desenvolvimento. As vistas face e trio posicionam os próprios atores do jogo para inspeção. Partidas usam a distribuição de cada onda. A revisão do HUD usa capturas durante partidas. Referências nunca entram no renderizador.
