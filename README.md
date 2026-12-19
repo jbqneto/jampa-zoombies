@@ -38,13 +38,16 @@ Todos os scripts de navegador iniciam o Chrome com `--mute-audio`. A pasta `docs
 | `npm test` | Combate no Chrome, desktop e toque emulado |
 | `node tests/walk.mjs` | Deslocamento e colisão de dia |
 | `npm run shot` | Planta, câmeras diurnas e noturnas, testes de partida e comparações em docs/compare |
-| `npm run benchmark` | Amostras por preset em docs/compare/performance.json |
+| `npm run benchmark` | Recria docs/compare/performance.json com 12 amostras iniciais por modo, janela e qualidade |
+| `npm run benchmark:motion` | Após o benchmark, acrescenta oito medições com corrida e giro em três quadras e combate automático até a vitória em cada janela |
 | `npm run lint` e `npm run build` | Biome, TypeScript e pacote estático |
 
 O modo de comparação usa câmeras de desenvolvimento. As vistas face e trio posicionam os próprios atores do jogo para inspeção. Partidas usam a distribuição de cada onda. A revisão do HUD usa capturas durante partidas. Referências nunca entram no renderizador.
 
+O ensaio em movimento usa o preset alto a 1920 × 1080 e o baixo em 844 × 390 com toque emulado. Os percursos começam em Odilon, Buarque e Maria Elizabeth. A câmera percorre um giro durante a corrida. A partida no recruta usa comandos automatizados de mira e tiro. Os intervalos P95, P99 e máximo são em milissegundos. Para ver os pares de desempenho, abra `docs/compare/index.html#fps` depois das capturas e medições. Os testes usam a GPU do computador. Ainda falta validar em telefone físico.
+
 ## Distribuição
 
-Vercel com preset Vite, comando `npm run build`, diretório `dist` e HTTPS. Para conferir o pacote antes da publicação, use `npx vite preview`. O envio e a publicação ficam com Hermes.
+Distribua o conteúdo completo de `dist`, incluindo o JSON local do mapa e os módulos do combate carregados sob demanda. Vercel com preset Vite, comando `npm run build`, diretório `dist` e HTTPS. Para conferir o pacote antes da publicação, use `npx vite preview`. O envio e a publicação ficam com Hermes.
 
 Depois de `npm run shot`, abra `docs/compare/index.html` pelo servidor Vite ou pelo sistema de arquivos. A galeria usa as referências já fornecidas no repositório. Os pares JPEG ficam na mesma pasta e são gerados localmente pelo comando de captura. O parâmetro `?stats` ou `?mode=night&stats` mostra fps, resolução interna e chamadas de desenho. `node tests/victory.mjs` exercita as três ondas com mira automatizada por eventos de mouse. Depois de gerar o build, `node tests/production.mjs` abre o pacote estático, bloqueia conexões externas e verifica os dois menus e um disparo.

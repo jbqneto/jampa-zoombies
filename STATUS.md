@@ -15,7 +15,7 @@ Estudados BRIEFING-V2, V3, V4, REAL-REFERENCES, OSM-SUMMARY, o mapa, as duas fot
 5. Sol, HDRI, sombras, fiação, travessias e estacionamento comparados em pair-block, pair-avenue e pair-promenade. A segunda passagem melhorou a cor do céu e a vegetação. Faltam o skyline distante e a variedade de superfícies da foto.
 6. tests/walk.mjs em Chrome passou. D esbarrou na fileira estacionada, W deslizou ao longo dela. pair-walk mostra o enquadramento a 1,65 m. Grade de 0,5 m sobre plantas e obstáculos, volumes simplificados, sem interiores.
 7. A mesma base recebe tempestade, reflexos, incêndios e combate. tests/play.mjs passou no desktop e em 844×390 com troca, tiro, recarga, mira, cinco eliminações, avanço, morte e reinício. pair-hud e pair-touch revelaram radar esticado por CSS. Restringi o estilo ao canvas da cena. Revalidado na fase 8.
-8. Testes e otimização em andamento. Galeria local em `docs/compare/index.html`. Chrome passou por desktop, 844 × 390 e bloqueio em retrato. O radar ficou circular nas duas capturas. No ensaio de vitória, a primeira execução parou em 18 eliminações enquanto outro navegador estava ativo. Não há diagnóstico conclusivo desse ensaio. Uma repetição isolada com instrumentação confirmou 24 eliminações, vitória e 3.250 pontos no recruta. Nova execução isolada e muda venceu com 3.550 pontos após uma tentativa que perdeu o estado da partida na terceira onda. O pacote Vite abriu os dois modos e disparou sem acessar a rede externa. O build avisa sobre o tamanho do JavaScript.
+8. Testes e otimização em andamento. Galeria local em `docs/compare/index.html`. Chrome passou por desktop, 844 × 390 e bloqueio em retrato. O radar foi redimensionado para cada plataforma. No ensaio de vitória, a primeira execução parou em 18 eliminações enquanto outro navegador estava ativo. Não há diagnóstico conclusivo desse ensaio. Uma repetição isolada com instrumentação confirmou 24 eliminações, vitória e 3.250 pontos no recruta. Nova execução isolada e muda venceu com 3.550 pontos após uma tentativa que perdeu o estado da partida na terceira onda. O pacote Vite abriu os dois modos e disparou sem acessar a rede externa. O build passou sem alerta de tamanho após o fracionamento.
 
 ## Fase 8 · rodadas visuais
 
@@ -23,7 +23,7 @@ Estudados BRIEFING-V2, V3, V4, REAL-REFERENCES, OSM-SUMMARY, o mapa, as duas fot
 
 2. **Horizonte · pior**. As torres OSM de 33 a 36 pavimentos aparecem atrás das quadras em `docs/compare/pair-skyline.jpg`. Nuvens amostradas em volume, relâmpago, mar mais escuro e fases de onda desencontradas em `pair-block.jpg`, `pair-seafront.jpg`, `pair-horizon.jpg` e `pair-coast.jpg`. Reduzi faixas visíveis na primeira versão do céu. A costa ainda parece regular e o farol mantém tamanho angular muito menor que na arte.
 
-3. **Luz e atmosfera · pior**. `docs/compare/pair-hero.jpg`, `pair-boardwalk.jpg`, `pair-shops.jpg`, `pair-hotel.jpg`, `pair-checkpoint.jpg` e `pair-avenueNight.jpg` mostram os reflexos coloridos, chuva em dois planos, iluminação no quiosque e néon no hotel. O mapa de luz difusa é uma aproximação que pode atravessar paredes. Faltam profundidade na névoa e variação nos materiais. As comparações 358 e 382 de partida precisam de nova captura após os ajustes de combate.
+3. **Luz e atmosfera · pior**. `docs/compare/pair-hero.jpg`, `pair-boardwalk.jpg`, `pair-shops.jpg`, `pair-hotel.jpg`, `pair-checkpoint.jpg` e `pair-avenueNight.jpg` mostram os reflexos coloridos, chuva em dois planos, iluminação no quiosque e néon no hotel. O mapa de luz difusa é uma aproximação que pode atravessar paredes. Faltam profundidade na névoa e variação nos materiais. As comparações 358 e 382 usam as capturas de partida e intervalo.
 
 4. **Infectados · pior**. As vistas de inspeção `docs/compare/pair-trio.jpg` e `pair-face.jpg` agora isolam o elenco sem a arma. Variei mandíbula, tons, estampas e proporções dos ossos. O corredor ganhou viseira e cabelo articulado, o tanque teve a escala do pescoço corrigida após inspeção. Ataque em corrida, impacto e velocidade de queda variam. Ainda compartilham a malha e o esqueleto base. A pele de perto e as expressões ficam abaixo de Nano 03 e 08.
 
@@ -32,6 +32,10 @@ Estudados BRIEFING-V2, V3, V4, REAL-REFERENCES, OSM-SUMMARY, o mapa, as duas fot
 6. **Vegetação e praia · pior**. As vistas `docs/compare/pair-block.jpg`, `pair-promenade.jpg`, `pair-sand.jpg`, `pair-seafront.jpg` e `pair-coast.jpg` mostram alturas e copas mais variadas, anéis no tronco, novos grupos de coqueiros, areia marcada e espuma que se desfaz em camadas. As pegadas são discretas e as folhas ainda aparecem agrupadas em leques repetidos.
 
 7. **HUD · igual nas informações principais, pior no acabamento**. `docs/compare/pair-hud.jpg`, `pair-touch.jpg`, `pair-interval.jpg` e `pair-pistol.jpg` mostram as faixas de vida, alerta de munição, contagem e bússola. Radar com ruas OSM no canto inferior direito do desktop e circular acima dos controles de toque. Combate, recarga, transição, derrota e reinício passaram nas duas janelas. O radar ainda simplifica a quadra e a prancha tem mais ícones.
+
+8. **Desempenho e robustez**. O maior arquivo JavaScript passou de 1.128,33 para 351,76 kB minificado. A planta de 232,64 kB é um JSON estático local. Código dos atores e combate carregado sob demanda. Texturas de superfície em KTX2, sem carregar o mapa de entulho que não era usado. Limites da pose inicial são reaproveitados e a câmera descarta infectados fora de vista. Ver medições abaixo.
+
+9. **Evidência geográfica**. O bruto local e os testes de escala permanecem válidos. `references/photos/` continua sem fotos de rua. Gilvan segue sem fachada e sem coordenadas atribuídas.
 
 ## Revisão da orla
 
@@ -64,13 +68,22 @@ As câmeras face e trio usam o elenco do jogo posicionado para inspeção. As fo
 
 ## Desempenho medido
 
-Dados locais de 12 execuções em `docs/compare/performance.json` no Chrome com aceleração AMD Radeon Renoir, ANGLE e WebGL 2. Cada amostra conta quadros efetivamente renderizados em cerca de 3,6 segundos após o carregamento, câmera parada no início da exploração ou da primeira onda. Limites de 60 no desktop e 30 em toque. O tamanho da janela do desktop é 1920 × 1080. As células mostram fps e resolução interna.
+Chrome, WebGL 2, AMD Radeon Renoir, ANGLE. Dados locais em `docs/compare/performance.json`. A tabela mostra fps em cerca de 3,6 segundos com câmera parada após aquecimento no início da exploração ou da primeira onda. Janela desktop 1920 × 1080 e toque emulado 844 × 390. As três resoluções no cabeçalho valem para o desktop. Na emulação todos os presets renderizam em 844 × 390.
 
-| Modo e janela | Baixa | Média | Alta |
+| Modo | Baixa 940 × 529 | Média 1376 × 774 | Alta 1920 × 1080 |
 |---|---:|---:|---:|
-| Normal · desktop | 60 (940 × 529) | 59,9 (1376 × 774) | 60,2 (1920 × 1080) |
-| Normal · emulação 844 × 390 | 30 (844 × 390) | 30 (844 × 390) | 30 (844 × 390) |
-| Combate · desktop | 60 (940 × 529) | 60 (1376 × 774) | 60,1 (1920 × 1080) |
-| Combate · emulação 844 × 390 | 30 (844 × 390) | 30 (844 × 390) | 30 (844 × 390) |
+| Normal · desktop | 60,2 | 60,3 | 60,2 |
+| Normal · emulação | 30 | 30 | 30,2 |
+| Combate · desktop | 60,2 | 59,7 | 59,7 |
+| Combate · emulação | 30 | 30 | 30 |
 
-Medição anterior à revisão das fachadas. O HDR compacto registrou 59,9 e 60,1 fps em dois ensaios do combate em alta. A emulação usa a GPU do computador. Não foi medido um telefone físico. A amostra curta não garante 60 fps sustentados durante giros, exploração de outras quadras ou na última onda. As capturas de cada preset estão na galeria.
+As rotas diurnas começam em pontos definidos, com corrida e giro de 360° em seis segundos. Na partida, comandos de entrada automatizados miram nos inimigos em dificuldade recruta. Foram 24 eliminações por execução. A taxa e os intervalos do combate abaixo consideram somente a terceira onda. P95 mede o intervalo abaixo do qual ficaram 95% dos quadros. O máximo mostra a pior pausa observada.
+
+| Percurso | Desktop alta · fps / P95 / máx. em ms | Toque emulado baixa · fps / P95 / máx. em ms |
+|---|---:|---:|
+| Odilon | 59,9 / 16,7 / 25,6 | 30 / 33,4 / 33,4 |
+| Buarque | 59,7 / 16,7 / 33,3 | 30 / 33,4 / 33,4 |
+| Maria Elizabeth | 59,9 / 16,7 / 27,3 | 29,9 / 33,4 / 50 |
+| Onda 3 | 55,2 / 33,3 / 66,6 | 30 / 33,4 / 50 |
+
+Antes da otimização, a terceira onda marcou 53,8 fps no desktop, com máximo de 116,4 ms, e 29,9 fps em emulação, com máximo de 83,3 ms. A distribuição dos inimigos e os giros de mira mudam entre partidas. Os valores próximos de 60 e 30 têm pequenas oscilações pela janela de medição. O toque emulado usa a GPU do computador. Nenhum telefone físico foi medido.

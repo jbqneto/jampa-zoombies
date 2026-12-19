@@ -37,3 +37,5 @@ Ambiente diurno [Kloofendal 38d Partly Cloudy Pure Sky](https://polyhaven.com/a/
 [meshoptimizer](https://github.com/zeux/meshoptimizer), MIT, também usado na inicialização para recalcular índices dos modelos distantes. O material e os vértices vêm dos GLBs creditados acima.
 
 Os cabelos em src/hair.ts, as estampas e os ajustes de volume são procedurais e usam o esqueleto do Male City Zombie já creditado. Espuma, areia molhada e reflexos são calculados em shaders. Não foram extraídos personagens, sons ou materiais de Black Rain.
+
+Os novos toldos, equipamentos de cobertura, ônibus, motos, orelhões, peças do figurino, máscaras de rachaduras e pegadas, campo de densidade das nuvens e iluminação difusa são gerados pelo projeto. A viseira, a trança articulada e as variações de proporções usam o rig já creditado. Os letreiros de contexto não reproduzem logotipos comerciais.

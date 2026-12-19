@@ -1,6 +1,4 @@
 import { monitor } from "./monitor";
-import { combat } from "./combat";
-import { armory } from "./actors";
 import { clock, pipeline } from "./atmosphere";
 import "@fontsource/barlow/latin-600.css";
 import "@fontsource/barlow-condensed/latin-700.css";
@@ -39,6 +37,9 @@ async function start() {
 			night ? 0.045 : 0.1,
 			night ? 300 : 1800,
 		);
+	const gameModules = night
+		? Promise.all([import("./combat"), import("./actors")])
+		: null;
 	const env = await load(
 		renderer,
 		(value) => (el("bar").style.width = `${value * 95}%`),
@@ -47,7 +48,8 @@ async function start() {
 	await document.fonts.load('700 90px "Barlow Condensed"');
 	if (night) await reinforcements();
 	const level = world(scene, env, night);
-	const gun = night ? armory(env) : null,
+	const modules = await gameModules;
+	const gun = modules ? modules[1].armory(env) : null,
 		draw = night ? pipeline(renderer, scene) : null;
 	const input = controls(() => {
 		camera.aspect = innerWidth / innerHeight;
@@ -66,8 +68,8 @@ async function start() {
 		next = 0;
 	const meter = monitor(renderer, params.has("stats"));
 	const hero = player(camera, level.nav);
-	const game = night
-		? combat(scene, camera, level.nav, () => input.toggle(false))
+	const game = modules
+		? modules[0].combat(scene, camera, level.nav, () => input.toggle(false))
 		: null;
 	if (import.meta.env.DEV)
 		Object.assign(window, {

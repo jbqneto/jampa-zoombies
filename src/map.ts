@@ -1,4 +1,8 @@
-import raw from "../data/processed/cabo.json";
+import url from "../data/processed/cabo.json?url";
+// Arquivo estático local. Mantém o recorte fora do parser de JavaScript.
+const response = await fetch(url);
+if (!response.ok) throw new Error("Falha ao carregar o mapa local");
+const raw = await response.json();
 export type Point = [number, number];
 export type Shape = {
 	id: number;

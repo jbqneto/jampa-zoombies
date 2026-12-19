@@ -176,7 +176,7 @@ export function pipeline(renderer: T.WebGLRenderer, scene: T.Scene) {
 		target.setSize(w, h);
 		bright.setSize(Math.ceil(w / 4), Math.ceil(h / 4));
 		px.set(1 / w, 1 / h);
-		const scale = [0.32, 0.37, 0.38][quality];
+		const scale = [0.29, 0.32, 0.34][quality];
 		reflection.setSize(Math.round(w * scale), Math.round(h * scale));
 		// Reflexos atualizam a cada três quadros quando a câmera está parada.
 		const turn =
@@ -189,8 +189,9 @@ export function pipeline(renderer: T.WebGLRenderer, scene: T.Scene) {
 		);
 		if (
 			count++ % 3 === 0 ||
-			step > 0.09 ||
-			turn > 0.02 ||
+			step > 0.13 ||
+			(turn > 0.041 && count % 2 === 0) ||
+			turn > 0.28 ||
 			mirror.fov !== camera.fov
 		) {
 			mirror.copy(camera);

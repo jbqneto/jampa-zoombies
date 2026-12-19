@@ -52,7 +52,6 @@ export async function load(
 		"worn_asphalt_Rough",
 		"concrete_wall_004_Diffuse",
 		"rusty_metal_04_Diffuse",
-		"concrete_debris_Diffuse",
 	];
 	let current = 0;
 	const done = () =>

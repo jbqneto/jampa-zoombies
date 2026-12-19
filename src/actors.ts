@@ -6,11 +6,17 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { glow } from "./effects";
 import { models, surfaces, canvas, texture } from "./assets";
 
+// Todos os clones partem da mesma pose de referência.
+const restBounds = new WeakMap<T.Object3D, T.Box3>();
 export function infected(scene: T.Scene, x: number, z: number, kind = 0) {
 	const model = models.city;
 	const variant = Math.abs(Math.floor(x * 735 + z * 214)) % 4;
 	const body = clone(model.scene);
-	const bounds = new T.Box3().setFromObject(body, true);
+	let bounds = restBounds.get(model.scene);
+	if (!bounds) {
+		bounds = new T.Box3().setFromObject(body, true);
+		restBounds.set(model.scene, bounds);
+	}
 	const size = bounds.getSize(new T.Vector3());
 	const height = [1.86, 1.73, 2.38][kind];
 	body.scale.multiplyScalar(height / size.y);
@@ -24,7 +30,11 @@ export function infected(scene: T.Scene, x: number, z: number, kind = 0) {
 	body.traverse((m) => {
 		if (m instanceof T.Mesh) {
 			m.castShadow = true;
-			m.frustumCulled = false;
+			if (m instanceof T.SkinnedMesh) {
+				// Inclui braços estendidos, inclinação de corrida e queda.
+				m.boundingSphere = new T.Sphere(new T.Vector3(), 2.14);
+				m.frustumCulled = true;
+			}
 		}
 	});
 	scene.add(body);

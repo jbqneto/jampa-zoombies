@@ -362,33 +362,39 @@ export function combat(
 			el("tip").textContent = med ? `VIDA +${heal}` : "MUNIÇÃO +30 / +15";
 		}
 	}
+	function readout(id: string, value: string) {
+		const target = el(id);
+		if (target.textContent !== value) target.textContent = value;
+	}
 	function hud(yaw: number) {
 		const i = gun.index;
 		el("dot").hidden = gun.aim && i === 0;
-		el("round").textContent = String(wave).padStart(2, "0");
-		el("remaining").textContent = String(units.filter((u) => !u.dead).length);
-		el("hp").textContent = String(hp);
+		readout("round", String(wave).padStart(2, "0"));
+		readout("remaining", String(units.filter((u) => !u.dead).length));
+		readout("hp", String(hp));
 		el("health").style.clipPath = `inset(0 ${100 - hp}% 0 0)`;
-		el("score").textContent = `${score} PTS`;
-		el("bullets").textContent = String(ammo[i]);
-		el("reserve").textContent = String(reserve[i]);
+		readout("score", `${score} PTS`);
+		readout("bullets", String(ammo[i]));
+		readout("reserve", String(reserve[i]));
 		el("bullets").classList.toggle("low", ammo[i] < 7);
 		el("weapon").parentElement?.classList.toggle("secondary", i === 1);
-		el("weapon").textContent = i ? "P226　 SEMI" : "VXR-30　 AUTO";
+		readout("weapon", i ? "P226　 SEMI" : "VXR-30　 AUTO");
 		el("hit").style.opacity = String(hit * 7);
 		el("blood").style.opacity = String(hurt);
-		el("banner").textContent =
-			delay > 0 ? `NEXT WAVE IN ${Math.ceil(delay)}` : "";
-		el("notice").textContent = gun.reload
-			? `RECARREGANDO　${Math.ceil((1 - gun.reload) * 100)}%`
-			: ammo[i] < 7
-				? reserve[i]
-					? touch
-						? "RELOAD"
-						: `[${settings.keys[6].replace("Key", "")}] RELOAD`
-					: "TROQUE DE ARMA"
-				: "";
-		if (message <= 0) el("tip").textContent = "";
+		readout("banner", delay > 0 ? `NEXT WAVE IN ${Math.ceil(delay)}` : "");
+		readout(
+			"notice",
+			gun.reload
+				? `RECARREGANDO　${Math.ceil((1 - gun.reload) * 100)}%`
+				: ammo[i] < 7
+					? reserve[i]
+						? touch
+							? "RELOAD"
+							: `[${settings.keys[6].replace("Key", "")}] RELOAD`
+						: "TROQUE DE ARMA"
+					: "",
+		);
+		if (message <= 0) readout("tip", "");
 		radar.clearRect(0, 0, 160, 160);
 		radar.save();
 		radar.translate(80, 80);
