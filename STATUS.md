@@ -41,6 +41,8 @@ Estudados BRIEFING-V2, V3, V4, REAL-REFERENCES, OSM-SUMMARY, o mapa, as duas fot
 
 ## Revisão da orla
 
+- **Odilon · pior**. `pair-odilon.jpg`, `pair-bakery.jpg` e `pair-shops.jpg` mostram os passeios ocupados e os cabos em frente à padaria. Mantive vidros distantes na névoa e reduzi sua densidade em `pair-hero.jpg`, `pair-hotel.jpg` e `pair-boardwalk.jpg`. O fundo da Odilon ainda perde contraste e os canteiros são regulares demais.
+
 - A planta original contém a ciclovia bidirecional 241937190. A faixa visível foi ajustada em média 0,79 m para evitar as vagas. Odilon recebeu três faixas de trânsito e a ciclofaixa à direita. O jogo usa o mesmo traçado, com destroços e reflexos adicionais na esquina da padaria.
 - As vistas locais sabores, jardim e hit revelaram placas encobertas pelas quadras vizinhas. Reorientei as entradas estimadas para Buarque, Maria Elizabeth e Belli e recapturei as três. Há leitura dos nomes, mas a semelhança das fachadas continua sem comprovação fotográfica. Gilvan permanece sem endereço.
 - O teste de entrada passou com tecla remapeada, persistência após recarga, pausa e dois toques simultâneos para andar e olhar. Os testes locais agora usam um lançador comum de Chrome com áudio mudo. As capturas e os resultados brutos são exclusivos da pasta local ignorada.

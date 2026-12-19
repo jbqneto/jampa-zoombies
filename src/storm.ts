@@ -181,7 +181,7 @@ export function ruins(scene: T.Scene) {
 export function storm(scene: T.Scene, env: T.Texture, fires: T.Vector3[]) {
 	scene.userData.spill = bounce(scene, fires);
 	const rain = weather(scene);
-	scene.fog = new T.FogExp2(0x465b6b, 0.022);
+	scene.fog = new T.FogExp2(0x3c5061, 0.0175);
 	scene.environment = env;
 	scene.environmentIntensity = 0.15;
 	scene.background = null;

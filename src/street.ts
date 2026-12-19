@@ -1,3 +1,4 @@
+import { odilon } from "./odilon";
 import { bus, motorcycle, telephone } from "./transit";
 import * as T from "three";
 import { roadWidth } from "./frontage";
@@ -52,6 +53,7 @@ export function street(scene: T.Scene, night: boolean) {
 			};
 			if (bike && x > -300) {
 				const b = span(length + d / 2);
+				if (a.id === 247349100 && d > 100) odilon(b, width, d);
 				// A pintura termina antes da faixa principal.
 				const gap = i === a.points.length - 1 ? 5 : 0;
 				if (d > gap) {

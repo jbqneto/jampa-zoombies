@@ -1,4 +1,5 @@
 import { terraces } from "./terraces";
+import { stormPane } from "./frontage";
 import { detail } from "./lod";
 import { storm, ruins } from "./storm";
 import { street } from "./street";
@@ -28,6 +29,12 @@ export function world(scene: T.Scene, env: T.Texture, night: boolean) {
 	const chunks = facades.map((b) => ({
 		b,
 		bounds: new T.Box3().setFromObject(b),
+		trim: night
+			? b.children.filter(
+					(item) => !(item instanceof T.Mesh && item.material === stormPane),
+				)
+			: [],
+		detailed: true,
 	}));
 	// Na tempestade a névoa já cobre o relevo a 140 m. Evita processar
 	// centenas de milhares de vértices das quadras fora desse horizonte.
@@ -51,10 +58,16 @@ export function world(scene: T.Scene, env: T.Texture, night: boolean) {
 			for (const { m, bounds } of distant)
 				m.visible = bounds.distanceToPoint(pos) < 126;
 			for (const b of zones) b.visible = Math.abs(b.center - pos.z) < range;
-			for (const { b, bounds } of chunks)
-				b.visible =
-					(!night && bounds.max.y > 30) ||
-					bounds.distanceToPoint(pos) < range + (night ? 0 : 42);
+			for (const chunk of chunks) {
+				const { b, bounds } = chunk;
+				const dist = bounds.distanceToPoint(pos);
+				b.visible = night ? dist < 126 : bounds.max.y > 30 || dist < range + 42;
+				// Mantenha os vãos até a fachada sumir na névoa.
+				const detailed = dist < range;
+				if (!night || !b.visible || chunk.detailed === detailed) continue;
+				chunk.detailed = detailed;
+				for (const item of chunk.trim) item.visible = chunk.detailed;
+			}
 			if (!night) lod(pos, q);
 		},
 	};
