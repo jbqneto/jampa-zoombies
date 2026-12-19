@@ -5,6 +5,31 @@ const top = "references/ref-map-cabo-branco.jpg";
 const photo = "references/commons/commons-orla-tambau-cabo-branco.jpg";
 const rain = "references/ref-black-rain-358.jpg";
 const cameras = {
+	moto: [
+		"references/nano-banana/05-props-sheet.jpg",
+		-21,
+		1.66,
+		-37,
+		-1.03,
+		-0.125,
+	],
+	transit: [
+		"references/nano-banana/05-props-sheet.jpg",
+		-30,
+		1.65,
+		-151,
+		-2.68,
+		0.027,
+	],
+	rollover: [
+		"references/nano-banana/05-props-sheet.jpg",
+		-6.8,
+		1.65,
+		50,
+		0.46,
+		-0.08,
+	],
+
 	hotel: [rain, -76, 1.66, 238, 2.95, 0.22],
 	skyline: [photo, 61, 11, 101, -2.085, 0.009],
 	horizon: [

@@ -27,6 +27,8 @@ Estudados BRIEFING-V2, V3, V4, REAL-REFERENCES, OSM-SUMMARY, o mapa, as duas fot
 
 4. **Infectados · pior**. As vistas de inspeção `docs/compare/pair-trio.jpg` e `pair-face.jpg` agora isolam o elenco sem a arma. Variei mandíbula, tons, estampas e proporções dos ossos. O corredor ganhou viseira e cabelo articulado, o tanque teve a escala do pescoço corrigida após inspeção. Ataque em corrida, impacto e velocidade de queda variam. Ainda compartilham a malha e o esqueleto base. A pele de perto e as expressões ficam abaixo de Nano 03 e 08.
 
+5. **Veículos e objetos · pior**. `docs/compare/pair-transit.jpg`, `pair-stop.jpg`, `pair-moto.jpg`, `pair-rollover.jpg` e `pair-props.jpg` mostram ônibus, moto, carro capotado e danos no mesmo trecho. Foram incluídos orelhões e detalhes nas duas extremidades do ônibus. Ainda há um perfil dominante de automóvel, materiais planos e distribuição repetitiva de barreiras.
+
 ## Revisão da orla
 
 - A planta original contém a ciclovia bidirecional 241937190. A faixa visível foi ajustada em média 0,79 m para evitar as vagas. Odilon recebeu três faixas de trânsito e a ciclofaixa à direita. O jogo usa o mesmo traçado, com destroços e reflexos adicionais na esquina da padaria.

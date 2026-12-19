@@ -1,3 +1,4 @@
+import { bus, motorcycle, telephone } from "./transit";
 import * as T from "three";
 import { roadWidth } from "./frontage";
 import { District, lamp, amber, steel, ink } from "./architecture";
@@ -195,6 +196,22 @@ export function street(scene: T.Scene, night: boolean) {
 			for (const x of [13, 15]) b.box(x, 0.193, -3.76, 0.18, 0.34, 0.58, steel);
 			b.block(14, -3.76, 2.33, 0.56, 0.42);
 		}
+	}
+	bus(section(-140.8, -3.41));
+	for (const z of [-111, -41, 10, 75, 151]) {
+		const bike = section(z, -8.31);
+		bike.rotation.y += 1.29;
+		motorcycle(bike, z < 0 ? 0x941b14 : 0x15344a);
+	}
+	for (const z of [-128, -6.8, 113]) telephone(section(z, -6.8));
+	if (night) {
+		const rollover = section(43, 3.43);
+		wreck(rollover, 0, 0, false, 0x825c43);
+		rollover.rotation.order = "YXZ";
+		rollover.rotation.z = Math.PI;
+		rollover.position.y = 1.56;
+		rollover.box(0, 0.34, 0, 1.69, 0.13, 4.26, ink);
+		rollover.box(-0.64, 0.25, 0.02, 0.094, 0.1, 4.44, steel);
 	}
 	const zebras = points.filter(
 		({ tags, p: [x, z] }) =>
