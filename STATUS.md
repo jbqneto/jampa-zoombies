@@ -41,6 +41,9 @@ Estudados BRIEFING-V2, V3, V4, REAL-REFERENCES, OSM-SUMMARY, o mapa, as duas fot
 
 ## Revisão da orla
 
+- **Buarque · posição melhor, arquitetura ainda pior**. A [rede 60 Sabores](https://www.sorveteria60sabores.com.br/lojas) indica Buarque, 62 e coordenadas cerca de 80 m a leste da hipótese anterior. Em `pair-sabores.jpg` o letreiro agora está legível junto à esquina e a galeria inclui Musta Chefe. `pair-hero.jpg` mostra os sinais ao fundo. Divisões de loja e materiais ainda estimados.
+- **Teste completo em c867b60**. Galeria com 53 pares sem falhas, produção sem rede externa, controles, pausa e multitoque aprovados. Nova partida com 24 eliminações por janela, 55,3 fps no desktop e 30 na emulação durante a onda 3. O alvo de 60 estáveis segue aberto.
+
 - **Odilon · pior**. `pair-odilon.jpg`, `pair-bakery.jpg` e `pair-shops.jpg` mostram os passeios ocupados e os cabos em frente à padaria. Mantive vidros distantes na névoa e reduzi sua densidade em `pair-hero.jpg`, `pair-hotel.jpg` e `pair-boardwalk.jpg`. O fundo da Odilon ainda perde contraste e os canteiros são regulares demais.
 - **Piso molhado · pior**. Em `pair-boardwalk.jpg` aparecem reflexos das luminárias sobre o mosaico e variação do brilho nas poças. Comparei também `pair-hero.jpg`, `pair-shops.jpg`, `pair-hotel.jpg` e `pair-checkpoint.jpg`. A cor do piso segue mais quente que Nano 02 e o fogo próximo encobre parte da fachada.
 
@@ -77,18 +80,18 @@ Chrome, WebGL 2, AMD Radeon Renoir, ANGLE. Dados locais em `docs/compare/perform
 
 | Modo | Baixa 940 × 529 | Média 1376 × 774 | Alta 1920 × 1080 |
 |---|---:|---:|---:|
-| Normal · desktop | 60,2 | 60,3 | 60,2 |
+| Normal · desktop | 60 | 60 | 59,7 |
 | Normal · emulação | 30 | 30 | 30,2 |
-| Combate · desktop | 60,2 | 59,7 | 59,7 |
+| Combate · desktop | 59,6 | 59,7 | 59,7 |
 | Combate · emulação | 30 | 30 | 30 |
 
 As rotas diurnas começam em pontos definidos, com corrida e giro de 360° em seis segundos. Na partida, comandos de entrada automatizados miram nos inimigos em dificuldade recruta. Foram 24 eliminações por execução. A taxa e os intervalos do combate abaixo consideram somente a terceira onda. P95 mede o intervalo abaixo do qual ficaram 95% dos quadros. O máximo mostra a pior pausa observada.
 
 | Percurso | Desktop alta · fps / P95 / máx. em ms | Toque emulado baixa · fps / P95 / máx. em ms |
 |---|---:|---:|
-| Odilon | 59,9 / 16,7 / 25,6 | 30 / 33,4 / 33,4 |
-| Buarque | 59,7 / 16,7 / 33,3 | 30 / 33,4 / 33,4 |
-| Maria Elizabeth | 59,9 / 16,7 / 27,3 | 29,9 / 33,4 / 50 |
-| Onda 3 | 59,8 / 16,7 / 33,4 | 30 / 33,4 / 33,4 |
+| Odilon | 59,9 / 16,7 / 26,9 | 30,1 / 33,4 / 33,4 |
+| Buarque | 59,9 / 16,7 / 26,4 | 30 / 33,4 / 33,4 |
+| Maria Elizabeth | 59,9 / 16,7 / 33,3 | 29,9 / 33,4 / 50 |
+| Onda 3 | 55,3 / 33,3 / 50 | 30 / 33,4 / 33,4 |
 
 Antes da otimização, a terceira onda marcou 53,8 fps no desktop, com máximo de 116,4 ms, e 29,9 fps em emulação, com máximo de 83,3 ms. A distribuição dos inimigos e os giros de mira mudam entre partidas. Os valores próximos de 60 e 30 têm pequenas oscilações pela janela de medição. O toque emulado usa a GPU do computador. Nenhum telefone físico foi medido.

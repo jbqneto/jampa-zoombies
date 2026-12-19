@@ -56,12 +56,6 @@ export const landmarks: Record<number, Design> = {
 		slats: true,
 		ramp: true,
 	},
-	935941047: {
-		label: "60 SABORES ARTESANAL",
-		facing: "south",
-		color: 0x128174,
-		canopy: true,
-	},
 	246031870: {
 		label: "SAL E BRASA",
 		color: 0x764338,
@@ -152,10 +146,13 @@ function generic(b: District, a: Shape, custom?: Design) {
 			detail && (face.east > -0.1 || !!custom || Math.abs(z + 77) < 29);
 		const flank = full && Math.abs(face.south) > 0.8;
 		const bakery = a.id === 1158836180 && face.south > 0.8;
+		const buarque = a.id === 935941042 && face.south > 0.9 && w > 60;
 		const gallery =
 			full &&
 			w > 7 &&
-			(bakery || (flank && a.tags.building === "retail" && style % 2 === 0));
+			(bakery ||
+				buarque ||
+				(flank && a.tags.building === "retail" && style % 2 === 0));
 		const modules = Math.max(1, Math.floor(w / (3.08 + (a.id % 4) * 0.43)));
 		const span = w / modules;
 		function box(
@@ -216,6 +213,44 @@ function generic(b: District, a: Shape, custom?: Design) {
 			continue;
 		}
 		box(0, height + 0.09, 0, w, 0.23, 0.33, style === 3 ? steel : wall);
+		if (buarque) {
+			// A última loja ocupa a esquina mais próxima do ponto publicado.
+			// As divisões internas desse imóvel não constam do OSM.
+			for (const [label, offset, width, color, paint] of [
+				["60 SABORES ARTESANAL", 4.12, 8.18, "#fcf2ce", 0x167465],
+				["MUSTA CHEFE", 13.42, 8.44, "#ffe8a6", 0x8c412b],
+			] as const) {
+				const u = w / 2 - offset;
+				box(u, 3.04, 1.71, width, 0.99, 0.23, paint, "wall");
+				const [px, pz] = point(u, 1.85);
+				b.sign(px, 3.05, pz, width - 0.35, 0.75, label, color, angle);
+				for (const sign of [-1, 1]) {
+					const end = u + sign * (width / 2 - 0.16);
+					box(end, 1.37, 1.51, 0.19, 2.74, 0.22, paint, "wall");
+					const [x, z] = point(end, 1.51);
+					b.block(x, z, 0.22, 0.22, 2.74);
+				}
+				for (let k = 0; k < 15; k++) {
+					const t = u + ((k - 7) * width) / 15;
+					box(t, 2.49, 1.78, width / 15, 0.077, 0.79, k % 2 ? paint : 0xf2e5c4);
+					box(t, 2.39, 2.14, width / 15, 0.24, 0.055, k % 2 ? paint : 0xf2e5c4);
+				}
+				if (offset < 5) {
+					box(u, 0.62, 0.56, 4.7, 0.85, 0.58, paint, "wall");
+					box(u, 1.24, 0.5, 4.67, 0.46, 0.51, 0xb4dddd, "glass");
+					for (let k = 0; k < 10; k++)
+						box(
+							u + (k - 4.5) * 0.45,
+							0.82,
+							0.872,
+							0.38,
+							0.14,
+							0.044,
+							[0xe6a28d, 0xc0c684, 0xf5df90, 0x855639][k % 4],
+						);
+				}
+			}
+		}
 		if (gallery) {
 			box(0, 2.91, 0.73, w, 0.24, 1.66, wood, "wall");
 			box(0, 2.93, 1.55, w, 0.39, 0.18, color);

@@ -23,7 +23,8 @@ Nenhuma foto em references/photos. Gilvan Cabeleireiros não aparece nos dados. 
 O gerador em src/buildings.ts trabalha por aresta e reserva uma variante por ID para os marcos. gilvanPlaceholder(null) evita exibir um endereço falso. O substituto neutro recebe uma planta quando o local for conhecido. Não há evidência das fachadas do salão ou dos demais comércios. Cada configuração de vãos, venezianas, cores, brises, recuos, letreiros, acessibilidade e cobertura é uma interpretação procedural, não uma afirmação sobre aparência ou acessibilidade real.
 
 - Padaria 1158836180, Empadinha 696059898, Sal e Brasa 246031870 e Guadalupe 262547186 têm identificação por nome ou nó próximo. Lua Cheia, Costera, Manaçai, Farina, Kopenhagen, Ambassador e Nord usam o prédio mais próximo compatível, com incerteza de unidade.
-- 60 Sabores, Jardim e Hit usam associação aproximada aos polígonos 935941047, 930742114 e 930717160 pela posição relativa no mapa fornecido, sem importar texturas. A posição é indicativa.
+- A [lista da rede 60 Sabores](https://www.sorveteria60sabores.com.br/lojas) indica Avenida Buarque, 62. O registro da unidade `60-sabores-joao-pessoa` publicado na página inclui latitude −7,1253454 e longitude −34,823956. Pelo mesmo `project` de scripts/projection.mjs, o ponto fica em X −36,310 m, Z −7,531 m. Antes, a placa usava o prédio 935941047, de número 100, a cerca de 80 m desse ponto. Agora ocupa o extremo sudeste da galeria 935941042, a poucos metros do ponto publicado. A numeração individual das lojas e o contorno da sorveteria não aparecem no bruto. O nó Pasta Way 10776913243 está próximo demais para confirmar se os estabelecimentos coexistem. A posição de Musta Chefe segue o nó 10776913244 projetado na mesma fachada. Cores, vitrines e toldos são ilustrativos.
+- Jardim e Hit usam associação aproximada aos polígonos 930742114 e 930717160 pela posição relativa no mapa fornecido.
 - Os três quiosques diante de Buarque estão nas plantas 788616069–071. O nó Tororó é a origem, na borda do grupo. Seu letreiro está no mais próximo, 788616071, e não numa quarta construção sobre a passagem. As ilhas de quiosques são plataformas pelo centro e orientação da primeira aresta. A disposição de cadeiras e mesas é ilustrativa.
 
 ## Espaço público
@@ -43,7 +44,7 @@ O sentido de circulação de Odilon segue a sequência de nós da via 247349100.
 
 No segmento de 107 m a oeste da esquina da padaria, postes, cabos, transformadores, guias, grelhas e canteiros foram distribuídos em relação ao eixo da via 247349100. Posições, dimensões e espécies são estimativas.
 
-As orientações de 60 Sabores para Buarque, Jardim para Maria Elizabeth e Hit para Belli são hipóteses baseadas no lado livre dos polígonos, sem validação do acesso comercial. As vistas individuais no comparador mostram o que foi modelado em cada local. O mapa não permite comparar as fachadas.
+As orientações de Jardim para Maria Elizabeth e Hit para Belli são hipóteses baseadas no lado livre dos polígonos, sem validação do acesso comercial. As vistas individuais no comparador mostram o que foi modelado em cada local. O mapa não permite comparar as fachadas.
 
 Os terraços, toldos, equipamentos de cobertura, letreiros e acabamentos de cada fachada são procedurais e não alteram as plantas OSM. O nó 10776913240 é um restaurante. Não há evidência suficiente de supermercado nessa quadra para atribuir uma marca ou uso específico ao prédio de varejo 935884644. O letreiro genérico “Lojas” representa a tag retail. A farmácia do jogo ocupa a tenda fictícia de triagem, sem alterar o cadastro. A marquise na lateral sul da padaria é uma hipótese de atendimento voltado para Odilon.
 
