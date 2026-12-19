@@ -66,7 +66,8 @@ export function pipeline(
  vec2 uv=v.xz*.215;
  vec3 n=texture2D(normalTex,uv).rgb-.5;
  float rough=texture2D(rgh,uv).r;
- float pool=smoothstep(.22,.6,texture2D(grain,uv*.21).r*3.+.26*sin(v.z*.51)+n.r*.14);
+ float patchNoise=texture2D(grain,uv*.21).r;
+ float pool=smoothstep(.19,.62,patchNoise*3.+.19*sin(v.z*.51)+.09*sin(v.z*1.72+v.x*2.9)+n.r*.26);
  vec2 rain=v.xz*2.7;
  float phase=fract(time*2.8+hash(floor(rain)));
  vec2 cell=fract(rain)-.5;
@@ -76,6 +77,9 @@ export function pipeline(
  vec2 sampleUV=ref.xy/ref.w*.5+.5;
  sampleUV+=((n.xy*.032+vec2(.004)*sin(v.z*3.1+v.x*2.))*(1.15-pool)+ripple*.056)*min(1.,9./dist);
  vec3 image=texture2D(mirrorMap,clamp(sampleUV,.002,.998)).rgb;
+ // Reflexo alongado nos sulcos. A amplitude cai com a distância.
+ vec2 blur=vec2(0.,(.007+.035*abs(n.y))*(1.3-.77*pool));
+ image=.54*image+.23*(texture2D(mirrorMap,sampleUV+blur).rgb+texture2D(mirrorMap,sampleUV-blur).rgb);
  vec3 base=texture2D(grain,uv).rgb;
  float fresnel=pow(1.-clamp(cameraPosition.y/dist,0.,1.),3.);
  vec3 col=base*vec3(.15,.19,.23)*(.6+rough);
@@ -90,11 +94,20 @@ export function pipeline(
  col+=bounceLight*(.018+.056*pool+.089*abs(n.y));
  col+=image*(.13+fresnel*.39+pool*.24)*(.54+rough*.5);
  col+=vec3(.06,.08,.105)*length(ripple);
+ #ifdef OVERLAY
+ float wet=.23+.57*pool+.28*fresnel;
+ vec3 glint=image*(.19+.78*fresnel+.44*pool);
+ float streaks=exp(-abs(beam.x+n.x*.91)*.94-abs(beam.y)*.085);
+ glint+=vec3(.86,.61,.37)*streaks*(.19+.79*pool)*(.31+3.8*abs(n.y));
+ gl_FragColor=vec4((glint+col*.54)*wet*(1.-smoothstep(26.,76.,dist)),1.);
+ #else
  gl_FragColor=vec4(mix(col,vec3(.045,.065,.09),smoothstep(20.,100.,dist)),1.);
+ #endif
  }`,
 		}),
 	);
 	const sheen = new T.ShaderMaterial({
+		defines: { OVERLAY: 1 },
 		vertexShader: road.material.vertexShader,
 		fragmentShader: road.material.fragmentShader,
 	});
@@ -102,10 +115,6 @@ export function pipeline(
 	sheen.transparent = true;
 	sheen.depthWrite = false;
 	sheen.blending = T.AdditiveBlending;
-	sheen.fragmentShader = sheen.fragmentShader.replace(
-		"gl_FragColor=vec4(mix(col,vec3(.045,.065,.09),smoothstep(20.,100.,dist)),1.);",
-		"gl_FragColor=vec4(col,.32+fresnel*.41+pool*.53);",
-	);
 	const walk = new T.Mesh(
 		ribbon(
 			Array.from({ length: 721 }, (_, i) => {
