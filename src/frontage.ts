@@ -142,7 +142,7 @@ function paneMaterial(night: boolean) {
  vec3 bulb=mix(vec3(.11,.23,.27),vec3(.62,.27,.078),step(.922,pane.z));
  totalEmissiveRadiance+=bulb*powered*frame*shade*smoothstep(.02,.12,border)*(.21+.08*blinds+.12*fabric+lintel*.44)*(1.-.78*curtain);
  `
-			: ""
+			: "totalEmissiveRadiance+=room*shade*(.023+.048*curtain)*smoothstep(.0,.08,border);"
  }`,
 		)}`;
 	};

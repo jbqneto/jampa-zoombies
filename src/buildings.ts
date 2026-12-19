@@ -1,3 +1,4 @@
+import { hitFront } from "./hit";
 import { roof } from "./roof";
 import { stormPane, windowPane } from "./frontage";
 import * as T from "three";
@@ -137,7 +138,7 @@ function generic(b: District, a: Shape, custom?: Design) {
 	}
 	const main = sides.slice().sort((i, j) => score(j) - score(i))[0];
 	if (!main) return;
-	if (detail || floors >= 10) roof(b, a, height, wall);
+	if ((detail || floors >= 10) && a.id !== 930717160) roof(b, a, height, wall);
 	const style = (a.id * 17) % 7;
 	for (const face of sides) {
 		const { length: w, point, angle } = face;
@@ -180,6 +181,10 @@ function generic(b: District, a: Shape, custom?: Design) {
 					angle,
 				);
 			else b.box(px, y, pz, l, h, t, c, angle, 0, 0, style);
+		}
+		if (a.id === 930717160 && front) {
+			hitFront(b, w, angle, point, box);
+			continue;
 		}
 		if (floors >= 10 && x < -220) {
 			for (let f = 0; f < floors; f++) {
@@ -565,7 +570,7 @@ function generic(b: District, a: Shape, custom?: Design) {
 					tz,
 					Math.min(w, 10),
 					1.27,
-					b.night && a.id === 930717160 ? "HOTEL CABO BRANCO" : custom.label,
+					custom.label,
 					b.night ? "#ff6749" : "#ffc6b3",
 					angle,
 				);

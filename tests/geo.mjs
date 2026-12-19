@@ -31,7 +31,7 @@ const cameras = {
 		-0.08,
 	],
 
-	hotel: [rain, -76, 1.66, 238, 2.95, 0.22],
+	hotel: [rain, -71, 1.66, 231, -3.01, 0.32],
 	skyline: [photo, 61, 11, 101, -2.085, 0.009],
 	horizon: [
 		"references/nano-banana/06-vista-cliff-beach.jpg",
@@ -43,7 +43,7 @@ const cameras = {
 	],
 	sabores: [top, -42, 1.66, 0.7, -0.11, 0.13],
 	jardim: [top, -120, 1.66, 117, 3.03, 0.26],
-	hit: [top, -76, 1.66, 238, 2.95, 0.22],
+	hit: [top, -71, 1.66, 231, -3.01, 0.32],
 	tropical: [photo, -26, 1.66, -230, 1.05, 0.084],
 	odilon: [top, -34, 1.65, -78, -1.41, 0.03],
 	approach: [rain, -11.72, 1.66, 18.64, -0.21, -0.062],

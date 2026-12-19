@@ -41,6 +41,8 @@ Estudados BRIEFING-V2, V3, V4, REAL-REFERENCES, OSM-SUMMARY, o mapa, as duas fot
 
 ## Revisão da orla
 
+- **Hit · pior**. A [perspectiva da Dimensional](https://dimensionalconstrucoes.com.br/imovel/hit-cabo-branco/) está à esquerda em `docs/compare/pair-hit-project.jpg`, comparação local suplementar. A primeira captura deixou um poste em frente à entrada. Reposicionei a câmera e ajustei jardineiras, portão e luz das cortinas. `pair-hit.jpg` e `pair-hotel.jpg` mostram os níveis de varanda, grelha superior e cobertura parcial. A planta antiga marcada como ruína resulta em frente estreita e a luz ainda é escura. A perspectiva não comprova a obra executada.
+
 - **Buarque · posição melhor, arquitetura ainda pior**. A [rede 60 Sabores](https://www.sorveteria60sabores.com.br/lojas) indica Buarque, 62 e coordenadas cerca de 80 m a leste da hipótese anterior. Em `pair-sabores.jpg` o letreiro agora está legível junto à esquina e a galeria inclui Musta Chefe. `pair-hero.jpg` mostra os sinais ao fundo. Divisões de loja e materiais ainda estimados.
 - **Teste completo em c867b60**. Galeria com 53 pares sem falhas, produção sem rede externa, controles, pausa e multitoque aprovados. Nova partida com 24 eliminações por janela, 55,3 fps no desktop e 30 na emulação durante a onda 3. O alvo de 60 estáveis segue aberto.
 

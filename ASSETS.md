@@ -39,3 +39,5 @@ Ambiente diurno [Kloofendal 38d Partly Cloudy Pure Sky](https://polyhaven.com/a/
 Os cabelos em src/hair.ts, as estampas e os ajustes de volume são procedurais e usam o esqueleto do Male City Zombie já creditado. Espuma, areia molhada e reflexos são calculados em shaders. Não foram extraídos personagens, sons ou materiais de Black Rain.
 
 Os novos toldos, equipamentos de cobertura, ônibus, motos, orelhões, peças do figurino, máscaras de rachaduras e pegadas, campo de densidade das nuvens e iluminação difusa são gerados pelo projeto. A viseira, a trança articulada e as variações de proporções usam o rig já creditado. Os letreiros de contexto não reproduzem logotipos comerciais.
+
+O estudo do Hit usa geometria própria em `src/hit.ts`. A [perspectiva frontal da Dimensional](https://dimensionalconstrucoes.com.br/wp-content/uploads/2024/05/V.01_HIT-CABO-BRANCO_FACHADA-FRONTAL_VISTA_01-scaled.jpg) serviu apenas à comparação visual local. A [lista da 60 Sabores](https://www.sorveteria60sabores.com.br/lojas) forneceu a localização da unidade. Nenhuma imagem dessas páginas integra o jogo.
