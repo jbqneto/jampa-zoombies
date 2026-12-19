@@ -249,6 +249,7 @@ export class District extends T.Group {
 				mesh.setMatrixAt(i, m);
 				mesh.setColorAt(i, c);
 			});
+			if (mat === bark) mesh.customDepthMaterial = trunkShadow;
 			mesh.castShadow = mesh.receiveShadow = mat !== basic && !mat.transparent;
 			this.add(mesh);
 		}
@@ -329,6 +330,36 @@ function canopy() {
 	};
 }
 const leaf = canopy();
+const trunk = new T.CylinderGeometry(0.131, 0.226, 1, 9, 10);
+const bark = new T.MeshStandardMaterial({ roughness: 0.89 });
+bark.onBeforeCompile = (s) => {
+	s.vertexShader =
+		"varying float stem;\n" +
+		s.vertexShader.replace(
+			"#include <begin_vertex>",
+			`#include <begin_vertex>
+ float rise=position.y+.5;
+ stem=rise*length(instanceMatrix[1].xyz);
+ transformed.x+=sin(instanceMatrix[3].z)*1.17*rise*rise;
+ transformed.z+=sin(rise*3.25)*.34;
+ transformed.xz*=1.+.041*cos(stem*43.)+.28*exp(-stem*2.);
+ `,
+		);
+	s.fragmentShader =
+		"varying float stem;\n" +
+		s.fragmentShader.replace(
+			"#include <color_fragment>",
+			`#include <color_fragment>
+ float wrap=stem*6.9+sin(stem*14.)*.13;
+ float ridge=smoothstep(.04,.18,fract(wrap));
+ diffuseColor.rgb*=.42+.47*ridge+.23*fract(sin(floor(wrap)*91.)*381.);
+ `,
+		);
+};
+const trunkShadow = new T.MeshDepthMaterial({
+	depthPacking: T.RGBADepthPacking,
+});
+trunkShadow.onBeforeCompile = bark.onBeforeCompile;
 leaf.m.onBeforeCompile = (shader) => {
 	shader.uniforms.wind = clock;
 	shader.vertexShader = `uniform float wind;\n${shader.vertexShader.replace(
@@ -340,12 +371,18 @@ leaf.m.onBeforeCompile = (shader) => {
 };
 export function palm(b: District, x: number, z: number, h: number, y = 0) {
 	const bend = Math.sin(z) * 1.17;
-	const path = Array.from({ length: 6 }, (_, i) => [
-		x + bend * (i / 5) ** 2,
-		y + (i * h) / 5,
-		z + Math.sin(i * 0.65) * 0.34,
-	]);
-	b.wire(path, 0.185, 0x443832);
+	b.place(
+		trunk,
+		bark,
+		x,
+		y + h * 0.5,
+		z,
+		1,
+		h,
+		1,
+		Math.cos(x) > 0.3 ? 0x86715d : 0x665348,
+	);
+	const crown = 0.83 + 0.21 * Math.sin(z * 12.7) + 0.21 * Math.min(h / 9, 1);
 	for (let i = 0; i < 7; i++)
 		b.rod(
 			x + bend * (1 - (i * 0.125) / h) ** 2,
@@ -355,19 +392,21 @@ export function palm(b: District, x: number, z: number, h: number, y = 0) {
 			0.1,
 			0x33231e,
 		);
-	for (let i = 0; i < 22; i++)
+	for (let i = 0; i < 17 + Math.floor(4 * crown); i++)
 		b.place(
 			leaf.g,
 			leaf.m,
 			x + bend,
 			h + y,
 			z,
-			1.09,
-			1,
-			0.88 + (i % 4) * 0.096,
-			[0x507129, 0x84a648, 0x93aa43, 0x94af54][i % 4],
+			crown * (0.92 + 0.19 * Math.sin(i + z)),
+			crown,
+			crown * (0.73 + (i % 4) * 0.11),
+			i > 16 && Math.cos(z + i) > 0.36
+				? 0x98703a
+				: [0x345729, 0x709448, 0x87a04c, 0x648849][i % 4],
 			i * 2.39 + z,
-			-1.12 + i * 0.092,
+			-1.08 + i * 0.106 + 0.19 * Math.sin(z + i * 2),
 			0.22 * Math.sin(i),
 		);
 	b.block(x, z, 0.44, 0.44);

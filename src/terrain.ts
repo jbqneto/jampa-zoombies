@@ -1,3 +1,4 @@
+import { tracks } from "./tracks";
 import { exterior } from "./cladding";
 import { lotShade, roadWidth } from "./frontage";
 import { paving } from "./pavement";
@@ -111,18 +112,26 @@ export function terrain(scene: T.Scene, night = false) {
 		normalMap: surfaces.coast_sand_01_nor_gl,
 		roughness: 1,
 	});
+	const trackMap = tracks();
 	sand.onBeforeCompile = (shader) => {
-		shader.vertexShader = `varying float damp;\n${shader.vertexShader.replace(
+		shader.uniforms.trackMap = { value: trackMap };
+		shader.vertexShader = `varying float damp;varying vec2 beach;\n${shader.vertexShader.replace(
 			"#include <begin_vertex>",
 			`#include <begin_vertex>
- damp=1.-smoothstep(-3.11,-2.61,position.y);`,
+ beach=position.xz;damp=1.-smoothstep(-3.11,-2.61,position.y);`,
 		)}`;
-		shader.fragmentShader = `varying float damp;\n${shader.fragmentShader
+		shader.fragmentShader = `varying float damp; varying vec2 beach; uniform sampler2D trackMap;\n${shader.fragmentShader
 			.replace(
 				"#include <color_fragment>",
 				`#include <color_fragment>
  vec3 detail=texture2D(map,vMapUv*vec2(.31,.18)).rgb;
- diffuseColor.rgb*=(.66+.89*detail)*(1.-.69*damp);
+ float trail=texture2D(trackMap,beach/32.).r;
+ vec3 patchColor=texture2D(map,beach*.032+detail.rg*.076).rgb;
+ float dampEdge=clamp(damp+.39*(patchColor.r-.44),0.,1.);
+ float wind=sin(beach.x*17.+beach.y*3.+detail.r*14.)*.032;
+ diffuseColor.rgb*=(.64+.81*detail+wind)*(.79+.54*patchColor)*(1.-.66*dampEdge);
+ diffuseColor.rgb*=1.+(trail-.667)*(.76-.41*damp);
+ 
  `,
 			)
 			.replace(

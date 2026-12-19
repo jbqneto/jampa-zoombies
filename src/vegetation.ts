@@ -55,11 +55,11 @@ export function vegetation(scene: T.Scene, night: boolean) {
 		if (base < 15) return;
 		if (Math.abs(z) < 170 && Math.cos(z) > 0.2)
 			b.prop("fern_02", x + 0.37, z - 0.4, 2.09, z, y);
-		for (let j = 0; j < 21; j++) {
-			const u = x + 2.84 * Math.sin(j * 23 + z);
+		for (let j = 0; j < 16 + 7 * Math.sin(z); j++) {
+			const u = x + 3.7 * Math.sin(j * 23 + z);
 			if (u - east(z) < 16) continue;
 			const v = z + Math.cos(j * 2.44) * 2.6;
-			const scale = 0.38 + Math.abs(Math.cos(j + z)) * 0.66;
+			const scale = 0.22 + Math.abs(Math.cos(j + z)) * 0.59;
 			for (let i = 0; i < 3; i++)
 				b.place(
 					bush,
@@ -92,6 +92,11 @@ export function vegetation(scene: T.Scene, night: boolean) {
 			)
 		)
 			plant(east(z) + 18 + 2 * Math.cos(z), z, 8.35 + Math.sin(z) * 2.11);
+	}
+	for (let z = -275; z < 267; z += 7.38) {
+		if (Math.sin(z * 0.12) < -0.19 || Math.abs(z) < 12) continue;
+		const x = east(z) + 23.9 + 4.5 * Math.sin(z * 0.51);
+		plant(x, z, 5.9 + Math.cos(z * 0.75) * 1.98);
 	}
 	for (const b of zones.values()) {
 		b.finish();

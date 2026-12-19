@@ -5,6 +5,7 @@ const top = "references/ref-map-cabo-branco.jpg";
 const photo = "references/commons/commons-orla-tambau-cabo-branco.jpg";
 const rain = "references/ref-black-rain-358.jpg";
 const cameras = {
+	sand: [photo, 69, -0.19, 42, -0.34, -0.53],
 	moto: [
 		"references/nano-banana/05-props-sheet.jpg",
 		-21,

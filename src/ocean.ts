@@ -76,7 +76,10 @@ export function ocean(scene: T.Scene, night: boolean) {
  float shore=1.-smoothstep(.0,2.1,abs(dist+.15-1.6*wave));
  foam+=shore*smoothstep(-.18,.32,turbulence+.13*sin(v.z*2.+dist*3.1));
  foam*=clamp(.53+.21*sin(v.z*.5+dist*.62)+lace*.52+turbulence,.04,1.);
- foam*=.56+.44*storm;
+ foam*=.61+.39*storm;
+ float breaker=smoothstep(.31,.91,swell(dist+1.6,v.z+3.,time-.68)+.58*turbulence);
+ foam+=.25*breaker*exp(-abs(dist-4.)*.14)*smoothstep(-.41,.4,lace+froth);
+ 
  float shallow=smoothstep(-1.,8.,dist)*(1.-smoothstep(8.,85.,dist));
  col+=vec3(.006,.026,.023)*shallow*max(0.,wave+.45)*storm;
  col+=vec3(glint*(.43-.35*storm))+foam*(1.-storm*.64);

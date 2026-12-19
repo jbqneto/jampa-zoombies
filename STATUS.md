@@ -29,6 +29,8 @@ Estudados BRIEFING-V2, V3, V4, REAL-REFERENCES, OSM-SUMMARY, o mapa, as duas fot
 
 5. **Veículos e objetos · pior**. `docs/compare/pair-transit.jpg`, `pair-stop.jpg`, `pair-moto.jpg`, `pair-rollover.jpg` e `pair-props.jpg` mostram ônibus, moto, carro capotado e danos no mesmo trecho. Foram incluídos orelhões e detalhes nas duas extremidades do ônibus. Ainda há um perfil dominante de automóvel, materiais planos e distribuição repetitiva de barreiras.
 
+6. **Vegetação e praia · pior**. As vistas `docs/compare/pair-block.jpg`, `pair-promenade.jpg`, `pair-sand.jpg`, `pair-seafront.jpg` e `pair-coast.jpg` mostram alturas e copas mais variadas, anéis no tronco, novos grupos de coqueiros, areia marcada e espuma que se desfaz em camadas. As pegadas são discretas e as folhas ainda aparecem agrupadas em leques repetidos.
+
 ## Revisão da orla
 
 - A planta original contém a ciclovia bidirecional 241937190. A faixa visível foi ajustada em média 0,79 m para evitar as vagas. Odilon recebeu três faixas de trânsito e a ciclofaixa à direita. O jogo usa o mesmo traçado, com destroços e reflexos adicionais na esquina da padaria.

@@ -24,6 +24,7 @@ run("tests/geo.mjs", [
 	"transit",
 	"moto",
 	"seafront",
+	"sand",
 	"skyline",
 	"horizon",
 ]);
