@@ -43,7 +43,29 @@ export function world(scene: T.Scene, env: T.Texture, night: boolean) {
 				.filter((m): m is T.Mesh => m instanceof T.Mesh && m.castShadow)
 				.map((m) => ({ m, bounds: new T.Box3().setFromObject(m) }))
 		: [];
-	const lod = detail([...facades, ...zones]);
+	const geometry = detail([...facades, ...zones]);
+	// Limita a geometria secundária no espelho. Céu e volumes estruturais
+	// continuam preenchendo o horizonte. Usa a caixa inteira em ruas longas.
+	const reflected = night
+		? [
+				...chunks,
+				...zones.map((b) => ({ b, bounds: new T.Box3().setFromObject(b) })),
+			]
+		: [];
+	const hidden: T.Group[] = [];
+	function lod(pos: T.Vector3, q: number) {
+		if (q < 0) {
+			for (const { b, bounds } of reflected) {
+				if (!b.visible || bounds.distanceToPoint(pos) < 36) continue;
+				hidden.push(b);
+				b.visible = false;
+			}
+		} else if (hidden.length) {
+			for (const b of hidden) b.visible = true;
+			hidden.length = 0;
+		}
+		geometry(pos, q);
+	}
 	const nav = navigation(obstacles([...facades, ...zones]));
 	return {
 		nav,
