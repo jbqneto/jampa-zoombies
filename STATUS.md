@@ -31,6 +31,8 @@ Estudados BRIEFING-V2, V3, V4, REAL-REFERENCES, OSM-SUMMARY, o mapa, as duas fot
 
 6. **Vegetação e praia · pior**. As vistas `docs/compare/pair-block.jpg`, `pair-promenade.jpg`, `pair-sand.jpg`, `pair-seafront.jpg` e `pair-coast.jpg` mostram alturas e copas mais variadas, anéis no tronco, novos grupos de coqueiros, areia marcada e espuma que se desfaz em camadas. As pegadas são discretas e as folhas ainda aparecem agrupadas em leques repetidos.
 
+7. **HUD · igual nas informações principais, pior no acabamento**. `docs/compare/pair-hud.jpg`, `pair-touch.jpg`, `pair-interval.jpg` e `pair-pistol.jpg` mostram as faixas de vida, alerta de munição, contagem e bússola. Radar com ruas OSM no canto inferior direito do desktop e circular acima dos controles de toque. Combate, recarga, transição, derrota e reinício passaram nas duas janelas. O radar ainda simplifica a quadra e a prancha tem mais ícones.
+
 ## Revisão da orla
 
 - A planta original contém a ciclovia bidirecional 241937190. A faixa visível foi ajustada em média 0,79 m para evitar as vagas. Odilon recebeu três faixas de trânsito e a ciclofaixa à direita. O jogo usa o mesmo traçado, com destroços e reflexos adicionais na esquina da padaria.

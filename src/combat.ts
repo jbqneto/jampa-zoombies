@@ -4,11 +4,17 @@ import { clock } from "./atmosphere";
 import { cue } from "./audio";
 import { el, settings, touch } from "./controls";
 import { impacts, glow } from "./effects";
-import { east } from "./map";
+import { east, axis, roads, streets } from "./map";
 import type { navigation } from "./navigation";
 import { floor, type Input } from "./player";
 
 type Unit = ReturnType<typeof infected>;
+const lanes = [
+	axis,
+	...roads
+		.filter((a) => streets.some(([, name]) => name === a.tags.name))
+		.map((a) => a.points),
+];
 const sizes = [30, 15],
 	reloadTime = [1.62, 1.1];
 const supplies = new T.BoxGeometry(0.52, 0.28, 0.36);
@@ -366,6 +372,8 @@ export function combat(
 		el("score").textContent = `${score} PTS`;
 		el("bullets").textContent = String(ammo[i]);
 		el("reserve").textContent = String(reserve[i]);
+		el("bullets").classList.toggle("low", ammo[i] < 7);
+		el("weapon").parentElement?.classList.toggle("secondary", i === 1);
 		el("weapon").textContent = i ? "P226　 SEMI" : "VXR-30　 AUTO";
 		el("hit").style.opacity = String(hit * 7);
 		el("blood").style.opacity = String(hurt);
@@ -382,17 +390,35 @@ export function combat(
 				: "";
 		if (message <= 0) el("tip").textContent = "";
 		radar.clearRect(0, 0, 160, 160);
+		radar.save();
+		radar.translate(80, 80);
+		radar.rotate(-yaw);
+		radar.scale(3.2, 3.2);
+		radar.translate(-pos.x, -pos.z);
+		radar.strokeStyle = "#b6c4ce38";
+		for (const lane of lanes) {
+			radar.lineWidth = lane === axis ? 10 : 6;
+			radar.beginPath();
+			for (const [x, z] of lane) radar.lineTo(x, z);
+			radar.stroke();
+		}
+		radar.restore();
+		radar.fillStyle = "#b4d7ef25";
+		radar.beginPath();
+		radar.moveTo(80, 80);
+		radar.arc(80, 80, 74, -2.14, -1);
+		radar.fill();
 		radar.fillStyle = "#ff4940";
 		for (const u of units) {
 			if (u.dead) continue;
 			const dx = u.body.position.x - pos.x,
 				dz = u.body.position.z - pos.z;
-			const scale = Math.min(3.2, 72 / Math.hypot(dx, dz));
+			const scale = Math.min(3.2, 69 / Math.hypot(dx, dz));
 			radar.beginPath();
 			radar.arc(
 				80 + (dx * Math.cos(yaw) + dz * Math.sin(yaw)) * scale,
 				80 + (dz * Math.cos(yaw) - dx * Math.sin(yaw)) * scale,
-				4,
+				5,
 				0,
 				Math.PI * 2,
 			);

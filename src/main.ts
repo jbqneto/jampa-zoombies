@@ -126,15 +126,18 @@ async function start() {
 			((Math.round((hero.yaw * 180) / Math.PI) % 360) + 360) % 360;
 		if (bearing !== degrees) {
 			bearing = degrees;
-			el("compass").textContent = [-60, -30, 0, 30, 60]
-				.map((d) => {
-					const angle = (degrees + d + 360) % 360;
-					return (
-						["N", "NE", "L", "SE", "S", "SO", "O", "NO"][angle / 45] ||
-						`${angle}°`
-					);
-				})
-				.join("　　 ");
+			const compass = el("compass");
+			for (let i = 0; i < 5; i++) {
+				const angle =
+					(Math.round(degrees / 15) * 15 + (i - 2) * 30 + 360) % 360;
+				const label =
+					["N", "NE", "L", "SE", "S", "SO", "O", "NO"][angle / 45] ||
+					String(angle);
+				const value = i === 2 ? `${degrees}°` : label;
+				if (compass.children[i].textContent !== value)
+					compass.children[i].textContent = value;
+			}
+			compass.style.backgroundPositionX = `${String(-degrees * 1.6)}px`;
 		}
 		level.update(camera.position, settings.quality, flat);
 		if (draw && gun && game) {
